@@ -60,7 +60,12 @@ export function useDailyAttendanceList() {
             const todayKey = todayStr.slice(0, 7);
 
             setState((prev) => {
-                const nextClassId = res.selected_class_id || prev.selectedClassId || "";
+                const classList = res.classes || [];
+                const nextClassId =
+                    res.selected_class_id ||
+                    (classList.some((c) => c.id_class === prev.selectedClassId)
+                        ? prev.selectedClassId
+                        : classList[0]?.id_class || "");
                 const hasCurrentMonth = months.some((m) => m.key === prev.selectedMonthKey);
                 const hasTodayMonth = months.some((m) => m.key === todayKey);
                 const nextMonthKey = hasCurrentMonth

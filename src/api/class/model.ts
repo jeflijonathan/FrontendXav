@@ -29,6 +29,15 @@ export interface ClassGuardianSimpleModel {
     niy?: string | null;
 }
 
+export interface ClassDetailModel {
+    id_detail_kelas: string;
+    id_class: string;
+    id_class_guardian?: string | null;
+    id_school_information: string;
+    class_guardian?: ClassGuardianSimpleModel | null;
+    school_information?: { id_school_information: string; name_school?: string; periode?: string } | null;
+}
+
 export interface ClassResponseModel {
     id_class: string;
     id?: string;
@@ -37,6 +46,7 @@ export interface ClassResponseModel {
     id_school_information?: string | null;
     kelas?: string | null;
     name: string;
+    floor?: number | null;
     status: boolean;
     created_at: string;
     updated_at: string;
@@ -46,6 +56,7 @@ export interface ClassResponseModel {
     school_information?: { id_school_information: string; name_school: string; periode?: string };
     students?: StudentInClassModel[];
     total_students?: number;
+    details?: ClassDetailModel[];
 }
 
 export interface CreateClassRequestModel {
@@ -54,6 +65,7 @@ export interface CreateClassRequestModel {
     id_school_information?: string | null;
     kelas: string;
     name: string;
+    floor?: number | null;
     status?: boolean;
 }
 
@@ -63,6 +75,7 @@ export interface UpdateClassRequestModel {
     id_school_information?: string | null;
     kelas?: string;
     name?: string;
+    floor?: number | null;
     status?: boolean;
 }
 

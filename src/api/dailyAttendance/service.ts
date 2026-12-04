@@ -1,9 +1,14 @@
 import { API } from "../index";
 import type {
     BatchSaveDailyAttendancePayload,
+    CreateLeaveLetterPayload,
     DailyMeetingsResponse,
     DailyMonthlyLedgerResponse,
     DailySheetResponse,
+    LeaveFormContextResponse,
+    LeaveLetterItem,
+    LetterTypeItem,
+    UpdateLeaveLetterPayload,
 } from "./model";
 
 export class DailyAttendanceService {
@@ -64,6 +69,96 @@ export class DailyAttendanceService {
                 year: String(year),
                 month: String(month),
             }
+        );
+        return res.data;
+    }
+
+    async getLetterTypes(includeInactive = false): Promise<LetterTypeItem[]> {
+        const res = await this.service.GET<LetterTypeItem[]>(
+            `${this.basePath}/letter-types`,
+            { include_inactive: includeInactive ? "true" : "false" }
+        );
+        return res.data;
+    }
+
+    async createLetterType(payload: { name: string; attendance_status: "IZIN" | "SAKIT" }): Promise<LetterTypeItem> {
+        const res = await this.service.POST<LetterTypeItem>(
+            `${this.basePath}/letter-types`,
+            payload
+        );
+        return res.data;
+    }
+
+    async toggleLetterType(idLetterType: string, isActive: boolean): Promise<LetterTypeItem> {
+        const res = await this.service.PATCH<LetterTypeItem>(
+            `${this.basePath}/letter-types/${idLetterType}/toggle`,
+            { is_active: isActive }
+        );
+        return res.data;
+    }
+
+    async getLeaveFormContext(idSchoolInformation: string): Promise<LeaveFormContextResponse> {
+        const res = await this.service.GET<LeaveFormContextResponse>(
+            `${this.basePath}/leave-letters/form-context`,
+            { id_school_information: idSchoolInformation }
+        );
+        return res.data;
+    }
+
+    async getLeaveLetters(params: {
+        id_school_information: string;
+        id_class?: string;
+        status?: string;
+        date?: string;
+    }): Promise<LeaveLetterItem[]> {
+        const query: Record<string, string> = {
+            id_school_information: params.id_school_information,
+        };
+        if (params.id_class) query.id_class = params.id_class;
+        if (params.status) query.status = params.status;
+        if (params.date) query.date = params.date;
+        const res = await this.service.GET<LeaveLetterItem[]>(
+            `${this.basePath}/leave-letters`,
+            query
+        );
+        return res.data;
+    }
+
+    async createLeaveLetter(payload: CreateLeaveLetterPayload): Promise<LeaveLetterItem> {
+        const res = await this.service.POST<LeaveLetterItem>(
+            `${this.basePath}/leave-letters`,
+            payload
+        );
+        return res.data;
+    }
+
+    async cancelLeaveLetter(idLeaveLetter: string): Promise<LeaveLetterItem> {
+        const res = await this.service.POST<LeaveLetterItem>(
+            `${this.basePath}/leave-letters/${idLeaveLetter}/cancel`,
+            {}
+        );
+        return res.data;
+    }
+
+    async verifyLeaveLetter(
+        idLeaveLetter: string,
+        action: "Dikonfirmasi" | "Ditolak",
+        rejectionReason?: string
+    ): Promise<LeaveLetterItem> {
+        const res = await this.service.POST<LeaveLetterItem>(
+            `${this.basePath}/leave-letters/${idLeaveLetter}/verify`,
+            { action, rejection_reason: rejectionReason }
+        );
+        return res.data;
+    }
+
+    async updateLeaveLetter(
+        idLeaveLetter: string,
+        payload: UpdateLeaveLetterPayload
+    ): Promise<LeaveLetterItem> {
+        const res = await this.service.PUT<LeaveLetterItem>(
+            `${this.basePath}/leave-letters/${idLeaveLetter}`,
+            payload
         );
         return res.data;
     }

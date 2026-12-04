@@ -10,6 +10,8 @@ import {
     CircularProgress,
     Button,
     InputAdornment,
+    Tabs,
+    Tab,
 } from '@mui/material';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -27,6 +29,7 @@ import AttendanceApprovalAlert from './components/AttendanceApprovalAlert';
 import AttendanceSessionFilter from './components/AttendanceSessionFilter';
 import AttendanceCreateToolbar from './Create/AttendanceCreateToolbar';
 import AttendanceStudentTable from './List/AttendanceStudentTable';
+import AttendanceOverallMatrixTable from './List/AttendanceOverallMatrixTable';
 import ScanAttendanceDialog from './Scan/ScanAttendanceDialog';
 import AttendanceSettingsDialog from './Settings/AttendanceSettingsDialog';
 import ShowAttendanceBarcodeDialog from './ShowBarcode/ShowAttendanceBarcodeDialog';
@@ -69,7 +72,6 @@ export const DashboardAttendance: React.FC = () => {
                 >
                     <DialogHeader
                         title="Scan Presensi Mandiri"
-                        description="Tahap 1: Scan Barcode Guru → Tahap 2: Verifikasi Wajah (Anti-Spoofing) → Tahap 3: Hasil"
                         onClose={() => setIsStudentScanOpen(false)}
                     />
                     <DialogBody sx={{ p: { xs: 1.5, sm: 3 } }}>
@@ -121,11 +123,14 @@ const TeacherAttendanceView: React.FC = () => {
         isSavingAgenda,
     } = state;
 
+    const [overallMatrixRefreshKey, setOverallMatrixRefreshKey] = useState(0);
+    const [activeSubTab, setActiveSubTab] = useState<'session' | 'recap'>('session');
     const { fetchMeetings, loadAttendanceSheet } = useAttendanceList();
 
     const refreshAfterSave = async () => {
         await fetchMeetings();
         await loadAttendanceSheet();
+        setOverallMatrixRefreshKey((k) => k + 1);
     };
 
     const { handleMarkAllHadir, handleMarkAllAlpa, handleSaveBatch } = useCreateAttendance(refreshAfterSave);
@@ -353,95 +358,126 @@ const TeacherAttendanceView: React.FC = () => {
 
                     {canShowAttendanceTable && (
                         <>
-                            <AttendanceCreateToolbar
-                                recap={liveRecap}
-                                sessionOpenStatus={sessionOpenStatus}
-                                isUpdatingSessionStatus={isUpdatingSessionStatus}
-                                onToggleSessionStatus={handleToggleSessionStatus}
-                                onMarkAllHadir={handleMarkAllHadir}
-                                onMarkAllAlpa={handleMarkAllAlpa}
-                                onSave={handleSaveBatch}
-                                onOpenBarcode={() => setState({ isBarcodeDialogOpen: true })}
-                                onOpenScan={() => setState({ isScanDialogOpen: true })}
-                                onOpenSettings={() => setState({ isSettingsDialogOpen: true })}
-                                isSaving={isSaving}
-                                disabled={!canShowAttendanceTable || isLoadingSheet}
-                            />
-
-                            <AttendanceStudentTable
-                                students={students}
-                                onStatusChange={handleStatusChange}
-                                onNotesChange={handleNotesChange}
-                                isLoading={isLoadingSheet}
-                                disabled={!canShowAttendanceTable || isSaving}
-                            />
-
-                            {/* Keterangan Agenda Mengajar (Word Text Box) */}
-                            <Card
-                                variant="outlined"
-                                sx={{
-                                    mt: 2.5,
-                                    p: { xs: 2, sm: 2.5 },
-                                    borderRadius: 3,
-                                    bgcolor: isDark ? '#18181b' : '#ffffff',
-                                    borderColor: isDark ? '#27272a' : '#e2e8f0',
-                                }}
-                            >
-                                <Stack
-                                    direction={{ xs: 'column', sm: 'row' }}
-                                    spacing={1.5}
-                                    sx={{
-                                        alignItems: { sm: 'center' },
-                                        justifyContent: 'space-between',
-                                        mb: 1.5,
-                                    }}
+                            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+                                <Tabs
+                                    value={activeSubTab}
+                                    onChange={(_, val) => setActiveSubTab(val)}
+                                    variant="scrollable"
+                                    scrollButtons="auto"
                                 >
-                                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                                        <MenuBookIcon sx={{ fontSize: 20, color: '#2563eb' }} />
-                                        <Box>
-                                            <Typography
-                                                variant="subtitle2"
-                                                sx={{ fontWeight: 800, color: isDark ? '#f4f4f5' : '#0f172a' }}
-                                            >
-                                                Keterangan Agenda Mengajar
-                                            </Typography>
-                                            <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>
-                                                Catat pokok bahasan, materi yang disampaikan, atau catatan KBM pertemuan ini.
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                    <Button
-                                        variant="contained"
-                                        size="small"
-                                        startIcon={
-                                            isSavingAgenda ? (
-                                                <CircularProgress size={16} color="inherit" />
-                                            ) : (
-                                                <SaveIcon />
-                                            )
-                                        }
-                                        disabled={isSavingAgenda || isLoadingSheet}
-                                        onClick={handleSaveAgenda}
+                                    <Tab
+                                        value="session"
+                                        label="Presensi Pertemuan"
+                                        sx={{ textTransform: 'none', fontWeight: 700 }}
+                                    />
+                                    <Tab
+                                        value="recap"
+                                        label="Rekap Keseluruhan Siswa"
+                                        sx={{ textTransform: 'none', fontWeight: 700 }}
+                                    />
+                                </Tabs>
+                            </Box>
+
+                            {activeSubTab === 'session' ? (
+                                <>
+                                    <AttendanceCreateToolbar
+                                        recap={liveRecap}
+                                        sessionOpenStatus={sessionOpenStatus}
+                                        isUpdatingSessionStatus={isUpdatingSessionStatus}
+                                        onToggleSessionStatus={handleToggleSessionStatus}
+                                        onMarkAllHadir={handleMarkAllHadir}
+                                        onMarkAllAlpa={handleMarkAllAlpa}
+                                        onSave={handleSaveBatch}
+                                        onOpenBarcode={() => setState({ isBarcodeDialogOpen: true })}
+                                        onOpenScan={() => setState({ isScanDialogOpen: true })}
+                                        onOpenSettings={() => setState({ isSettingsDialogOpen: true })}
+                                        isSaving={isSaving}
+                                        disabled={!canShowAttendanceTable || isLoadingSheet}
+                                    />
+
+                                    <AttendanceStudentTable
+                                        students={students}
+                                        onStatusChange={handleStatusChange}
+                                        onNotesChange={handleNotesChange}
+                                        isLoading={isLoadingSheet}
+                                        disabled={!canShowAttendanceTable || isSaving || sessionOpenStatus !== 'DIBUKA'}
+                                    />
+
+                                    {/* Keterangan Agenda Mengajar (Word Text Box) */}
+                                    <Card
+                                        variant="outlined"
                                         sx={{
-                                            textTransform: 'none',
-                                            fontWeight: 700,
-                                            borderRadius: 2,
-                                            bgcolor: '#2563eb',
-                                            '&:hover': { bgcolor: '#1d4ed8' },
-                                            whiteSpace: 'nowrap',
+                                            mt: 2.5,
+                                            p: { xs: 2, sm: 2.5 },
+                                            borderRadius: 3,
+                                            bgcolor: isDark ? '#18181b' : '#ffffff',
+                                            borderColor: isDark ? '#27272a' : '#e2e8f0',
                                         }}
                                     >
-                                        {isSavingAgenda ? 'Menyimpan...' : 'Simpan Agenda'}
-                                    </Button>
-                                </Stack>
-                                <WordDescriptionEditor
-                                    label="Agenda Mengajar / Materi Pertemuan"
-                                    value={teachingAgenda}
-                                    onChange={(val) => setState({ teachingAgenda: val })}
-                                    rows={5}
-                                    placeholder="Tuliskan materi pokok, kegiatan pembelajaran, tugas siswa, atau catatan agenda mengajar pada pertemuan ini..."
+                                        <Stack
+                                            direction={{ xs: 'column', sm: 'row' }}
+                                            spacing={1.5}
+                                            sx={{
+                                                alignItems: { sm: 'center' },
+                                                justifyContent: 'space-between',
+                                                mb: 1.5,
+                                            }}
+                                        >
+                                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                                                <MenuBookIcon sx={{ fontSize: 20, color: '#2563eb' }} />
+                                                <Box>
+                                                    <Typography
+                                                        variant="subtitle2"
+                                                        sx={{ fontWeight: 800, color: isDark ? '#f4f4f5' : '#0f172a' }}
+                                                    >
+                                                        Keterangan Agenda Mengajar
+                                                    </Typography>
+                                                    <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>
+                                                        Catat pokok bahasan, materi yang disampaikan, atau catatan KBM pertemuan ini.
+                                                    </Typography>
+                                                </Box>
+                                            </Stack>
+                                            <Button
+                                                variant="contained"
+                                                size="small"
+                                                startIcon={
+                                                    isSavingAgenda ? (
+                                                        <CircularProgress size={16} color="inherit" />
+                                                    ) : (
+                                                        <SaveIcon />
+                                                    )
+                                                }
+                                                disabled={isSavingAgenda || isLoadingSheet || sessionOpenStatus !== 'DIBUKA'}
+                                                onClick={handleSaveAgenda}
+                                                sx={{
+                                                    textTransform: 'none',
+                                                    fontWeight: 700,
+                                                    borderRadius: 2,
+                                                    bgcolor: '#2563eb',
+                                                    '&:hover': { bgcolor: '#1d4ed8' },
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                {isSavingAgenda ? 'Menyimpan...' : 'Simpan Agenda'}
+                                            </Button>
+                                        </Stack>
+                                        <WordDescriptionEditor
+                                            label="Agenda Mengajar / Materi Pertemuan"
+                                            value={teachingAgenda}
+                                            onChange={(val) => setState({ teachingAgenda: val })}
+                                            rows={5}
+                                            placeholder="Tuliskan materi pokok, kegiatan pembelajaran, tugas siswa, atau catatan agenda mengajar pada pertemuan ini..."
+                                        />
+                                    </Card>
+                                </>
+                            ) : (
+                                <AttendanceOverallMatrixTable
+                                    idSchoolInformation={selectedSchoolInfoId}
+                                    idClass={selectedClassId}
+                                    subjectName={selectedSubject}
+                                    refreshTrigger={overallMatrixRefreshKey}
                                 />
-                            </Card>
+                            )}
                         </>
                     )}
                 </>

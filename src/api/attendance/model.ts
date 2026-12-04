@@ -6,6 +6,16 @@ export interface StudentAttendanceItem {
     notes?: string;
 }
 
+export interface ConfirmedLeaveInfo {
+    id_leave_letter: string;
+    letter_type_name: string;
+    attendance_status: 'IZIN' | 'SAKIT' | string;
+    start_date: string;
+    end_date: string;
+    proof_file_url?: string | null;
+    verified_by_name?: string | null;
+}
+
 export interface StudentAttendanceSheetItem {
     id_student: string;
     nis: string;
@@ -16,6 +26,7 @@ export interface StudentAttendanceSheetItem {
     status: AttendanceStatus;
     notes?: string;
     attendance_id?: string | null;
+    leave_letter?: ConfirmedLeaveInfo | null;
 }
 
 export interface AttendanceApprovalCheckResponse {
@@ -239,4 +250,29 @@ export interface StudentAttendanceMatrixResponse {
     };
     max_meetings: number;
     subjects: StudentSubjectAttendance[];
+}
+
+export interface ClassSubjectMatrixMeetingCol {
+    meeting_no: number;
+    date: string;
+    day: string;
+    jp: string;
+    time_range: string;
+    has_records: boolean;
+}
+
+export interface ClassSubjectMatrixStudentRow {
+    id_student: string;
+    nis: string;
+    name: string;
+    gender: string;
+    statuses: Array<'H' | 'I' | 'S' | 'A' | null>;
+    hadir_count: number;
+    recorded_count: number;
+    percentage: number;
+}
+
+export interface ClassSubjectMatrixResponse {
+    meetings: ClassSubjectMatrixMeetingCol[];
+    students: ClassSubjectMatrixStudentRow[];
 }

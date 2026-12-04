@@ -213,6 +213,29 @@ const CreateClassFormDialog = () => {
                     }}
                 />
 
+                {/* Lantai (int) */}
+                <Controller
+                    name="floor"
+                    control={control}
+                    render={({ field }) => (
+                        <TextField
+                            label="Lantai"
+                            type="number"
+                            fullWidth
+                            size="small"
+                            placeholder="Contoh: 1, 2, 3"
+                            value={field.value ?? ""}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                field.onChange(val === "" ? null : parseInt(val, 10));
+                            }}
+                            slotProps={{ htmlInput: { min: 1, step: 1 } }}
+                            error={!!errors.floor}
+                            helperText={errors.floor?.message || "Opsional — lokasi lantai ruang kelas (angka bulat)"}
+                        />
+                    )}
+                />
+
                 {/* Status */}
                 <Controller
                     name="status"

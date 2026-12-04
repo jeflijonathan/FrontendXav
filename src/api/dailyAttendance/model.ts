@@ -39,6 +39,16 @@ export interface DailyMeetingsResponse {
     meetings: DailyMeetingItem[];
 }
 
+export interface DailyConfirmedLeaveInfo {
+    id_leave_letter: string;
+    letter_type_name: string;
+    attendance_status: 'IZIN' | 'SAKIT' | string;
+    start_date: string;
+    end_date: string;
+    proof_file_url?: string | null;
+    verified_by_name?: string | null;
+}
+
 export interface DailyStudentSheetItem {
     id_student: string;
     nis: string;
@@ -49,6 +59,7 @@ export interface DailyStudentSheetItem {
     status: DailyAttendanceStatus;
     notes?: string;
     attendance_id?: string | null;
+    leave_letter?: DailyConfirmedLeaveInfo | null;
 }
 
 export interface DailySheetResponse {
@@ -102,4 +113,92 @@ export interface DailyMonthlyLedgerResponse {
     days_in_month: number;
     effective_days: number[];
     rows: DailyLedgerRow[];
+}
+
+export type LeaveLetterStatus = 'Menunggu' | 'Dikonfirmasi' | 'Ditolak' | 'Dibatalkan';
+
+export interface LetterTypeItem {
+    id_letter_type: string;
+    name: string;
+    attendance_status: 'IZIN' | 'SAKIT';
+    is_active: boolean;
+    created_by_name?: string | null;
+}
+
+export interface LeaveFormStudentOption {
+    id_student: string;
+    nis: string;
+    name: string;
+}
+
+export interface LeaveFormClassOption {
+    id_class: string;
+    name: string;
+    students: LeaveFormStudentOption[];
+}
+
+export interface LeaveFormContextResponse {
+    today: string;
+    is_siswa: boolean;
+    is_pengurus_kelas: boolean;
+    is_guru_piket: boolean;
+    is_wali_kelas: boolean;
+    is_guru_mapel: boolean;
+    can_submit: boolean;
+    can_verify: boolean;
+    can_manage_types: boolean;
+    detected_student?: LeaveFormStudentOption | null;
+    detected_class?: { id_class: string; name: string } | null;
+    classes: LeaveFormClassOption[];
+}
+
+export interface LeaveLetterItem {
+    id_leave_letter: string;
+    id_school_information: string;
+    id_class: string;
+    class_name: string;
+    id_student: string;
+    student_nis: string;
+    student_name: string;
+    id_letter_type: string;
+    letter_type_name: string;
+    attendance_status: 'IZIN' | 'SAKIT' | string;
+    submission_date: string;
+    start_date: string;
+    end_date: string;
+    reason: string;
+    proof_file_id?: string | null;
+    proof_file_url?: string | null;
+    status: LeaveLetterStatus;
+    rejection_reason?: string | null;
+    submitted_by?: string | null;
+    submitted_by_name?: string | null;
+    submitted_by_role?: string | null;
+    verified_by?: string | null;
+    verified_by_name?: string | null;
+    verified_at?: string | null;
+    is_active_today: boolean;
+}
+
+export interface CreateLeaveLetterPayload {
+    id_school_information: string;
+    id_class?: string;
+    id_student?: string;
+    id_letter_type: string;
+    start_date: string;
+    end_date: string;
+    reason: string;
+    proof_file_id?: string;
+    proof_file_url?: string;
+}
+
+export interface UpdateLeaveLetterPayload {
+    id_letter_type?: string;
+    start_date?: string;
+    end_date?: string;
+    reason?: string;
+    status?: LeaveLetterStatus;
+    rejection_reason?: string;
+    proof_file_id?: string;
+    proof_file_url?: string;
 }

@@ -22,7 +22,9 @@ import DashboardEffectiveHours from "@pages/dashboardEffectiveHours";
 import DashboardSchedule from "@pages/dashboardSchedule";
 import DashboardAttendance from "@pages/dashboardAttendance";
 import DashboardDailyAttendance from "@pages/dashboardDailyAttendance";
+import DashboardLeaveLetters from "@pages/dashboardLeaveLetters";
 import DashboardProfile from "@pages/dashboardProfile";
+import DashboardAcademicScore from "@pages/dashboardAcademicScore";
 import { ProtectedRoute } from "./common/components/Auth/ProtectedRoute";
 
 const routes = createBrowserRouter([
@@ -155,17 +157,59 @@ const routes = createBrowserRouter([
       },
       {
         path: "/presensi-siswa",
-        element: <DashboardAttendance />,
+        element: (
+          <ProtectedRoute allowedRoles={["guru", "siswa", "student"]}>
+            <DashboardAttendance />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/nilai-akademik",
+        element: (
+          <ProtectedRoute allowedRoles={["guru"]}>
+            <DashboardAcademicScore />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/surat-izin",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "siswa",
+              "student",
+              "pengurus_kelas",
+              "guru_piket",
+              "wali_kelas",
+              "walikelas",
+              "guru",
+              "teacher",
+              "kurikulum",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "TU",
+              "tu",
+            ]}
+          >
+            <DashboardLeaveLetters />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/buku-induk-kehadiran",
         element: (
           <ProtectedRoute
             allowedRoles={[
+              "siswa",
+              "student",
               "pengurus_kelas",
               "guru_piket",
               "wali_kelas",
               "walikelas",
+              "guru",
+              "teacher",
               "kurikulum",
               "kesiswaan",
               "kepala_sekolah",

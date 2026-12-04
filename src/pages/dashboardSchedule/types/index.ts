@@ -90,6 +90,7 @@ export interface ClassColumn {
     name: string; // e.g. "X AKL", "X MPLB", "X TJKT", "X DKV", "XI AKL", "XI MP", "XI TJKT", "XI DKV", "XII AK", "XII MP", "XII TKJ", "XII DKV"
     grade: 'X' | 'XI' | 'XII';
     major: string;
+    floor?: number | null;
 }
 
 export interface ScheduleCell {

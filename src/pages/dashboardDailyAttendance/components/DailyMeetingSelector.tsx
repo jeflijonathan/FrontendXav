@@ -97,10 +97,9 @@ export const DailyMeetingSelectorDialog: React.FC<DailyMeetingSelectorDialogProp
     };
 
     return (
-        <BaseDialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
+        <BaseDialog isOpen={open} onClose={onClose} maxWidth="lg">
             <DialogHeader
-                title="Pilih Pertemuan Harian (Kalender Akademik)"
-                subtitle={`${filteredMeetings.length} Pertemuan Efektif — Hari Libur Kalender Akademik Tidak Dihitung`}
+                title={`Pilih Pertemuan Harian (Kalender Akademik) — ${filteredMeetings.length} Pertemuan Efektif`}
                 onClose={onClose}
             />
 

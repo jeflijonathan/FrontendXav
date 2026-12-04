@@ -1427,6 +1427,7 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                                     name: c.name || `${grade} ${c.major?.name || ''}`.trim(),
                                     grade,
                                     major: c.major?.name || '',
+                                    floor: c.floor ?? null,
                                 };
                             });
 

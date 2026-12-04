@@ -21,6 +21,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined';
 import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
 import SearchIcon from '@mui/icons-material/Search';
 import { useScheduleStore } from '../store/useScheduleStore';
+import { useSchedulePermissions } from '../utils/permissions';
 import type { DayName } from '../types';
 
 const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -28,6 +29,7 @@ const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const ScheduleControlBar: React.FC = () => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const { canEditSchedule } = useSchedulePermissions();
     const {
         viewMode,
         setViewMode,
@@ -40,9 +42,23 @@ const ScheduleControlBar: React.FC = () => {
         setSearchQuery,
         conflicts,
         classes,
+        rows,
         teachers,
         setIsClassListModalOpen,
     } = useScheduleStore();
+
+    const displayClasses = React.useMemo(() => {
+        if (canEditSchedule || viewMode !== 'matrix') return classes;
+        const withSubjects = new Set<string>();
+        rows.forEach((row) => {
+            if (row.specialActivity) return;
+            Object.entries(row.classCells || {}).forEach(([clsName, cell]) => {
+                if (cell && cell.teacherCode) withSubjects.add(clsName);
+            });
+        });
+        if (withSubjects.size === 0) return classes;
+        return classes.filter((c) => withSubjects.has(c.name));
+    }, [classes, rows, viewMode, canEditSchedule]);
 
     const totalConflicts = conflicts.length;
 
@@ -205,8 +221,8 @@ const ScheduleControlBar: React.FC = () => {
                                 },
                             }}
                         >
-                            <MenuItem value="Semua">Semua Kelas ({classes.length})</MenuItem>
-                            {classes.map((cls) => {
+                            <MenuItem value="Semua">Semua Kelas ({displayClasses.length})</MenuItem>
+                            {displayClasses.map((cls) => {
                                 const count = getClassConflictCount(cls.name);
                                 return (
                                     <MenuItem key={cls.id || cls.name} value={cls.name}>

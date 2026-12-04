@@ -49,6 +49,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
 
     const {
         guruPiket,
+        rows,
         deleteGuruPiket,
         conflicts,
         approvalData,
@@ -108,6 +109,52 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
         if (window.confirm(`Hapus jadwal guru piket untuk ${name}?`)) {
             deleteGuruPiket(index);
         }
+    };
+
+    const handleDownloadPiket = () => {
+        const rowsHtml = DAYS.map((day) => {
+            const jpCount = rows.filter((r) => r.day === day && !r.specialActivity).length;
+            const items = guruPiket
+                .map((p, idx) => ({ ...p, originalIndex: idx }))
+                .filter((p) => p.hari === day);
+            if (items.length === 0) {
+                return `<tr><td>${day}</td><td>-</td><td>0 JP</td></tr>`;
+            }
+            return items
+                .map(
+                    (p) =>
+                        `<tr><td>${day}</td><td>${p.name || '-'}</td><td>${jpCount} JP</td></tr>`
+                )
+                .join('');
+        }).join('');
+
+        const html = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+            <head><meta charset="UTF-8" /></head>
+            <body>
+                <h3>JADWAL GURU PIKET HARIAN - ${periodeLabel}</h3>
+                <table border="1" cellspacing="0" cellpadding="6">
+                    <thead>
+                        <tr style="background:#f1f5f9;font-weight:bold;">
+                            <th>Hari</th>
+                            <th>Nama Guru Piket</th>
+                            <th>Jumlah JP Diawasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </body>
+            </html>
+        `;
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Jadwal_Guru_Piket_${periodeLabel.replace(/[^a-zA-Z0-9_-]/g, '_')}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     };
 
     // Handler konfirmasi pengesahan Kepala Sekolah
@@ -207,6 +254,20 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                     sx={{ fontWeight: 700 }}
                                 />
                             )}
+
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                startIcon={<DownloadIcon />}
+                                onClick={handleDownloadPiket}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    borderRadius: 2,
+                                }}
+                            >
+                                Download Jadwal Piket
+                            </Button>
 
                             {canEditSchedule && (
                                 <Button

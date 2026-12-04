@@ -12,6 +12,7 @@ import type {
     StudentAttendanceMatrixResponse,
     AttendanceSessionStatusResponse,
     AttendanceSessionAgendaPayload,
+    ClassSubjectMatrixResponse,
 } from "./model";
 
 export class AttendanceService {
@@ -203,6 +204,30 @@ export class AttendanceService {
     async scan(payload: ScanAttendancePayload): Promise<{ data: ScanAttendanceResponse }> {
         const res = await this.service.POST<ScanAttendanceResponse>(`${this.basePath}/scan`, payload);
         return res;
+    }
+
+    async getClassSubjectMatrix(
+        idSchoolInformation: string,
+        idClass: string,
+        subjectName: string,
+        semester?: string
+    ): Promise<ClassSubjectMatrixResponse> {
+        try {
+            const params: Record<string, string> = {
+                id_school_information: idSchoolInformation,
+                id_class: idClass,
+                subject_name: subjectName,
+            };
+            if (semester) params.semester = semester;
+            const res = await this.service.GET<ClassSubjectMatrixResponse>(
+                `${this.basePath}/class-subject-matrix`,
+                params
+            );
+            return res.data;
+        } catch (err: any) {
+            console.error("Error fetching class subject matrix:", err);
+            return { meetings: [], students: [] };
+        }
     }
 
     async getStudentMatrix(idSchoolInformation: string): Promise<StudentAttendanceMatrixResponse> {

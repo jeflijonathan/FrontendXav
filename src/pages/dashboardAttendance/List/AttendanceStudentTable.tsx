@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Table,
     TableBody,
@@ -14,12 +14,15 @@ import {
     TextField,
     CircularProgress,
     Stack,
+    Button,
     useMediaQuery,
 } from '@mui/material';
 import PeopleIcon from '@mui/icons-material/People';
+import DescriptionIcon from '@mui/icons-material/Description';
 import { useTheme } from '@mui/material/styles';
 import type { StudentAttendanceSheetItem, AttendanceStatus } from '@api/attendance/model';
 import AttendanceStatusControl from '../Update/AttendanceStatusControl';
+import LeaveLetterProofDialog, { type ProofDialogData } from '@pages/dashboardLeaveLetters/Detail/DetailLeaveCardDialog';
 
 interface AttendanceStudentTableProps {
     students: StudentAttendanceSheetItem[];
@@ -39,6 +42,7 @@ export const AttendanceStudentTable: React.FC<AttendanceStudentTableProps> = ({
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const [proofDialog, setProofDialog] = useState<ProofDialogData | null>(null);
 
     if (isLoading) {
         return (
@@ -190,9 +194,41 @@ export const AttendanceStudentTable: React.FC<AttendanceStudentTableProps> = ({
                                 fullWidthButtons
                                 showNotesInline
                             />
+                            {student.leave_letter && (
+                                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+                                    <Chip
+                                        size="small"
+                                        color="info"
+                                        label={`Surat ${student.leave_letter.letter_type_name} Dikonfirmasi`}
+                                    />
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        startIcon={<DescriptionIcon />}
+                                        onClick={() =>
+                                            setProofDialog({
+                                                studentName: student.name,
+                                                letterTypeName: student.leave_letter!.letter_type_name,
+                                                startDate: student.leave_letter!.start_date,
+                                                endDate: student.leave_letter!.end_date,
+                                                proofFileUrl: student.leave_letter!.proof_file_url,
+                                                verifiedByName: student.leave_letter!.verified_by_name,
+                                                reason: student.notes,
+                                            })
+                                        }
+                                    >
+                                        Lihat Bukti Surat
+                                    </Button>
+                                </Stack>
+                            )}
                         </Paper>
                     );
                 })}
+                <LeaveLetterProofDialog
+                    open={Boolean(proofDialog)}
+                    onClose={() => setProofDialog(null)}
+                    data={proofDialog}
+                />
             </Stack>
         );
     }
@@ -331,27 +367,63 @@ export const AttendanceStudentTable: React.FC<AttendanceStudentTableProps> = ({
                                 </TableCell>
 
                                 <TableCell sx={{ py: 1.25 }}>
-                                    <TextField
-                                        size="small"
-                                        fullWidth
-                                        disabled={disabled}
-                                        placeholder={isHadir ? 'Catatan opsional...' : 'Alasan / keterangan...'}
-                                        value={student.notes || ''}
-                                        onChange={(e) => onNotesChange(student.id_student, e.target.value)}
-                                        sx={{
-                                            '& .MuiInputBase-root': {
-                                                fontSize: '12px',
-                                                bgcolor: isDark ? '#27272a' : '#ffffff',
-                                                borderRadius: 1.5,
-                                            },
-                                        }}
-                                    />
+                                    <Stack spacing={0.75}>
+                                        <TextField
+                                            size="small"
+                                            fullWidth
+                                            disabled={disabled}
+                                            placeholder={isHadir ? 'Catatan opsional...' : 'Alasan / keterangan...'}
+                                            value={student.notes || ''}
+                                            onChange={(e) => onNotesChange(student.id_student, e.target.value)}
+                                            sx={{
+                                                '& .MuiInputBase-root': {
+                                                    fontSize: '12px',
+                                                    bgcolor: isDark ? '#27272a' : '#ffffff',
+                                                    borderRadius: 1.5,
+                                                },
+                                            }}
+                                        />
+                                        {student.leave_letter && (
+                                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                                                <Chip
+                                                    size="small"
+                                                    color="info"
+                                                    label={`Surat ${student.leave_letter.letter_type_name} Dikonfirmasi`}
+                                                    sx={{ height: 22, fontSize: '11px', fontWeight: 700 }}
+                                                />
+                                                <Button
+                                                    size="small"
+                                                    variant="outlined"
+                                                    startIcon={<DescriptionIcon fontSize="small" />}
+                                                    sx={{ py: 0.25, fontSize: '11px' }}
+                                                    onClick={() =>
+                                                        setProofDialog({
+                                                            studentName: student.name,
+                                                            letterTypeName: student.leave_letter!.letter_type_name,
+                                                            startDate: student.leave_letter!.start_date,
+                                                            endDate: student.leave_letter!.end_date,
+                                                            proofFileUrl: student.leave_letter!.proof_file_url,
+                                                            verifiedByName: student.leave_letter!.verified_by_name,
+                                                            reason: student.notes,
+                                                        })
+                                                    }
+                                                >
+                                                    Lihat Bukti Surat
+                                                </Button>
+                                            </Stack>
+                                        )}
+                                    </Stack>
                                 </TableCell>
                             </TableRow>
                         );
                     })}
                 </TableBody>
             </Table>
+            <LeaveLetterProofDialog
+                open={Boolean(proofDialog)}
+                onClose={() => setProofDialog(null)}
+                data={proofDialog}
+            />
         </TableContainer>
     );
 };

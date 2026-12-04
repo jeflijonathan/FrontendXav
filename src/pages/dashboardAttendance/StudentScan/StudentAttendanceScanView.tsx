@@ -18,7 +18,6 @@ import {
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
 import FaceRetouchingNaturalIcon from '@mui/icons-material/FaceRetouchingNatural';
 import ShieldIcon from '@mui/icons-material/Shield';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ReplayIcon from '@mui/icons-material/Replay';

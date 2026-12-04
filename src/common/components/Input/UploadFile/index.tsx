@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
+import { Box, Button, Typography, IconButton, Stack } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import CropIcon from '@mui/icons-material/Crop';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import ImagePreviewModal from '@components/feedback/ImagePreviewModal';
+import { BaseDialog, DialogHeader, DialogBody, DialogFooter } from '@components/Dialog';
+import { API } from '@api/index';
 import ImageCropDialog from './ImageCropDialog';
 
 interface UploadFileDropzoneProps {
@@ -35,6 +39,9 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
     const [isInitialRemoved, setIsInitialRemoved] = useState(false);
     const [imageError, setImageError] = useState(false);
+    const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
+    const [localPdfUrl, setLocalPdfUrl] = useState<string | null>(null);
+    const [initialMeta, setInitialMeta] = useState<{ isPdf: boolean; name?: string }>({ isPdf: false });
 
     // Crop state
     const [isCropOpen, setIsCropOpen] = useState(false);
@@ -46,6 +53,28 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     useEffect(() => {
         setIsInitialRemoved(false);
         setImageError(false);
+        setInitialMeta({ isPdf: false });
+        if (!initialUrl) return;
+        const trimmed = initialUrl.trim();
+        const fileId = trimmed.includes("/api/upload/")
+            ? trimmed.split("/api/upload/")[1]?.split("?")[0]
+            : !trimmed.includes("/") && !trimmed.includes(".")
+            ? trimmed
+            : null;
+        if (trimmed.toLowerCase().includes(".pdf")) {
+            setInitialMeta({ isPdf: true, name: trimmed.split("/").pop() });
+        } else if (fileId) {
+            new API()
+                .GET<{ mime_type?: string; original_name?: string }>(`/upload/meta/${fileId}`)
+                .then((res) => {
+                    const mime = res?.data?.mime_type || "";
+                    const orig = res?.data?.original_name || "";
+                    if (mime.toLowerCase().includes("pdf") || orig.toLowerCase().endsWith(".pdf")) {
+                        setInitialMeta({ isPdf: true, name: orig || "Dokumen PDF" });
+                    }
+                })
+                .catch(() => {});
+        }
     }, [initialUrl]);
 
     // Generate local preview URL when a File is selected
@@ -53,12 +82,21 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         if (value && value.type.startsWith("image/")) {
             const objectUrl = URL.createObjectURL(value);
             setPreviewUrl(objectUrl);
+            setLocalPdfUrl(null);
             setImageError(false);
+            return () => {
+                URL.revokeObjectURL(objectUrl);
+            };
+        } else if (value && (value.type === "application/pdf" || value.name.toLowerCase().endsWith(".pdf"))) {
+            const objectUrl = URL.createObjectURL(value);
+            setPreviewUrl(null);
+            setLocalPdfUrl(objectUrl);
             return () => {
                 URL.revokeObjectURL(objectUrl);
             };
         } else {
             setPreviewUrl(null);
+            setLocalPdfUrl(null);
         }
     }, [value]);
 
@@ -178,14 +216,23 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         }
     };
 
-    // Determine the image src to display: newly picked file preview OR existing server url
+    // Determine the image/pdf src to display: newly picked file preview OR existing server url
     const resolvedInitialUrl = initialUrl
         ? initialUrl.startsWith("http") || initialUrl.startsWith("blob:") || initialUrl.startsWith("data:")
             ? initialUrl
+            : initialUrl.startsWith("/api/")
+            ? `${import.meta.env.VITE_BACKEND_URL}${initialUrl}`
             : `${import.meta.env.VITE_BACKEND_URL}/api/upload/${initialUrl}`
         : null;
 
-    const displayImageSrc = previewUrl || (!value && !isInitialRemoved && !imageError && resolvedInitialUrl ? resolvedInitialUrl : null);
+    const isPdfFile = Boolean(
+        (value && (value.type === "application/pdf" || value.name.toLowerCase().endsWith(".pdf"))) ||
+        (!value && !isInitialRemoved && initialMeta.isPdf && resolvedInitialUrl)
+    );
+    const pdfSrc = localPdfUrl || (!value && !isInitialRemoved && initialMeta.isPdf ? resolvedInitialUrl : null);
+    const displayImageSrc = isPdfFile
+        ? null
+        : previewUrl || (!value && !isInitialRemoved && !imageError && resolvedInitialUrl ? resolvedInitialUrl : null);
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%' }}>
@@ -341,16 +388,34 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                             Klik foto untuk memperbesar • Klik area luar untuk ganti
                         </Typography>
                     </Box>
-                ) : value ? (
-                    // Fallback for non-image files
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" sx={{ maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {value.name}
-                        </Typography>
-                        <IconButton size="small" onClick={handleRemove} color="error">
-                            <CloseIcon fontSize="small" />
-                        </IconButton>
-                    </Box>
+                ) : value || isPdfFile ? (
+                    // Fallback for non-image files (PDF / dokumen)
+                    <Stack spacing={1} alignItems="center">
+                        <Stack direction="row" spacing={1} alignItems="center">
+                            <PictureAsPdfIcon color="error" />
+                            <Typography variant="body2" sx={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 }}>
+                                {value ? value.name : initialMeta.name || 'Dokumen PDF saat ini'}
+                            </Typography>
+                            <IconButton size="small" onClick={handleRemove} color="error" title="Hapus file">
+                                <CloseIcon fontSize="small" />
+                            </IconButton>
+                        </Stack>
+                        {pdfSrc && (
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<VisibilityIcon />}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setIsPdfPreviewOpen(true);
+                                }}
+                                sx={{ textTransform: 'none', borderRadius: 2 }}
+                            >
+                                Baca PDF
+                            </Button>
+                        )}
+                    </Stack>
                 ) : (
                     <>
                         <Typography variant="body2" color="text.secondary" align="center" sx={{ mb: 1 }}>
@@ -368,6 +433,37 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                 src={displayImageSrc}
                 title={value?.name || (initialUrl ? "Foto Profil" : undefined)}
             />
+
+            {/* Modal Popup PDF Reader */}
+            <BaseDialog
+                isOpen={isPdfPreviewOpen}
+                onClose={() => setIsPdfPreviewOpen(false)}
+                maxWidth="md"
+            >
+                <DialogHeader
+                    title={`Pratinjau PDF — ${value?.name || initialMeta.name || "Dokumen"}`}
+                    onClose={() => setIsPdfPreviewOpen(false)}
+                />
+                <DialogBody>
+                    {pdfSrc && (
+                        <iframe
+                            src={pdfSrc}
+                            title="Pratinjau PDF"
+                            style={{ width: "100%", height: "520px", border: "none", borderRadius: 8 }}
+                        />
+                    )}
+                </DialogBody>
+                <DialogFooter>
+                    <Button
+                        onClick={() => setIsPdfPreviewOpen(false)}
+                        variant="contained"
+                        disableElevation
+                        sx={{ borderRadius: "8px", textTransform: "none", px: 3 }}
+                    >
+                        Tutup
+                    </Button>
+                </DialogFooter>
+            </BaseDialog>
 
             {/* Crop Dialog */}
             <ImageCropDialog

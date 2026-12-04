@@ -60,17 +60,12 @@ export const DailyAttendanceEditDialog: React.FC<DailyAttendanceEditDialogProps>
     const recap = useMemo(() => computeDailySheetRecap(students), [students]);
 
     return (
-        <BaseDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+        <BaseDialog isOpen={open} onClose={onClose} maxWidth="md">
             <DialogHeader
                 title={
                     meeting
-                        ? `Buku Induk Harian — ${meeting.day}, ${formatIndonesianShortDate(meeting.date)}`
+                        ? `Buku Induk Harian — ${meeting.day}, ${formatIndonesianShortDate(meeting.date)} (Pertemuan #${meeting.pertemuan_ke})`
                         : "Buku Induk Harian"
-                }
-                subtitle={
-                    meeting
-                        ? `Pertemuan #${meeting.pertemuan_ke} · ${meeting.semester}`
-                        : undefined
                 }
                 onClose={onClose}
             />

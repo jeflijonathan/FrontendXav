@@ -18,6 +18,7 @@ import LogoSidebar from "./LogoSidebar";
 import BaseMenu from "./BaseMenu";
 import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 import CoPresentIcon from "@mui/icons-material/CoPresent";
+import DescriptionIcon from "@mui/icons-material/Description";
 const SidebarApp = () => {
   const { isSidebarOpen, handleSidebarToggle } = useSidebarStore();
   const { user, activeRole, logout } = useAuthStore();
@@ -31,6 +32,11 @@ const SidebarApp = () => {
         false));
 
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
+  const canAccessAcademicScore = hasSidebarRole(["guru"]);
+  const canAccessAttendance = hasSidebarRole(["guru", "siswa", "student"]);
+  const hideBukuIndukMenu = hasSidebarRole([
+    "pengurus_kelas",
+  ]);
   const canAccessSchoolInfo = hasSidebarRole(["kurikulum", "kepala_sekolah", "tu", "admin", "superadmin"]);
   const canAccessAnnouncements = hasSidebarRole([
     "kurikulum",
@@ -44,6 +50,18 @@ const SidebarApp = () => {
   const handleLogout = async () => {
     await logout(navigate);
   };
+
+  const kbmSubItems = [
+    ...(canAccessAttendance
+      ? [{ label: "Presensi Siswa", href: "/presensi-siswa" }]
+      : []),
+    ...(!hideBukuIndukMenu
+      ? [{ label: "Buku Induk Kehadiran", href: "/buku-induk-kehadiran" }]
+      : []),
+    ...(canAccessAcademicScore
+      ? [{ label: "Nilai Akademik", href: "/nilai-akademik" }]
+      : []),
+  ];
 
   const menuItems: MenuItemType[] = [
     {
@@ -62,12 +80,20 @@ const SidebarApp = () => {
         { label: "Kategori Ekstra", href: "/category-extras" },
       ],
     },
+    ...(kbmSubItems.length > 0
+      ? [
+          {
+            icon: <CoPresentIcon fontSize="small" />,
+            label: "KBM",
+            subItems: kbmSubItems,
+          },
+        ]
+      : []),
     {
-      icon: <CoPresentIcon fontSize="small" />,
-      label: "KBM",
+      icon: <DescriptionIcon fontSize="small" />,
+      label: "Surat",
       subItems: [
-        { label: "Presensi Siswa", href: "/presensi-siswa" },
-        { label: "Buku Induk Kehadiran", href: "/buku-induk-kehadiran" },
+        { label: "Surat Izin Siswa", href: "/surat-izin" },
       ],
     },
     {

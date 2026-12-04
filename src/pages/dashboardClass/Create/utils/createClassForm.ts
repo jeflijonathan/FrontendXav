@@ -8,6 +8,7 @@ export const CreateClassDefaultValues: CreateClassRequestModel = {
     id_school_information: null,
     kelas: "10",
     name: "",
+    floor: null,
     status: true,
 };
 
@@ -18,6 +19,7 @@ export const CreateClassValidations = zodResolver(
         id_school_information: z.string().nullable().optional(),
         kelas: z.string().min(1, { message: "Tingkat kelas wajib dipilih (10, 11, atau 12)" }),
         name: z.string().optional().default(""),
+        floor: z.number().int({ message: "Lantai harus berupa bilangan bulat" }).min(1, { message: "Lantai minimal 1" }).nullable().optional(),
         status: z.boolean().default(true),
     })
 );
@@ -31,5 +33,6 @@ export const CreateClassDetailsFormatter = (
     id_school_information: data?.id_school_information || defaultSchoolInfoId || null,
     kelas: data?.kelas || "10",
     name: data?.name || "",
+    floor: data?.floor ?? null,
     status: data?.status ?? true,
 });

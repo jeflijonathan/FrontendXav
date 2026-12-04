@@ -48,6 +48,10 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
     const isDark = theme.palette.mode === 'dark';
 
     const hadirPct = recap.TOTAL > 0 ? Math.round((recap.HADIR / recap.TOTAL) * 100) : 0;
+    const izinPct = recap.TOTAL > 0 ? Math.round((recap.IZIN / recap.TOTAL) * 100) : 0;
+    const sakitPct = recap.TOTAL > 0 ? Math.round((recap.SAKIT / recap.TOTAL) * 100) : 0;
+    const alpaPct = recap.TOTAL > 0 ? Math.round((recap.ALPA / recap.TOTAL) * 100) : 0;
+    const isSessionClosed = sessionOpenStatus !== 'DIBUKA';
 
     return (
         <Card
@@ -136,8 +140,8 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                         <Typography variant="h5" sx={{ fontWeight: 900, color: '#ca8a04', lineHeight: 1.2, my: 0.25 }}>
                             {recap.IZIN}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: isDark ? '#fde047' : '#a16207', fontSize: '11px' }}>
-                            Keterangan
+                        <Typography variant="caption" sx={{ color: isDark ? '#fde047' : '#a16207', fontSize: '11px', fontWeight: 700 }}>
+                            {izinPct}% • Izin
                         </Typography>
                     </Box>
 
@@ -159,8 +163,8 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                         <Typography variant="h5" sx={{ fontWeight: 900, color: '#2563eb', lineHeight: 1.2, my: 0.25 }}>
                             {recap.SAKIT}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: isDark ? '#93c5fd' : '#1d4ed8', fontSize: '11px' }}>
-                            Sakit
+                        <Typography variant="caption" sx={{ color: isDark ? '#93c5fd' : '#1d4ed8', fontSize: '11px', fontWeight: 700 }}>
+                            {sakitPct}% • Sakit
                         </Typography>
                     </Box>
 
@@ -182,9 +186,47 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                         <Typography variant="h5" sx={{ fontWeight: 900, color: '#dc2626', lineHeight: 1.2, my: 0.25 }}>
                             {recap.ALPA}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: isDark ? '#fca5a5' : '#b91c1c', fontSize: '11px' }}>
-                            Tanpa Ket.
+                        <Typography variant="caption" sx={{ color: isDark ? '#fca5a5' : '#b91c1c', fontSize: '11px', fontWeight: 700 }}>
+                            {alpaPct}% • Tanpa Ket.
                         </Typography>
+                    </Box>
+                </Box>
+
+                {/* Keseluruhan Persentase Kehadiran Siswa */}
+                <Box
+                    sx={{
+                        p: 1.5,
+                        borderRadius: 2,
+                        bgcolor: isDark ? '#27272a' : '#f8fafc',
+                        border: isDark ? '1px solid #3f3f46' : '1px solid #e2e8f0',
+                    }}
+                >
+                    <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 800, color: isDark ? '#e4e4e7' : '#334155' }}>
+                            KESELURUHAN PERSENTASE KEHADIRAN SISWA
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 900, color: hadirPct >= 75 ? '#16a34a' : '#d97706' }}>
+                            {hadirPct}% ({recap.HADIR} / {recap.TOTAL} Siswa Hadir)
+                        </Typography>
+                    </Stack>
+                    <Box
+                        sx={{
+                            width: '100%',
+                            height: 8,
+                            borderRadius: 999,
+                            bgcolor: isDark ? '#3f3f46' : '#e2e8f0',
+                            overflow: 'hidden',
+                            display: 'flex',
+                        }}
+                    >
+                        {recap.TOTAL > 0 && (
+                            <>
+                                <Box sx={{ width: `${(recap.HADIR / recap.TOTAL) * 100}%`, bgcolor: '#16a34a', transition: 'width 0.3s' }} />
+                                <Box sx={{ width: `${(recap.IZIN / recap.TOTAL) * 100}%`, bgcolor: '#eab308', transition: 'width 0.3s' }} />
+                                <Box sx={{ width: `${(recap.SAKIT / recap.TOTAL) * 100}%`, bgcolor: '#2563eb', transition: 'width 0.3s' }} />
+                                <Box sx={{ width: `${(recap.ALPA / recap.TOTAL) * 100}%`, bgcolor: '#dc2626', transition: 'width 0.3s' }} />
+                            </>
+                        )}
                     </Box>
                 </Box>
 
@@ -318,26 +360,6 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                         >
                             Pengaturan Face & GPS
                         </Button>
-
-                        <Button
-                            variant="text"
-                            color="inherit"
-                            size="small"
-                            startIcon={<QrCodeScannerIcon fontSize="small" />}
-                            onClick={onOpenScan}
-                            disabled={disabled || recap.TOTAL === 0}
-                            sx={{
-                                textTransform: 'none',
-                                fontWeight: 700,
-                                borderRadius: 2,
-                                px: 1.5,
-                                py: 0.5,
-                                fontSize: '12px',
-                                color: isDark ? '#a1a1aa' : '#64748b',
-                            }}
-                        >
-                            Scan Kartu (Manual)
-                        </Button>
                     </Stack>
 
                     <Stack
@@ -350,7 +372,7 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                             color="success"
                             startIcon={<DoneAllIcon />}
                             onClick={onMarkAllHadir}
-                            disabled={disabled || recap.TOTAL === 0}
+                            disabled={disabled || isSessionClosed || recap.TOTAL === 0}
                             sx={{
                                 textTransform: 'none',
                                 fontWeight: 700,
@@ -368,7 +390,7 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                             color="error"
                             startIcon={<CancelIcon />}
                             onClick={onMarkAllAlpa}
-                            disabled={disabled || recap.TOTAL === 0}
+                            disabled={disabled || isSessionClosed || recap.TOTAL === 0}
                             sx={{
                                 textTransform: 'none',
                                 fontWeight: 700,
@@ -386,7 +408,7 @@ export const AttendanceCreateToolbar: React.FC<AttendanceCreateToolbarProps> = (
                             color="primary"
                             startIcon={isSaving ? <CircularProgress size={18} color="inherit" /> : <SaveIcon />}
                             onClick={onSave}
-                            disabled={disabled || isSaving || recap.TOTAL === 0}
+                            disabled={disabled || isSessionClosed || isSaving || recap.TOTAL === 0}
                             sx={{
                                 textTransform: 'none',
                                 fontWeight: 800,

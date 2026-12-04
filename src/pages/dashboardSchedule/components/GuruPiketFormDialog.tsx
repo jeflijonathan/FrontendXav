@@ -364,8 +364,20 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
                 </IconButton>
             </DialogTitle>
 
-            <form onSubmit={handleSubmit}>
-                <DialogContent sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+            <form
+                onSubmit={handleSubmit}
+                style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}
+            >
+                <DialogContent
+                    sx={{
+                        p: 3,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2.5,
+                        overflowY: 'auto',
+                        flex: 1,
+                    }}
+                >
                     {/* Alert jika belum ada guru/karyawan ber-role guru_piket */}
                     {!hasRoleFilterMatch && (
                         <Alert severity="warning" sx={{ borderRadius: 2 }}>

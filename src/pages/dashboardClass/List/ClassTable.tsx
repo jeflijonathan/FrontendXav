@@ -265,6 +265,22 @@ const ClassTable = () => {
                                     {row.name || "-"}
                                 </TableCell>
 
+                                {/* Lantai */}
+                                <TableCell sx={{ py: 1 }}>
+                                    {row.floor != null ? (
+                                        <Chip
+                                            label={`Lantai ${row.floor}`}
+                                            size="small"
+                                            variant="outlined"
+                                            sx={{ fontWeight: 600 }}
+                                        />
+                                    ) : (
+                                        <Typography variant="caption" color="text.disabled">
+                                            -
+                                        </Typography>
+                                    )}
+                                </TableCell>
+
                                 {/* Jurusan */}
                                 <TableCell sx={{ py: 1 }}>
                                     {major?.name ? (

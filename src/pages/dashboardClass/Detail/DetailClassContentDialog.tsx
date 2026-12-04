@@ -158,6 +158,35 @@ const DetailClassContentDialog = ({ detail, isLoadingStudents = false }: Props) 
                 </div>
             </div>
 
+            {/* Riwayat Detail Kelas (Wali Kelas & Periode) */}
+            {detail.details && detail.details.length > 0 && (
+                <Box sx={{ mt: 3.5 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }} color="primary">
+                        Detail Kelas (Wali Kelas per Periode)
+                    </Typography>
+                    <Table size="small" sx={{ border: "1px solid", borderColor: "divider", borderRadius: 1 }}>
+                        <TableHead>
+                            <TableRow sx={{ bgcolor: "action.hover" }}>
+                                <TableCell sx={{ fontWeight: 700 }}>Periode</TableCell>
+                                <TableCell sx={{ fontWeight: 700 }}>Wali Kelas</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {detail.details.map((det) => (
+                                <TableRow key={det.id_detail_kelas}>
+                                    <TableCell>{det.school_information?.periode || det.id_school_information}</TableCell>
+                                    <TableCell>
+                                        {det.class_guardian
+                                            ? `${det.class_guardian.first_name} ${det.class_guardian.last_name || ""}`.trim()
+                                            : "Belum ditentukan"}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </Box>
+            )}
+
             {/* Enrolled Students Section */}
             <Box sx={{ mt: 3.5 }}>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>

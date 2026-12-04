@@ -121,6 +121,14 @@ export const DailyAttendanceView: React.FC = () => {
                         sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
                     >
                         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+                            {!canEdit && (
+                                <Chip
+                                    label="Mode Siswa (Lihat Kehadiran Kelas)"
+                                    size="small"
+                                    color="info"
+                                    sx={{ fontWeight: 800 }}
+                                />
+                            )}
                             {state.isPengurusKelas && (
                                 <Chip
                                     label="Mode Pengurus Kelas (Input 1x/Hari)"

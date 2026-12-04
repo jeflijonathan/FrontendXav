@@ -125,6 +125,19 @@ const ScheduleMatrixTable: React.FC = () => {
         ? getKbmRowsAfter(selectedCellTarget.rowId, selectedCellTarget.className)
         : [];
 
+    const classesWithSubjects = useMemo(() => {
+        const set = new Set<string>();
+        rows.forEach((row) => {
+            if (row.specialActivity) return;
+            Object.entries(row.classCells || {}).forEach(([clsName, cell]) => {
+                if (cell && cell.teacherCode) {
+                    set.add(clsName);
+                }
+            });
+        });
+        return set;
+    }, [rows]);
+
     // Filtered and properly sorted classes according to selected room/class or grade
     // Mengurutkan secara konsisten: Kelas X (10) -> Kelas XI (11) -> Kelas XII (12), lalu menurut Jurusan/Nama
     const filteredClasses = useMemo(() => {
@@ -133,11 +146,15 @@ const ScheduleMatrixTable: React.FC = () => {
                 if (selectedClassFilter && selectedClassFilter !== 'Semua') {
                     return c.name === selectedClassFilter || c.id === selectedClassFilter;
                 }
-                if (selectedGradeFilter === 'Semua') return true;
-                return c.grade === selectedGradeFilter;
+                const matchesGrade = selectedGradeFilter === 'Semua' || c.grade === selectedGradeFilter;
+                if (!matchesGrade) return false;
+                if (!canEditSchedule && classesWithSubjects.size > 0) {
+                    return classesWithSubjects.has(c.name);
+                }
+                return true;
             })
             .sort(sortClassesByGradeAndName);
-    }, [classes, selectedClassFilter, selectedGradeFilter]);
+    }, [classes, selectedClassFilter, selectedGradeFilter, classesWithSubjects, canEditSchedule]);
 
     // Filtered rows according to selected day
     const filteredRows = rows.filter((r) => {
@@ -889,24 +906,85 @@ const ScheduleMatrixTable: React.FC = () => {
                                                         >
                                                             <Box
                                                                 sx={{
-                                                                    display: 'inline-flex',
-                                                                    alignItems: 'center',
+                                                                    display: 'flex',
+                                                                    flexDirection: 'column',
+                                                                    alignItems: 'flex-start',
                                                                     justifyContent: 'center',
-                                                                    width: 32,
-                                                                    height: 32,
+                                                                    gap: 0.35,
+                                                                    minWidth: filteredClasses.length > 3 ? 130 : 180,
+                                                                    maxWidth: filteredClasses.length === 1 ? '100%' : 190,
+                                                                    mx: 'auto',
+                                                                    px: 1,
+                                                                    py: 0.6,
                                                                     borderRadius: 1.5,
-                                                                    bgcolor: hasConflict
+                                                                    border: '1px solid',
+                                                                    borderColor: hasConflict
                                                                         ? '#ef4444'
                                                                         : cell.category === 'KEJURUAN'
-                                                                        ? '#f97316'
-                                                                        : '#3b82f6',
-                                                                    color: '#ffffff',
-                                                                    fontWeight: 900,
-                                                                    fontSize: '14px',
-                                                                    boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+                                                                        ? (isDark ? 'rgba(249, 115, 22, 0.5)' : '#fdba74')
+                                                                        : (isDark ? 'rgba(59, 130, 246, 0.45)' : '#93c5fd'),
+                                                                    bgcolor: hasConflict
+                                                                        ? (isDark ? 'rgba(239, 68, 68, 0.2)' : '#fef2f2')
+                                                                        : cell.category === 'KEJURUAN'
+                                                                        ? (isDark ? 'rgba(249, 115, 22, 0.14)' : '#fff7ed')
+                                                                        : (isDark ? 'rgba(59, 130, 246, 0.14)' : '#eff6ff'),
+                                                                    textAlign: 'left',
                                                                 }}
                                                             >
-                                                                {cell.teacherCode}
+                                                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 0.5 }}>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            fontWeight: 800,
+                                                                            fontSize: '11px',
+                                                                            lineHeight: 1.2,
+                                                                            color: hasConflict
+                                                                                ? (isDark ? '#fca5a5' : '#b91c1c')
+                                                                                : cell.category === 'KEJURUAN'
+                                                                                ? (isDark ? '#fdba74' : '#c2410c')
+                                                                                : (isDark ? '#93c5fd' : '#1d4ed8'),
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            whiteSpace: 'nowrap',
+                                                                        }}
+                                                                    >
+                                                                        {cell.subjectName || teacher?.subjectName || 'Mata Pelajaran'}
+                                                                    </Typography>
+                                                                    <Box
+                                                                        component="span"
+                                                                        sx={{
+                                                                            px: 0.5,
+                                                                            py: 0.1,
+                                                                            borderRadius: 0.75,
+                                                                            fontSize: '10px',
+                                                                            fontWeight: 800,
+                                                                            flexShrink: 0,
+                                                                            bgcolor: hasConflict
+                                                                                ? '#ef4444'
+                                                                                : cell.category === 'KEJURUAN'
+                                                                                ? '#f97316'
+                                                                                : '#3b82f6',
+                                                                            color: '#ffffff',
+                                                                        }}
+                                                                    >
+                                                                        #{cell.teacherCode}
+                                                                    </Box>
+                                                                </Box>
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    sx={{
+                                                                        fontSize: '10.5px',
+                                                                        fontWeight: 600,
+                                                                        lineHeight: 1.2,
+                                                                        color: isDark ? '#e4e4e7' : '#334155',
+                                                                        width: '100%',
+                                                                        overflow: 'hidden',
+                                                                        textOverflow: 'ellipsis',
+                                                                        whiteSpace: 'nowrap',
+                                                                    }}
+                                                                >
+                                                                    {teacher?.name || `Guru #${cell.teacherCode}`}
+                                                                </Typography>
                                                             </Box>
                                                         </Tooltip>
                                                     ) : (

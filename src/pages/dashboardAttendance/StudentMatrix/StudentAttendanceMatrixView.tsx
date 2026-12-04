@@ -575,7 +575,7 @@ export const StudentAttendanceMatrixView: React.FC<StudentAttendanceMatrixViewPr
                             }}
                         >
                             {filteredView.overall.subjects_below_75 > 0
-                                ? `${filteredView.overall.subjects_below_75} MK di Bawah 95%`
+                                ? `${filteredView.overall.subjects_below_75} Mapel di Bawah 95%`
                                 : 'Semua Memenuhi'}
                         </Typography>
                         <Typography variant="caption" sx={{ color: isDark ? '#71717a' : '#94a3b8' }}>
