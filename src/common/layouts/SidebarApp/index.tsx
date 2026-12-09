@@ -19,6 +19,7 @@ import BaseMenu from "./BaseMenu";
 import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 import CoPresentIcon from "@mui/icons-material/CoPresent";
 import DescriptionIcon from "@mui/icons-material/Description";
+import SportsSoccerIcon from "@mui/icons-material/SportsSoccer";
 const SidebarApp = () => {
   const { isSidebarOpen, handleSidebarToggle } = useSidebarStore();
   const { user, activeRole, logout } = useAuthStore();
@@ -33,9 +34,22 @@ const SidebarApp = () => {
 
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
   const canAccessAcademicScore = hasSidebarRole(["guru"]);
+  const canAccessRapor = hasSidebarRole([
+    "guru",
+    "teacher",
+    "wali_kelas",
+    "walikelas",
+    "kurikulum",
+    "waka_kurikulum",
+    "kepala_sekolah",
+    "admin",
+    "superadmin",
+  ]);
   const canAccessAttendance = hasSidebarRole(["guru", "siswa", "student"]);
   const hideBukuIndukMenu = hasSidebarRole([
     "pengurus_kelas",
+    "guru",
+    "teacher",
   ]);
   const canAccessSchoolInfo = hasSidebarRole(["kurikulum", "kepala_sekolah", "tu", "admin", "superadmin"]);
   const canAccessAnnouncements = hasSidebarRole([
@@ -46,6 +60,41 @@ const SidebarApp = () => {
     "admin",
     "superadmin",
   ]);
+  const hideUsersMenu = hasSidebarRole([
+    "guru",
+    "teacher",
+    "guru_piket",
+    "siswa",
+    "student",
+    "wali_kelas",
+    "walikelas",
+    "pengurus_kelas",
+  ]);
+  const hideSuratMenu = hasSidebarRole(["guru", "teacher"]);
+
+  const isSiswaEkstra = hasSidebarRole(["siswa", "student"]);
+  const isGuruEkstra = hasSidebarRole(["guru", "teacher"]);
+  const isKurikulumEkstra = hasSidebarRole(["kurikulum", "waka_kurikulum", "admin", "superadmin"]);
+
+  const ekstraSubItems = [
+    ...(isSiswaEkstra
+      ? [
+          { label: "Registrasi Ekstrakurikuler", href: "/ekstrakurikuler/registrasi" },
+          { label: "Ekstrakurikuler Saya", href: "/ekstrakurikuler/saya" },
+        ]
+      : []),
+    ...(isGuruEkstra || isKurikulumEkstra
+      ? [{ label: "Kelola Peserta", href: "/ekstrakurikuler/peserta" }]
+      : []),
+    ...(isGuruEkstra
+      ? [{ label: "Input Nilai Ekstrakurikuler", href: "/ekstrakurikuler/nilai" }]
+      : isKurikulumEkstra
+      ? [{ label: "Rekap Nilai Ekstrakurikuler", href: "/ekstrakurikuler/nilai" }]
+      : []),
+    ...(isKurikulumEkstra
+      ? [{ label: "Data Ekstrakurikuler", href: "/ekstrakurikuler/data" }]
+      : []),
+  ];
 
   const handleLogout = async () => {
     await logout(navigate);
@@ -60,6 +109,9 @@ const SidebarApp = () => {
       : []),
     ...(canAccessAcademicScore
       ? [{ label: "Nilai Akademik", href: "/nilai-akademik" }]
+      : []),
+    ...(canAccessRapor
+      ? [{ label: "Rapor Siswa", href: "/rapor-siswa" }]
       : []),
   ];
 
@@ -89,13 +141,17 @@ const SidebarApp = () => {
           },
         ]
       : []),
-    {
-      icon: <DescriptionIcon fontSize="small" />,
-      label: "Surat",
-      subItems: [
-        { label: "Surat Izin Siswa", href: "/surat-izin" },
-      ],
-    },
+    ...(!hideSuratMenu
+      ? [
+          {
+            icon: <DescriptionIcon fontSize="small" />,
+            label: "Surat",
+            subItems: [
+              { label: "Surat Izin Siswa", href: "/surat-izin" },
+            ],
+          },
+        ]
+      : []),
     {
       icon: <CalendarMonthIcon fontSize="small" />,
       label: "Jadwal",
@@ -109,8 +165,20 @@ const SidebarApp = () => {
             ]
           : []),
         { label: "Jadwal Pelajaran", href: "/jadwal-pelajaran" },
+        { label: "Jadwal Piket", href: "/jadwal-piket" },
+        { label: "Jadwal Guru Mengajar", href: "/jadwal-guru-mengajar" },
+        { label: "Jadwal Wali Kelas", href: "/jadwal-wali-kelas" },
       ],
     },
+    ...(ekstraSubItems.length > 0
+      ? [
+          {
+            icon: <SportsSoccerIcon fontSize="small" />,
+            label: "Ekstrakurikuler",
+            subItems: ekstraSubItems,
+          },
+        ]
+      : []),
     ...(canAccessAnnouncements || canAccessSchoolInfo
       ? [
           {
@@ -127,14 +195,18 @@ const SidebarApp = () => {
           },
         ]
       : []),
-    {
-      icon: <PeopleIcon fontSize="small" />,
-      label: "Pengguna",
-      subItems: [
-        { label: "Pegawai", href: "/employees" },
-        { label: "Siswa", href: "/students" },
-      ],
-    },
+    ...(!hideUsersMenu
+      ? [
+          {
+            icon: <PeopleIcon fontSize="small" />,
+            label: "Pengguna",
+            subItems: [
+              { label: "Pegawai", href: "/employees" },
+              { label: "Siswa", href: "/students" },
+            ],
+          },
+        ]
+      : []),
     {
       icon: <SettingsIcon fontSize="small" />,
       label: "Pengaturan",

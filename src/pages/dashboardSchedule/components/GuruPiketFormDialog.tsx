@@ -171,6 +171,8 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
     useEffect(() => {
         if (!open) return;
 
+        const validSet = new Set(kbmSlotsForDay.map((s) => s.jp));
+
         if (editingIndex !== null && guruPiket[editingIndex]) {
             const item = guruPiket[editingIndex];
             setName(item.name || '');
@@ -182,10 +184,11 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
             setTeacherCode(foundCode);
             setHari(item.hari || 'Senin');
             if (item.slots && item.slots.length > 0) {
-                setSelectedSlots(item.slots);
+                const filtered = item.slots.filter((s) => validSet.has(Number(s)));
+                setSelectedSlots(filtered.length > 0 ? filtered : kbmSlotsForDay.map((s) => s.jp).slice(0, 4));
             } else {
                 const defaultJp = Number(item.jumlahJp) || 4;
-                setSelectedSlots(Array.from({ length: defaultJp }, (_, i) => i + 1));
+                setSelectedSlots(kbmSlotsForDay.map((s) => s.jp).slice(0, defaultJp));
             }
             setRole(item.role || 'Anggota Piket');
             setNotes(item.notes || '');
@@ -194,11 +197,11 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
             setName(initialTeacher?.name || '');
             setTeacherCode(initialTeacher?.code || '');
             setHari(defaultDay || 'Senin');
-            setSelectedSlots([1, 2, 3, 4]);
+            setSelectedSlots(kbmSlotsForDay.map((s) => s.jp).slice(0, 4));
             setRole('Anggota Piket');
             setNotes('');
         }
-    }, [open, editingIndex, guruPiket, teachers, filteredPiketTeachers, defaultDay]);
+    }, [open, editingIndex, guruPiket, teachers, filteredPiketTeachers, defaultDay, kbmSlotsForDay]);
 
     const handleTeacherChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const val = e.target.value;

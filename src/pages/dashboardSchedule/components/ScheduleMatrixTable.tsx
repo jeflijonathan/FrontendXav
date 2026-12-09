@@ -384,7 +384,7 @@ const ScheduleMatrixTable: React.FC = () => {
                 />
             </Box>
 
-            <TableContainer sx={{ maxHeight: '78vh', bgcolor: isDark ? '#141416' : '#ffffff' }}>
+            <TableContainer sx={{ maxHeight: '78vh', overflowX: 'auto', bgcolor: isDark ? '#141416' : '#ffffff' }}>
                 <Table stickyHeader size="small" sx={{ minWidth: 1050, bgcolor: isDark ? '#141416' : '#ffffff' }}>
                     {/* Multi-tiered Table Head */}
                     <TableHead>
@@ -400,6 +400,12 @@ const ScheduleMatrixTable: React.FC = () => {
                                     textAlign: 'center',
                                     borderRight: '1px solid #334155',
                                     width: 80,
+                                    minWidth: 80,
+                                    maxWidth: 80,
+                                    boxSizing: 'border-box',
+                                    position: 'sticky',
+                                    left: 0,
+                                    zIndex: 4,
                                 }}
                             >
                                 HARI
@@ -413,7 +419,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                     fontSize: '11px',
                                     textAlign: 'center',
                                     borderRight: '1px solid #334155',
-                                    width: 50,
+                                    width: 56,
+                                    minWidth: 56,
+                                    maxWidth: 56,
+                                    boxSizing: 'border-box',
+                                    position: 'sticky',
+                                    left: 80,
+                                    zIndex: 4,
                                 }}
                             >
                                 JAM KE
@@ -427,7 +439,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                     fontSize: '11px',
                                     textAlign: 'center',
                                     borderRight: '2px solid #334155',
-                                    width: 110,
+                                    width: 112,
+                                    minWidth: 112,
+                                    maxWidth: 112,
+                                    boxSizing: 'border-box',
+                                    position: 'sticky',
+                                    left: 136,
+                                    zIndex: 4,
                                 }}
                             >
                                 WAKTU
@@ -591,6 +609,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                                         verticalAlign: 'middle',
                                                         borderRight: isDark ? '1px solid #27272a' : '1px solid #cbd5e1',
                                                         letterSpacing: 1,
+                                                        width: 80,
+                                                        minWidth: 80,
+                                                        maxWidth: 80,
+                                                        boxSizing: 'border-box',
+                                                        position: 'sticky',
+                                                        left: 0,
+                                                        zIndex: 2,
                                                     }}
                                                 >
                                                     {row.day.toUpperCase()}
@@ -606,6 +631,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                                     borderRight: isDark ? '1px solid #27272a' : '1px solid #e2e8f0',
                                                     bgcolor: isDark ? '#142a1d' : '#f0fdf4',
                                                     verticalAlign: 'middle',
+                                                    width: 56,
+                                                    minWidth: 56,
+                                                    maxWidth: 56,
+                                                    boxSizing: 'border-box',
+                                                    position: 'sticky',
+                                                    left: 80,
+                                                    zIndex: 2,
                                                 }}
                                             >
                                                 {row.jp}
@@ -622,6 +654,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                                     whiteSpace: 'nowrap',
                                                     bgcolor: isDark ? '#142a1d' : '#f0fdf4',
                                                     verticalAlign: 'middle',
+                                                    width: 112,
+                                                    minWidth: 112,
+                                                    maxWidth: 112,
+                                                    boxSizing: 'border-box',
+                                                    position: 'sticky',
+                                                    left: 136,
+                                                    zIndex: 2,
                                                 }}
                                             >
                                                 {row.timeRange}
@@ -758,6 +797,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                                 verticalAlign: 'middle',
                                                 borderRight: isDark ? '1px solid #27272a' : '1px solid #cbd5e1',
                                                 letterSpacing: 1,
+                                                width: 80,
+                                                minWidth: 80,
+                                                maxWidth: 80,
+                                                boxSizing: 'border-box',
+                                                position: 'sticky',
+                                                left: 0,
+                                                zIndex: 2,
                                             }}
                                         >
                                             {row.day.toUpperCase()}
@@ -777,6 +823,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                             bgcolor: isDark
                                                 ? (row.jp === 0 || row.jp === '-' ? '#18181b' : '#141416')
                                                 : (row.jp === 0 || row.jp === '-' ? '#f8fafc' : '#ffffff'),
+                                            width: 56,
+                                            minWidth: 56,
+                                            maxWidth: 56,
+                                            boxSizing: 'border-box',
+                                            position: 'sticky',
+                                            left: 80,
+                                            zIndex: 2,
                                         }}
                                     >
                                         {row.jp}
@@ -795,6 +848,13 @@ const ScheduleMatrixTable: React.FC = () => {
                                             bgcolor: isDark
                                                 ? (row.jp === 0 || row.jp === '-' ? '#18181b' : '#141416')
                                                 : (row.jp === 0 || row.jp === '-' ? '#f8fafc' : '#ffffff'),
+                                            width: 112,
+                                            minWidth: 112,
+                                            maxWidth: 112,
+                                            boxSizing: 'border-box',
+                                            position: 'sticky',
+                                            left: 136,
+                                            zIndex: 2,
                                         }}
                                     >
                                         {row.timeRange}

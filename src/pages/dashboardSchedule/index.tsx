@@ -66,8 +66,8 @@ const DashboardSchedule: React.FC = () => {
                             {/* Main Interactive Matrix Schedule Table (Lampiran 3) */}
                             <ScheduleMatrixTable />
 
-                            {/* Duty Teacher (Guru Piket) & Approval Card */}
-                            <GuruPiketAndApprovalCard />
+                            {/* Lembar Pengesahan Dokumen Jadwal */}
+                            <GuruPiketAndApprovalCard mode="approval-only" />
                         </>
                     ) : (
                         <>

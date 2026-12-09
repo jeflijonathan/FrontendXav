@@ -20,6 +20,15 @@ import DashboardSubject from "@pages/dashboardSubject";
 import DashboardAcademicCalendar from "@pages/dashboardAcademicCalendar";
 import DashboardEffectiveHours from "@pages/dashboardEffectiveHours";
 import DashboardSchedule from "@pages/dashboardSchedule";
+import JadwalPiketPage from "@pages/dashboardSchedule/JadwalPiketPage";
+import JadwalGuruMengajarPage from "@pages/dashboardSchedule/JadwalGuruMengajarPage";
+import JadwalWaliKelasPage from "@pages/dashboardSchedule/JadwalWaliKelasPage";
+import DataEkstrakurikulerPage from "@pages/dashboardExtracurricular/DataEkstrakurikuler/DataEkstrakurikulerPage";
+import KelolaPesertaPage from "@pages/dashboardExtracurricular/KelolaPeserta/KelolaPesertaPage";
+import InputNilaiPage from "@pages/dashboardExtracurricular/InputNilai/InputNilaiPage";
+import RegistrasiEkstraPage from "@pages/dashboardExtracurricular/Registrasi/RegistrasiEkstraPage";
+import EkstrakurikulerSayaPage from "@pages/dashboardExtracurricular/EkstrakurikulerSaya/EkstrakurikulerSayaPage";
+import RaporPage from "@pages/dashboardRapor/RaporPage";
 import DashboardAttendance from "@pages/dashboardAttendance";
 import DashboardDailyAttendance from "@pages/dashboardDailyAttendance";
 import DashboardLeaveLetters from "@pages/dashboardLeaveLetters";
@@ -156,6 +165,78 @@ const routes = createBrowserRouter([
         element: <DashboardSchedule />,
       },
       {
+        path: "/jadwal-piket",
+        element: <JadwalPiketPage />,
+      },
+      {
+        path: "/jadwal-guru-mengajar",
+        element: <JadwalGuruMengajarPage />,
+      },
+      {
+        path: "/jadwal-wali-kelas",
+        element: <JadwalWaliKelasPage />,
+      },
+      {
+        path: "/ekstrakurikuler/registrasi",
+        element: (
+          <ProtectedRoute allowedRoles={["siswa", "student"]}>
+            <RegistrasiEkstraPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/ekstrakurikuler/saya",
+        element: (
+          <ProtectedRoute allowedRoles={["siswa", "student"]}>
+            <EkstrakurikulerSayaPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/ekstrakurikuler/peserta",
+        element: (
+          <ProtectedRoute allowedRoles={["guru", "teacher", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
+            <KelolaPesertaPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/ekstrakurikuler/nilai",
+        element: (
+          <ProtectedRoute allowedRoles={["guru", "teacher", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
+            <InputNilaiPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/ekstrakurikuler/data",
+        element: (
+          <ProtectedRoute allowedRoles={["kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
+            <DataEkstrakurikulerPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/rapor-siswa",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "guru",
+              "teacher",
+              "wali_kelas",
+              "walikelas",
+              "kurikulum",
+              "waka_kurikulum",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+            ]}
+          >
+            <RaporPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "/presensi-siswa",
         element: (
           <ProtectedRoute allowedRoles={["guru", "siswa", "student"]}>
@@ -182,8 +263,6 @@ const routes = createBrowserRouter([
               "guru_piket",
               "wali_kelas",
               "walikelas",
-              "guru",
-              "teacher",
               "kurikulum",
               "kesiswaan",
               "kepala_sekolah",
@@ -208,8 +287,6 @@ const routes = createBrowserRouter([
               "guru_piket",
               "wali_kelas",
               "walikelas",
-              "guru",
-              "teacher",
               "kurikulum",
               "kesiswaan",
               "kepala_sekolah",

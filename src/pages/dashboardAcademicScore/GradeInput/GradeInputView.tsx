@@ -194,26 +194,32 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setViewMode((m) => (m === "student" ? "matrix" : "student"))}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${viewMode === "matrix"
-                  ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-200 border-slate-200 dark:border-zinc-700 hover:bg-slate-50"
+              <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("student")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+                    viewMode === "student"
+                      ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs"
+                      : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
-              >
-                {viewMode === "matrix" ? (
-                  <>
-                    <Person sx={{ fontSize: 15 }} />
-                    Mode Per Siswa
-                  </>
-                ) : (
-                  <>
-                    <TableChart sx={{ fontSize: 15 }} />
-                    Buku Induk ({students.length})
-                  </>
-                )}
-              </button>
+                >
+                  <Person sx={{ fontSize: 15 }} />
+                  Mode Per Siswa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("matrix")}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+                    viewMode === "matrix"
+                      ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs"
+                      : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <TableChart sx={{ fontSize: 15 }} />
+                  Buku Induk ({students.length})
+                </button>
+              </div>
             </div>
 
             {viewMode === "student" && studentStats && (

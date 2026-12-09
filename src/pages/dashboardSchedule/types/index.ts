@@ -139,6 +139,22 @@ export interface ScheduleConflict {
     conflictReason?: string;
 }
 
+export interface VerifiedDriveDocumentEntry {
+    googleDriveUrl: string;
+    notes?: string;
+    updatedAt?: string;
+    updatedBy?: string;
+}
+
+export interface SemesterApprovalEntry {
+    isApproved: boolean;
+    googleDriveUrl?: string;
+    approvedBy?: string;
+    headmasterNiy?: string;
+    approvedAt?: string;
+    notes?: string;
+}
+
 export interface ScheduleApprovalData {
     isApproved: boolean;
     googleDriveUrl?: string;
@@ -146,6 +162,20 @@ export interface ScheduleApprovalData {
     headmasterNiy?: string;
     approvedAt?: string;
     notes?: string;
+    teacherSchedules?: Record<string, VerifiedDriveDocumentEntry>;
+    homeroomSchedules?: Record<string, VerifiedDriveDocumentEntry>;
+    semesterSchedules?: {
+        Ganjil?: ScheduleRow[];
+        Genap?: ScheduleRow[];
+    };
+    semesterGuruPiket?: {
+        Ganjil?: GuruPiketEntry[];
+        Genap?: GuruPiketEntry[];
+    };
+    semesterApprovals?: {
+        Ganjil?: SemesterApprovalEntry;
+        Genap?: SemesterApprovalEntry;
+    };
 }
 
 export interface GuruPiketEntry {

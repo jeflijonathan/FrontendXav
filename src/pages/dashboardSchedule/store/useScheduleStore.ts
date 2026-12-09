@@ -68,6 +68,8 @@ export interface ScheduleState {
     isLoadingDatabase: boolean;
 
     // Filters & Search
+    selectedSemester: 'Ganjil' | 'Genap';
+    baseRosterRows: ScheduleRow[];
     selectedDayFilter: 'Semua' | DayName;
     selectedGradeFilter: 'Semua' | 'X' | 'XI' | 'XII';
     selectedClassFilter: string;
@@ -105,6 +107,9 @@ export interface ScheduleState {
 }
 
 export interface ScheduleActions {
+    setSelectedSemester: (semester: 'Ganjil' | 'Genap') => void;
+    copyScheduleFromSemester: (sourceSemester: 'Ganjil' | 'Genap') => void;
+    copyPiketFromSemester: (sourceSemester: 'Ganjil' | 'Genap') => void;
     setViewMode: (mode: ScheduleViewMode) => void;
     setSelectedClassForInput: (className: string) => void;
     setSelectedDayFilter: (day: 'Semua' | DayName) => void;
@@ -129,6 +134,13 @@ export interface ScheduleActions {
     setApprovalData: (data: Partial<ScheduleApprovalData>) => void;
     confirmApproval: (googleDriveUrl: string, notes?: string) => Promise<boolean>;
     revokeApproval: () => Promise<boolean>;
+    saveDocumentDriveLink: (
+        section: 'teacherSchedules' | 'homeroomSchedules',
+        key: string,
+        googleDriveUrl: string,
+        notes?: string,
+        updatedBy?: string
+    ) => Promise<boolean>;
 
     // Request Dialog Actions
     setIsRequestDialogOpen: (open: boolean) => void;
@@ -564,6 +576,8 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
 
         viewMode: 'matrix',
         selectedClassForInput: '',
+        selectedSemester: 'Ganjil',
+        baseRosterRows: [],
 
         schoolInformations: [],
         selectedSchoolInfoId: '',
@@ -594,6 +608,106 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
         // Category Extras Initial State
         categoryExtras: [],
         effectiveWeekAllocations: [],
+
+        setSelectedSemester: (semester) => {
+            const state = get();
+            if (semester === state.selectedSemester) return;
+
+            const prevSem = state.selectedSemester;
+            const prevMap = { ...(state.approvalData.semesterSchedules || {}) };
+            prevMap[prevSem] = state.rows;
+
+            const prevPiketMap = { ...(state.approvalData.semesterGuruPiket || {}) };
+            prevPiketMap[prevSem] = state.guruPiket;
+
+            const savedTarget = prevMap[semester];
+            const nextRows: ScheduleRow[] =
+                Array.isArray(savedTarget) && savedTarget.length > 0
+                    ? savedTarget
+                    : state.baseRosterRows.map((r) => ({
+                          ...r,
+                          classCells: r.classCells
+                              ? Object.fromEntries(
+                                    Object.keys(r.classCells).map((k) => [k, { teacherCode: null }])
+                                )
+                              : {},
+                      }));
+
+            const savedPiket = prevPiketMap[semester];
+            const nextPiket = Array.isArray(savedPiket) ? savedPiket : DEFAULT_GURU_PIKET;
+
+            set({
+                selectedSemester: semester,
+                rows: nextRows,
+                guruPiket: nextPiket,
+                approvalData: {
+                    ...state.approvalData,
+                    semesterSchedules: prevMap,
+                    semesterGuruPiket: prevPiketMap,
+                },
+                conflicts: calculateConflicts(nextRows, state.teachers),
+            });
+        },
+
+        copyScheduleFromSemester: (sourceSemester) => {
+            const state = get();
+            if (sourceSemester === state.selectedSemester) return;
+            const sourceRows = state.approvalData.semesterSchedules?.[sourceSemester];
+            const hasContent =
+                Array.isArray(sourceRows) &&
+                sourceRows.some(
+                    (r) =>
+                        !r.specialActivity &&
+                        Object.values(r.classCells || {}).some((c) => c && c.teacherCode != null)
+                );
+            if (!Array.isArray(sourceRows) || sourceRows.length === 0 || !hasContent) {
+                snackbar.warning(`Jadwal Semester ${sourceSemester} belum memiliki data untuk disalin.`);
+                return;
+            }
+            const clonedRows: ScheduleRow[] = JSON.parse(JSON.stringify(sourceRows));
+            const updatedMap = {
+                ...(state.approvalData.semesterSchedules || {}),
+                [state.selectedSemester]: clonedRows,
+            };
+            set({
+                rows: clonedRows,
+                approvalData: {
+                    ...state.approvalData,
+                    semesterSchedules: updatedMap,
+                },
+                conflicts: calculateConflicts(clonedRows, state.teachers),
+            });
+            get().triggerAutoSave();
+            snackbar.success(
+                `Jadwal dari Semester ${sourceSemester} berhasil disalin ke Semester ${state.selectedSemester}.`
+            );
+        },
+
+        copyPiketFromSemester: (sourceSemester) => {
+            const state = get();
+            if (sourceSemester === state.selectedSemester) return;
+            const sourcePiket = state.approvalData.semesterGuruPiket?.[sourceSemester];
+            if (!Array.isArray(sourcePiket) || sourcePiket.length === 0) {
+                snackbar.warning(`Jadwal Piket Semester ${sourceSemester} belum memiliki data untuk disalin.`);
+                return;
+            }
+            const clonedPiket: GuruPiketEntry[] = JSON.parse(JSON.stringify(sourcePiket));
+            const updatedPiketMap = {
+                ...(state.approvalData.semesterGuruPiket || {}),
+                [state.selectedSemester]: clonedPiket,
+            };
+            set({
+                guruPiket: clonedPiket,
+                approvalData: {
+                    ...state.approvalData,
+                    semesterGuruPiket: updatedPiketMap,
+                },
+            });
+            get().triggerAutoSave();
+            snackbar.success(
+                `Jadwal Piket dari Semester ${sourceSemester} berhasil disalin ke Semester ${state.selectedSemester}.`
+            );
+        },
 
         setViewMode: (viewMode) => set({ viewMode }),
         setSelectedClassForInput: (selectedClassForInput) => set({ selectedClassForInput }),
@@ -681,12 +795,32 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
         confirmApproval: async (googleDriveUrl, notes) => {
             const state = get();
             const schoolInfoId = state.idSchoolInformation;
+            const sem = state.selectedSemester;
+            const prevSemApprovals = { ...(state.approvalData.semesterApprovals || {}) };
+            const currentSemEntry = prevSemApprovals[sem] || {
+                isApproved: false,
+                googleDriveUrl: '',
+            };
+            const nextEntry = {
+                ...currentSemEntry,
+                isApproved: true,
+                googleDriveUrl: googleDriveUrl || currentSemEntry.googleDriveUrl || '',
+                approvedAt: new Date().toISOString(),
+                notes: notes || currentSemEntry.notes || `Disahkan oleh Kepala Sekolah SMK Xaverius Palembang (Semester ${sem})`,
+            };
+            prevSemApprovals[sem] = nextEntry;
+
             const updatedApproval: ScheduleApprovalData = {
                 ...state.approvalData,
-                isApproved: true,
-                googleDriveUrl: googleDriveUrl || state.approvalData.googleDriveUrl,
-                approvedAt: new Date().toISOString(),
-                notes: notes || state.approvalData.notes || 'Disahkan oleh Kepala Sekolah SMK Xaverius Palembang',
+                ...(sem === 'Ganjil'
+                    ? {
+                          isApproved: true,
+                          googleDriveUrl: nextEntry.googleDriveUrl,
+                          approvedAt: nextEntry.approvedAt,
+                          notes: nextEntry.notes,
+                      }
+                    : {}),
+                semesterApprovals: prevSemApprovals,
             };
 
             set({ approvalData: updatedApproval });
@@ -695,11 +829,25 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                 await matrixService.saveBySchoolInformation(
                     schoolInfoId,
                     {
-                        matrix_data: state.rows,
+                        matrix_data: state.selectedSemester === 'Ganjil'
+                            ? state.rows
+                            : (state.approvalData.semesterSchedules?.Ganjil || state.rows),
                         teachers_data: state.teachers,
-                        guru_piket_data: state.guruPiket,
+                        guru_piket_data: state.selectedSemester === 'Ganjil'
+                            ? state.guruPiket
+                            : (state.approvalData.semesterGuruPiket?.Ganjil || state.guruPiket),
                         classes_data: state.classes,
-                        approval_data: updatedApproval,
+                        approval_data: {
+                            ...updatedApproval,
+                            semesterSchedules: {
+                                ...(updatedApproval.semesterSchedules || {}),
+                                [state.selectedSemester]: state.rows,
+                            },
+                            semesterGuruPiket: {
+                                ...(updatedApproval.semesterGuruPiket || {}),
+                                [state.selectedSemester]: state.guruPiket,
+                            },
+                        },
                         is_synced: true,
                     },
                     {
@@ -718,10 +866,17 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
         revokeApproval: async () => {
             const state = get();
             const schoolInfoId = state.idSchoolInformation;
-            const updatedApproval: ScheduleApprovalData = {
-                ...state.approvalData,
+            const sem = state.selectedSemester;
+            const prevSemApprovals = { ...(state.approvalData.semesterApprovals || {}) };
+            prevSemApprovals[sem] = {
+                ...(prevSemApprovals[sem] || {}),
                 isApproved: false,
                 approvedAt: '',
+            };
+            const updatedApproval: ScheduleApprovalData = {
+                ...state.approvalData,
+                ...(sem === 'Ganjil' ? { isApproved: false, approvedAt: '' } : {}),
+                semesterApprovals: prevSemApprovals,
             };
 
             set({ approvalData: updatedApproval });
@@ -730,11 +885,25 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                 await matrixService.saveBySchoolInformation(
                     schoolInfoId,
                     {
-                        matrix_data: state.rows,
+                        matrix_data: state.selectedSemester === 'Ganjil'
+                            ? state.rows
+                            : (state.approvalData.semesterSchedules?.Ganjil || state.rows),
                         teachers_data: state.teachers,
-                        guru_piket_data: state.guruPiket,
+                        guru_piket_data: state.selectedSemester === 'Ganjil'
+                            ? state.guruPiket
+                            : (state.approvalData.semesterGuruPiket?.Ganjil || state.guruPiket),
                         classes_data: state.classes,
-                        approval_data: updatedApproval,
+                        approval_data: {
+                            ...updatedApproval,
+                            semesterSchedules: {
+                                ...(updatedApproval.semesterSchedules || {}),
+                                [state.selectedSemester]: state.rows,
+                            },
+                            semesterGuruPiket: {
+                                ...(updatedApproval.semesterGuruPiket || {}),
+                                [state.selectedSemester]: state.guruPiket,
+                            },
+                        },
                         is_synced: true,
                     },
                     {
@@ -750,20 +919,103 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
             return true;
         },
 
+        saveDocumentDriveLink: async (section, key, googleDriveUrl, notes, updatedBy) => {
+            const state = get();
+            const schoolInfoId = state.idSchoolInformation;
+            const existingMap = { ...(state.approvalData[section] || {}) };
+            const cleanUrl = googleDriveUrl.trim();
+
+            if (cleanUrl) {
+                existingMap[key] = {
+                    googleDriveUrl: cleanUrl,
+                    notes: notes?.trim() || undefined,
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: updatedBy || undefined,
+                };
+            } else {
+                delete existingMap[key];
+            }
+
+            const updatedApproval: ScheduleApprovalData = {
+                ...state.approvalData,
+                [section]: existingMap,
+            };
+
+            set({ approvalData: updatedApproval });
+
+            if (schoolInfoId) {
+                const updatedWithSemester: ScheduleApprovalData = {
+                    ...updatedApproval,
+                    semesterSchedules: {
+                        ...(updatedApproval.semesterSchedules || {}),
+                        [state.selectedSemester]: state.rows,
+                    },
+                    semesterGuruPiket: {
+                        ...(updatedApproval.semesterGuruPiket || {}),
+                        [state.selectedSemester]: state.guruPiket,
+                    },
+                };
+                set({ approvalData: updatedWithSemester });
+                await matrixService.saveBySchoolInformation(
+                    schoolInfoId,
+                    {
+                        matrix_data: state.selectedSemester === 'Ganjil'
+                            ? state.rows
+                            : (updatedWithSemester.semesterSchedules?.Ganjil || state.rows),
+                        teachers_data: state.teachers,
+                        guru_piket_data: state.selectedSemester === 'Ganjil'
+                            ? state.guruPiket
+                            : (updatedWithSemester.semesterGuruPiket?.Ganjil || state.guruPiket),
+                        classes_data: state.classes,
+                        approval_data: updatedWithSemester,
+                        is_synced: true,
+                    },
+                    {
+                        onSuccess: () => {
+                            snackbar.success(
+                                cleanUrl
+                                    ? 'Link Google Drive berkas disahkan berhasil disimpan!'
+                                    : 'Link Google Drive berkas berhasil dihapus.'
+                            );
+                        },
+                        onError: (err) => {
+                            snackbar.error(err.message || 'Gagal menyimpan link Google Drive ke database.');
+                        },
+                    }
+                );
+            }
+            return true;
+        },
+
         triggerAutoSave: () => {
             if (autoSaveScheduleTimer) clearTimeout(autoSaveScheduleTimer);
             autoSaveScheduleTimer = setTimeout(() => {
                 const state = get();
                 const schoolInfoId = state.idSchoolInformation;
                 if (schoolInfoId && state.rows.length > 0) {
+                    const semApproval: ScheduleApprovalData = {
+                        ...state.approvalData,
+                        semesterSchedules: {
+                            ...(state.approvalData.semesterSchedules || {}),
+                            [state.selectedSemester]: state.rows,
+                        },
+                        semesterGuruPiket: {
+                            ...(state.approvalData.semesterGuruPiket || {}),
+                            [state.selectedSemester]: state.guruPiket,
+                        },
+                    };
                     matrixService.saveBySchoolInformation(
                         schoolInfoId,
                         {
-                            matrix_data: state.rows,
+                            matrix_data: state.selectedSemester === 'Ganjil'
+                                ? state.rows
+                                : (semApproval.semesterSchedules?.Ganjil || state.rows),
                             teachers_data: state.teachers,
-                            guru_piket_data: state.guruPiket,
+                            guru_piket_data: state.selectedSemester === 'Ganjil'
+                                ? state.guruPiket
+                                : (semApproval.semesterGuruPiket?.Ganjil || state.guruPiket),
                             classes_data: state.classes,
-                            approval_data: state.approvalData,
+                            approval_data: semApproval,
                             is_synced: true,
                         },
                         {
@@ -1307,10 +1559,12 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
 
         clearScheduleSlots: async (targetClassName?: string) => {
             const state = get();
-            const isSpecificClass = Boolean(targetClassName && targetClassName !== 'Semua');
+            const isSpecificClass = Boolean(
+                targetClassName && targetClassName !== 'Semua' && targetClassName !== 'ALL'
+            );
 
             const newRows = state.rows.map((row) => {
-                const newClassCells = { ...row.classCells };
+                const newClassCells = { ...(row.classCells || {}) };
                 if (isSpecificClass && targetClassName) {
                     newClassCells[targetClassName] = { teacherCode: null };
                 } else {
@@ -1328,6 +1582,13 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
             set({
                 rows: newRows,
                 conflicts: newConflicts,
+                approvalData: {
+                    ...state.approvalData,
+                    semesterSchedules: {
+                        ...(state.approvalData.semesterSchedules || {}),
+                        [state.selectedSemester]: newRows,
+                    },
+                },
             });
 
             await get().saveSchedule();
@@ -1534,25 +1795,33 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
 
                 // Bangun baris jadwal bersih berdasarkan roster jam belajar dan kelas riil
                 const baseRows = buildScheduleRowsFromRoster(rosterData, currentClasses);
+                set({ baseRosterRows: baseRows });
 
                 // 5. Ambil data matriks jadwal dari database MySQL
                 let savedRows: ScheduleRow[] | null = null;
+                const currentSem = get().selectedSemester;
                 if (schoolInfoId) {
                     await matrixService.getBySchoolInformation(schoolInfoId, {
                         onSuccess: (res) => {
-                            if (res && res.matrix_data && Array.isArray(res.matrix_data) && res.matrix_data.length > 0) {
-                                savedRows = res.matrix_data;
+                            if (res && res.approval_data) {
+                                set({ approvalData: res.approval_data });
+                            }
+                            const genapSaved = res?.approval_data?.semesterSchedules?.Genap;
+                            if (currentSem === 'Genap' && Array.isArray(genapSaved) && genapSaved.length > 0) {
+                                savedRows = genapSaved;
+                            } else if (res && res.matrix_data && Array.isArray(res.matrix_data) && res.matrix_data.length > 0) {
+                                savedRows = currentSem === 'Ganjil' ? res.matrix_data : null;
                             }
                             let piketList: GuruPiketEntry[] = [];
-                            if (res && res.guru_piket_data) {
+                            const genapPiket = res?.approval_data?.semesterGuruPiket?.Genap;
+                            if (currentSem === 'Genap') {
+                                piketList = Array.isArray(genapPiket) ? genapPiket : DEFAULT_GURU_PIKET;
+                            } else if (res && res.guru_piket_data) {
                                 piketList = typeof res.guru_piket_data === 'string'
                                     ? JSON.parse(res.guru_piket_data)
                                     : res.guru_piket_data;
                             }
                             set({ guruPiket: Array.isArray(piketList) ? piketList : [] });
-                            if (res && res.approval_data) {
-                                set({ approvalData: res.approval_data });
-                            }
                         },
                         onError: () => {},
                     });
@@ -1681,15 +1950,31 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                 }
 
                 if (schoolInfoId) {
+                    const semApproval: ScheduleApprovalData = {
+                        ...state.approvalData,
+                        semesterSchedules: {
+                            ...(state.approvalData.semesterSchedules || {}),
+                            [state.selectedSemester]: state.rows,
+                        },
+                        semesterGuruPiket: {
+                            ...(state.approvalData.semesterGuruPiket || {}),
+                            [state.selectedSemester]: state.guruPiket,
+                        },
+                    };
+                    set({ approvalData: semApproval });
                     // 1. Simpan matriks ke school_matrix_schedules (juga otomatis sync backend ke schedule_class_extras)
                     await matrixService.saveBySchoolInformation(
                         schoolInfoId,
                         {
-                            matrix_data: state.rows,
+                            matrix_data: state.selectedSemester === 'Ganjil'
+                                ? state.rows
+                                : (semApproval.semesterSchedules?.Ganjil || state.rows),
                             teachers_data: state.teachers,
-                            guru_piket_data: state.guruPiket,
+                            guru_piket_data: state.selectedSemester === 'Ganjil'
+                                ? state.guruPiket
+                                : (semApproval.semesterGuruPiket?.Ganjil || state.guruPiket),
                             classes_data: state.classes,
-                            approval_data: state.approvalData,
+                            approval_data: semApproval,
                             is_synced: true,
                         },
                         {

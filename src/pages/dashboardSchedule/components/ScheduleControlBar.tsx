@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+    Alert,
     Box,
     Button,
     Chip,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     FormControl,
     Grid,
     InputLabel,
@@ -12,16 +18,30 @@ import {
     TextField,
     ToggleButton,
     ToggleButtonGroup,
+    Tooltip,
+    Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
+import DownloadIcon from '@mui/icons-material/Download';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined';
+import LockIcon from '@mui/icons-material/Lock';
 import MeetingRoomIcon from '@mui/icons-material/MeetingRoom';
+import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
+import SaveIcon from '@mui/icons-material/Save';
 import SearchIcon from '@mui/icons-material/Search';
 import { useScheduleStore } from '../store/useScheduleStore';
 import { useSchedulePermissions } from '../utils/permissions';
+import { parseGoogleDriveUrl } from '@utils/googleDrive';
+import { snackbar } from '@utils/snackbar';
+import axios from 'axios';
+import { getCookie } from '@utils/cookie';
 import type { DayName } from '../types';
 
 const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -45,7 +65,122 @@ const ScheduleControlBar: React.FC = () => {
         rows,
         teachers,
         setIsClassListModalOpen,
+        schoolInformations,
+        selectedSchoolInfoId,
+        setSchoolInformationId,
+        selectedSemester,
+        setSelectedSemester,
+        copyScheduleFromSemester,
+        isSaving,
+        saveSchedule,
+        setPrintDialogOpen,
+        setIsGenerateScheduleDialogOpen,
+        clearScheduleSlots,
+        approvalData,
     } = useScheduleStore();
+
+    const currentApproval =
+        selectedSemester === 'Genap'
+            ? approvalData?.semesterApprovals?.Genap
+            : approvalData?.semesterApprovals?.Ganjil || approvalData;
+    const isScheduleApproved = Boolean(currentApproval?.isApproved);
+    const parsedDrive = useMemo(
+        () => parseGoogleDriveUrl(currentApproval?.googleDriveUrl),
+        [currentApproval?.googleDriveUrl]
+    );
+
+    const handleDownloadApprovedSchedule = () => {
+        if (!isScheduleApproved) return;
+        if (parsedDrive.isValid && parsedDrive.id && parsedDrive.type === 'file') {
+            window.open(`https://drive.google.com/uc?export=download&id=${parsedDrive.id}`, '_blank');
+            return;
+        }
+        if (parsedDrive.isValid && parsedDrive.originalUrl) {
+            window.open(parsedDrive.originalUrl, '_blank');
+            return;
+        }
+        setPrintDialogOpen(true);
+    };
+
+    const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
+    const [selectedScope, setSelectedScope] = useState<string>('ALL');
+    const [isClearing, setIsClearing] = useState(false);
+    const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+    const handleDirectExportPdf = async () => {
+        if (!selectedSchoolInfoId) {
+            snackbar.error('Pilih Tahun Ajaran terlebih dahulu.');
+            return;
+        }
+        setIsExportingPdf(true);
+        try {
+            const backendUrl = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/+$/, '');
+            const token = getCookie('access_token') || getCookie('accessToken');
+            const res = await axios.get(
+                `${backendUrl}/api/matrix-schedules/${selectedSchoolInfoId}/export-pdf`,
+                {
+                    params: { semester: selectedSemester },
+                    responseType: 'blob',
+                    withCredentials: true,
+                    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+                }
+            );
+            const activeInfo = schoolInformations.find((i) => i.id_school_information === selectedSchoolInfoId);
+            const safePeriode = (activeInfo?.periode || '2026-2027').replace(/[/\s]+/g, '-');
+            const blobUrl = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = `Jadwal_Pelajaran_${safePeriode}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(blobUrl);
+            snackbar.success('Dokumen jadwal pelajaran berhasil diunduh.');
+        } catch (err: any) {
+            let msg = 'Gagal mengunduh dokumen jadwal pelajaran.';
+            if (err?.response?.data instanceof Blob) {
+                try {
+                    const txt = await err.response.data.text();
+                    const parsed = JSON.parse(txt);
+                    if (parsed?.message || parsed?.detail) msg = parsed.message || parsed.detail;
+                } catch {}
+            }
+            snackbar.error(msg);
+        } finally {
+            setIsExportingPdf(false);
+        }
+    };
+
+    const filledSlotsCount = useMemo(() => {
+        let count = 0;
+        rows.forEach((r) => {
+            if (r.specialActivity) return;
+            if (selectedScope && selectedScope !== 'ALL' && selectedScope !== 'Semua') {
+                const cell = r.classCells?.[selectedScope];
+                if (cell && cell.teacherCode != null) count++;
+            } else {
+                Object.values(r.classCells || {}).forEach((cell) => {
+                    if (cell && cell.teacherCode != null) count++;
+                });
+            }
+        });
+        return count;
+    }, [rows, selectedScope]);
+
+    const handleOpenClearDialog = () => {
+        setSelectedScope(selectedClassFilter !== 'Semua' ? selectedClassFilter : 'ALL');
+        setIsClearDialogOpen(true);
+    };
+
+    const handleConfirmClear = async () => {
+        setIsClearing(true);
+        try {
+            await clearScheduleSlots(selectedScope);
+            setIsClearDialogOpen(false);
+        } finally {
+            setIsClearing(false);
+        }
+    };
 
     const displayClasses = React.useMemo(() => {
         if (canEditSchedule || viewMode !== 'matrix') return classes;
@@ -302,6 +437,355 @@ const ScheduleControlBar: React.FC = () => {
                     </Button>
                 </Grid>
             </Grid>
+
+            {/* Baris 3: Tahun Ajaran, Cetak, Simpan Jadwal, Generate Jadwal Acak, Kosongkan Slot */}
+            <Box
+                sx={{
+                    mt: 1.75,
+                    pt: 1.75,
+                    borderTop: isDark ? '1px solid #27272a' : '1px solid #f1f5f9',
+                    display: 'flex',
+                    flexDirection: { xs: 'column', md: 'row' },
+                    alignItems: { xs: 'stretch', md: 'center' },
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                }}
+            >
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                    {schoolInformations.length > 0 && (
+                        <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 210 } }}>
+                            <InputLabel id="control-school-info-label">Tahun Ajaran</InputLabel>
+                            <Select
+                                labelId="control-school-info-label"
+                                value={selectedSchoolInfoId || ''}
+                                label="Tahun Ajaran"
+                                onChange={(e) => setSchoolInformationId(e.target.value)}
+                                startAdornment={<AccountBalanceIcon fontSize="small" sx={{ color: isDark ? '#a1a1aa' : '#64748b', mr: 0.5 }} />}
+                            >
+                                {schoolInformations.map((info) => (
+                                    <MenuItem key={info.id_school_information} value={info.id_school_information}>
+                                        TP {info.periode || info.name_school}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    )}
+
+                    <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 165 } }}>
+                        <InputLabel id="control-semester-label">Semester</InputLabel>
+                        <Select
+                            labelId="control-semester-label"
+                            value={selectedSemester}
+                            label="Semester"
+                            onChange={(e) => setSelectedSemester(e.target.value as 'Ganjil' | 'Genap')}
+                        >
+                            <MenuItem value="Ganjil">Semester Ganjil</MenuItem>
+                            <MenuItem value="Genap">Semester Genap</MenuItem>
+                        </Select>
+                    </FormControl>
+
+                    {canEditSchedule && (
+                        <Tooltip
+                            title={`Salin seluruh slot jadwal dari Semester ${
+                                selectedSemester === 'Genap' ? 'Ganjil' : 'Genap'
+                            } ke Semester ${selectedSemester}`}
+                        >
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                startIcon={<ContentCopyIcon />}
+                                onClick={() =>
+                                    copyScheduleFromSemester(
+                                        selectedSemester === 'Genap' ? 'Ganjil' : 'Genap'
+                                    )
+                                }
+                                sx={{
+                                    borderColor: isDark ? '#3f3f46' : '#cbd5e1',
+                                    color: isDark ? '#e4e4e7' : '#334155',
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    borderRadius: 2,
+                                    height: 40,
+                                    whiteSpace: 'nowrap',
+                                    '&:hover': { bgcolor: isDark ? '#27272a' : '#f8fafc' },
+                                }}
+                            >
+                                {selectedSemester === 'Genap'
+                                    ? 'Salin Jadwal Ganjil'
+                                    : 'Salin Jadwal Genap'}
+                            </Button>
+                        </Tooltip>
+                    )}
+                </Stack>
+
+                <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: { xs: 'flex-start', md: 'flex-end' },
+                        gap: 1,
+                    }}
+                >
+                    {canEditSchedule ? (
+                        <Button
+                            variant="outlined"
+                            size="small"
+                            disabled={isExportingPdf}
+                            startIcon={isExportingPdf ? <CircularProgress size={16} /> : <PrintOutlinedIcon />}
+                            onClick={handleDirectExportPdf}
+                            sx={{
+                                borderColor: isDark ? '#3f3f46' : '#e2e8f0',
+                                color: isDark ? '#f4f4f5' : '#0f172a',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                borderRadius: 2,
+                                height: 36,
+                                whiteSpace: 'nowrap',
+                                '&:hover': { bgcolor: isDark ? '#27272a' : '#f8fafc' },
+                            }}
+                        >
+                            {isExportingPdf ? 'Mengunduh...' : 'Cetak / Ekspor'}
+                        </Button>
+                    ) : isScheduleApproved ? (
+                        <Button
+                            variant="contained"
+                            size="small"
+                            color="success"
+                            startIcon={<DownloadIcon />}
+                            onClick={handleDownloadApprovedSchedule}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: 700,
+                                borderRadius: 2,
+                                height: 36,
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            Download Jadwal Sah
+                        </Button>
+                    ) : (
+                        <Tooltip title="Jadwal baru dapat didownload setelah dicetak, ditandatangani, dan disahkan oleh Kepala Sekolah">
+                            <span>
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    disabled
+                                    startIcon={<LockIcon />}
+                                    sx={{
+                                        textTransform: 'none',
+                                        fontWeight: 600,
+                                        borderRadius: 2,
+                                        height: 36,
+                                        whiteSpace: 'nowrap',
+                                    }}
+                                >
+                                    Download Jadwal (Belum Disahkan)
+                                </Button>
+                            </span>
+                        </Tooltip>
+                    )}
+
+                    {canEditSchedule && (
+                        <>
+                            <Button
+                                variant="contained"
+                                size="small"
+                                startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+                                onClick={saveSchedule}
+                                disabled={isSaving}
+                                sx={{
+                                    bgcolor: '#4f46e5',
+                                    color: '#ffffff',
+                                    textTransform: 'none',
+                                    fontWeight: 600,
+                                    borderRadius: 2,
+                                    height: 36,
+                                    whiteSpace: 'nowrap',
+                                    boxShadow: 'none',
+                                    '&:hover': { bgcolor: '#4338ca' },
+                                }}
+                            >
+                                {isSaving ? 'Menyimpan...' : 'Simpan Jadwal'}
+                            </Button>
+
+                            <Button
+                                variant="contained"
+                                size="small"
+                                startIcon={<AutoAwesomeIcon />}
+                                onClick={() => setIsGenerateScheduleDialogOpen(true)}
+                                sx={{
+                                    bgcolor: '#0284c7',
+                                    color: '#ffffff',
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    borderRadius: 2,
+                                    height: 36,
+                                    whiteSpace: 'nowrap',
+                                    boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                                    '&:hover': { bgcolor: '#0369a1' },
+                                }}
+                            >
+                                Generate Jadwal Acak
+                            </Button>
+
+                            <Tooltip title={filledSlotsCount > 0 ? 'Kosongkan seluruh atau sebagian slot jadwal KBM' : 'Belum ada slot KBM yang terisi'}>
+                                <span>
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
+                                        color="error"
+                                        disabled={filledSlotsCount === 0}
+                                        startIcon={<DeleteSweepOutlinedIcon />}
+                                        onClick={handleOpenClearDialog}
+                                        sx={{
+                                            borderColor: isDark ? 'rgba(239, 68, 68, 0.4)' : '#fca5a5',
+                                            color: isDark ? '#f87171' : '#dc2626',
+                                            textTransform: 'none',
+                                            fontWeight: 600,
+                                            borderRadius: 2,
+                                            height: 36,
+                                            whiteSpace: 'nowrap',
+                                            '&:hover': {
+                                                bgcolor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2',
+                                                borderColor: '#ef4444',
+                                            },
+                                            '&.Mui-disabled': {
+                                                borderColor: isDark ? '#27272a' : '#e2e8f0',
+                                                color: isDark ? '#52525b' : '#94a3b8',
+                                            },
+                                        }}
+                                    >
+                                        Kosongkan Slot
+                                    </Button>
+                                </span>
+                            </Tooltip>
+                        </>
+                    )}
+                </Stack>
+            </Box>
+
+            {/* Dialog Konfirmasi Kosongkan Slot Jadwal */}
+            <Dialog
+                open={isClearDialogOpen}
+                onClose={() => !isClearing && setIsClearDialogOpen(false)}
+                maxWidth="xs"
+                fullWidth
+                slotProps={{
+                    paper: {
+                        sx: {
+                            borderRadius: 3,
+                            bgcolor: isDark ? '#18181b' : '#ffffff',
+                            color: isDark ? '#f4f4f5' : '#0f172a',
+                        },
+                    },
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        p: 2.5,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        borderBottom: isDark ? '1px solid #27272a' : '1px solid #e2e8f0',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            width: 38,
+                            height: 38,
+                            borderRadius: 2,
+                            bgcolor: isDark ? 'rgba(239, 68, 68, 0.2)' : '#fee2e2',
+                            color: '#ef4444',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <DeleteSweepOutlinedIcon />
+                    </Box>
+                    <Box>
+                        <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '17px' }}>
+                            Kosongkan Slot Jadwal
+                        </Typography>
+                        <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>
+                            Hapus input nomor kode guru pada slot KBM
+                        </Typography>
+                    </Box>
+                </DialogTitle>
+
+                <DialogContent sx={{ p: 2.5 }}>
+                    <Stack spacing={2} sx={{ pt: 1 }}>
+                        <Alert severity="warning" sx={{ fontSize: '12.5px' }}>
+                            Tindakan ini akan <strong>mengosongkan nomor kode guru pengajar</strong> pada slot jam pelajaran yang dipilih dan langsung menyinkronkan ke database.
+                        </Alert>
+
+                        <Box
+                            sx={{
+                                p: 1.5,
+                                bgcolor: isDark ? '#27272a' : '#f8fafc',
+                                borderRadius: 2,
+                                border: isDark ? '1px solid #3f3f46' : '1px solid #e2e8f0',
+                            }}
+                        >
+                            <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b', fontWeight: 600, display: 'block' }}>
+                                Slot KBM Terisi Saat Ini:
+                            </Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 800, color: '#ef4444' }}>
+                                {filledSlotsCount} slot KBM terisi pengajar
+                            </Typography>
+                        </Box>
+
+                        {classes.length > 0 && (
+                            <FormControl fullWidth size="small">
+                                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155', mb: 0.75 }}>
+                                    Pilih Lingkup Kelas yang Ingin Dikosongkan:
+                                </Typography>
+                                <Select
+                                    value={selectedScope}
+                                    onChange={(e) => setSelectedScope(e.target.value)}
+                                    size="small"
+                                >
+                                    <MenuItem value="ALL">
+                                        Seluruh Ruang Kelas ({classes.length} Rombel)
+                                    </MenuItem>
+                                    {classes.map((c) => (
+                                        <MenuItem key={c.id || c.name} value={c.name}>
+                                            Hanya Kelas {c.name} {c.major ? `(${c.major})` : ''}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        )}
+                    </Stack>
+                </DialogContent>
+
+                <DialogActions sx={{ p: 2, borderTop: isDark ? '1px solid #27272a' : '1px solid #e2e8f0' }}>
+                    <Button
+                        onClick={() => setIsClearDialogOpen(false)}
+                        disabled={isClearing}
+                        sx={{ textTransform: 'none', color: isDark ? '#a1a1aa' : '#64748b', fontWeight: 600 }}
+                    >
+                        Batal
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="error"
+                        disabled={isClearing || filledSlotsCount === 0}
+                        onClick={handleConfirmClear}
+                        startIcon={isClearing ? <CircularProgress size={16} color="inherit" /> : <DeleteSweepOutlinedIcon />}
+                        sx={{
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            px: 2.5,
+                        }}
+                    >
+                        {isClearing ? 'Mengosongkan...' : 'Kosongkan Sekarang'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 };

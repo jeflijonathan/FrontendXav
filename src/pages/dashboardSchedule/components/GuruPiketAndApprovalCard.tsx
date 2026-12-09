@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Alert,
     Box,
@@ -22,7 +22,6 @@ import {
 import { useTheme } from '@mui/material/styles';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
 import VerifiedIcon from '@mui/icons-material/Verified';
-import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -43,7 +42,9 @@ import type { DayName, GuruPiketEntry } from '../types';
 
 const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-export const GuruPiketAndApprovalCard: React.FC = () => {
+export const GuruPiketAndApprovalCard: React.FC<{
+    mode?: 'all' | 'piket-only' | 'approval-only';
+}> = ({ mode = 'all' }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
@@ -53,6 +54,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
         deleteGuruPiket,
         conflicts,
         approvalData,
+        selectedSemester,
         confirmApproval,
         revokeApproval,
         schoolInformations,
@@ -67,9 +69,20 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
     const [defaultDay, setDefaultDay] = useState<DayName | undefined>(undefined);
 
-    // Form pengesahan kepala sekolah
-    const [driveUrlInput, setDriveUrlInput] = useState(approvalData?.googleDriveUrl || '');
+    // Form pengesahan kepala sekolah (per semester)
+    const currentApproval =
+        selectedSemester === 'Genap'
+            ? approvalData?.semesterApprovals?.Genap
+            : approvalData?.semesterApprovals?.Ganjil || approvalData;
+    const isApprovedForSemester = Boolean(currentApproval?.isApproved);
+    const savedDriveUrlForSemester = currentApproval?.googleDriveUrl || '';
+
+    const [driveUrlInput, setDriveUrlInput] = useState(savedDriveUrlForSemester);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        setDriveUrlInput(savedDriveUrlForSemester);
+    }, [savedDriveUrlForSemester, selectedSemester]);
 
     // Data kepala sekolah aktif dari schoolInformation
     const activeSchoolInfo = schoolInformations.find(
@@ -113,7 +126,6 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
 
     const handleDownloadPiket = () => {
         const rowsHtml = DAYS.map((day) => {
-            const jpCount = rows.filter((r) => r.day === day && !r.specialActivity).length;
             const items = guruPiket
                 .map((p, idx) => ({ ...p, originalIndex: idx }))
                 .filter((p) => p.hari === day);
@@ -121,10 +133,22 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                 return `<tr><td>${day}</td><td>-</td><td>0 JP</td></tr>`;
             }
             return items
-                .map(
-                    (p) =>
-                        `<tr><td>${day}</td><td>${p.name || '-'}</td><td>${jpCount} JP</td></tr>`
-                )
+                .map((p) => {
+                    const validDayJps = new Set(
+                        rows
+                            .filter((r) => r.day === day && !r.specialActivity && typeof r.jp === 'number' && r.jp > 0)
+                            .map((r) => Number(r.jp))
+                    );
+                    const rawSlots =
+                        p.slots && p.slots.length > 0
+                            ? p.slots
+                            : Array.from({ length: Number(p.jumlahJp) || 4 }, (_, i) => i + 1);
+                    const slotsList =
+                        validDayJps.size > 0
+                            ? rawSlots.filter((s) => validDayJps.has(Number(s)))
+                            : rawSlots;
+                    return `<tr><td>${day}</td><td>${p.name || '-'}</td><td>${slotsList.length} JP</td></tr>`;
+                })
                 .join('');
         }).join('');
 
@@ -180,7 +204,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
         }
     };
 
-    const driveParse = parseGoogleDriveUrl(driveUrlInput || approvalData?.googleDriveUrl);
+    const driveParse = parseGoogleDriveUrl(driveUrlInput || savedDriveUrlForSemester);
 
     return (
         <>
@@ -188,6 +212,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                 {/* ======================================================== */}
                 {/* 1. TABEL JADWAL GURU PIKET PER PERIODE (1 HARI = 1 GURU) */}
                 {/* ======================================================== */}
+                {mode !== 'approval-only' && (
                 <Card
                     elevation={0}
                     sx={{
@@ -268,24 +293,6 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                             >
                                 Download Jadwal Piket
                             </Button>
-
-                            {canEditSchedule && (
-                                <Button
-                                    variant="contained"
-                                    size="small"
-                                    startIcon={<AddIcon />}
-                                    onClick={() => handleOpenAddPiket()}
-                                    sx={{
-                                        bgcolor: '#4f46e5',
-                                        textTransform: 'none',
-                                        fontWeight: 700,
-                                        borderRadius: 2,
-                                        '&:hover': { bgcolor: '#4338ca' },
-                                    }}
-                                >
-                                    Tambah Guru Piket
-                                </Button>
-                            )}
                         </Stack>
                     </Box>
 
@@ -304,7 +311,6 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                     <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', width: 110, borderBottom: isDark ? '1px solid #27272a' : undefined }}>HARI</TableCell>
                                     <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', minWidth: 200, borderBottom: isDark ? '1px solid #27272a' : undefined }}>GURU PENGAWAS PIKET</TableCell>
                                     <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', minWidth: 220, borderBottom: isDark ? '1px solid #27272a' : undefined }}>JAM PIKET (SLOT JP)</TableCell>
-                                    <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', width: 140, borderBottom: isDark ? '1px solid #27272a' : undefined }}>PERAN</TableCell>
                                     <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', minWidth: 160, borderBottom: isDark ? '1px solid #27272a' : undefined }}>STATUS BENTROK</TableCell>
                                     {canEditSchedule && (
                                         <TableCell sx={{ fontWeight: 800, color: isDark ? '#cbd5e1' : '#334155', width: 110, textAlign: 'center', borderBottom: isDark ? '1px solid #27272a' : undefined }}>AKSI</TableCell>
@@ -320,9 +326,17 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                     const teacher = piket?.teacherCode ? teachers.find((t) => t.code === piket.teacherCode) : null;
 
                                     // Susun daftar slot terpilih
-                                    const slotsList = piket?.slots && piket.slots.length > 0
+                                    const validDayJps = new Set(
+                                        rows
+                                            .filter((r) => r.day === day && !r.specialActivity && typeof r.jp === 'number' && r.jp > 0)
+                                            .map((r) => Number(r.jp))
+                                    );
+                                    const rawSlotsList = piket?.slots && piket.slots.length > 0
                                         ? piket.slots
                                         : Array.from({ length: Number(piket?.jumlahJp) || 4 }, (_, i) => i + 1);
+                                    const slotsList = validDayJps.size > 0
+                                        ? rawSlotsList.filter((s) => validDayJps.has(Number(s)))
+                                        : rawSlotsList;
 
                                     return (
                                         <TableRow
@@ -406,7 +420,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                                         {/* Badge Total JP */}
                                                         <Chip
                                                             size="small"
-                                                            label={`${piket.jumlahJp || slotsList.length} JP`}
+                                                            label={`${slotsList.length} JP`}
                                                             sx={{
                                                                 height: 20,
                                                                 fontSize: '10px',
@@ -449,26 +463,6 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                                                 );
                                                             })}
                                                         </Stack>
-                                                    </Box>
-                                                ) : (
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#71717a' : '#cbd5e1' }}>
-                                                        -
-                                                    </Typography>
-                                                )}
-                                            </TableCell>
-
-                                            {/* Peran */}
-                                            <TableCell sx={{ verticalAlign: 'middle', borderBottom: isDark ? '1px solid #27272a' : undefined }}>
-                                                {piket ? (
-                                                    <Box>
-                                                        <Typography variant="body2" sx={{ fontWeight: 600, color: isDark ? '#e4e4e7' : '#334155', fontSize: '12px' }}>
-                                                            {piket.role || 'Anggota Piket'}
-                                                        </Typography>
-                                                        {piket.notes && (
-                                                            <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b', display: 'block', fontSize: '11px' }}>
-                                                                {piket.notes}
-                                                            </Typography>
-                                                        )}
                                                     </Box>
                                                 ) : (
                                                     <Typography variant="caption" sx={{ color: isDark ? '#71717a' : '#cbd5e1' }}>
@@ -581,16 +575,18 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                         </Table>
                     </TableContainer>
                 </Card>
+                )}
 
                 {/* ======================================================== */}
                 {/* 2. LEMBAR PENGESAHAN DOKUMEN JADWAL (KEPALA SEKOLAH)     */}
                 {/* ======================================================== */}
+                {mode !== 'piket-only' && (
                 <Grid>
                     <Card
                         elevation={0}
                         sx={{
                             borderRadius: 3,
-                            border: approvalData?.isApproved
+                            border: isApprovedForSemester
                                 ? (isDark ? '2px solid #22c55e' : '2px solid #16a34a')
                                 : (isDark ? '1px solid #27272a' : '1px solid #cbd5e1'),
                             p: 2.5,
@@ -611,10 +607,10 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                         width: 36,
                                         height: 36,
                                         borderRadius: 2,
-                                        bgcolor: approvalData?.isApproved
+                                        bgcolor: isApprovedForSemester
                                             ? (isDark ? 'rgba(34, 197, 94, 0.2)' : '#dcfce7')
                                             : (isDark ? 'rgba(99, 102, 241, 0.2)' : '#e0e7ff'),
-                                        color: approvalData?.isApproved ? '#4ade80' : '#818cf8',
+                                        color: isApprovedForSemester ? '#4ade80' : '#818cf8',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -624,7 +620,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                                 </Box>
                                 <Box>
                                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: isDark ? '#f4f4f5' : '#0f172a' }}>
-                                        LEMBAR PENGESAHAN DOKUMEN JADWAL
+                                        LEMBAR PENGESAHAN DOKUMEN JADWAL (SEMESTER {selectedSemester.toUpperCase()})
                                     </Typography>
                                     <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>
                                         Dokumen jadwal yang sudah dicetak &amp; ditandatangani resmi oleh Kepala Sekolah
@@ -633,7 +629,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                             </Box>
 
                             {/* Status Chip */}
-                            {approvalData?.isApproved ? (
+                            {isApprovedForSemester ? (
                                 <Chip
                                     icon={<CheckCircleIcon sx={{ fontSize: '14px !important' }} />}
                                     label="Disahkan Kepala Sekolah"
@@ -701,13 +697,13 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                             {driveParse.isValid ? (
                                 <Box sx={{ mt: 2, borderRadius: 2, overflow: 'hidden', border: isDark ? '1px solid #27272a' : '1px solid #e2e8f0' }}>
                                     <GoogleDrivePreview
-                                        url={driveUrlInput || approvalData?.googleDriveUrl}
+                                        url={driveUrlInput || savedDriveUrlForSemester}
                                         height={340}
-                                        title="Dokumen Pengesahan Resmi"
+                                        title={`Dokumen Pengesahan Resmi (Semester ${selectedSemester})`}
                                     />
                                 </Box>
                             ) : (
-                                (driveUrlInput || approvalData?.googleDriveUrl) ? (
+                                (driveUrlInput || savedDriveUrlForSemester) ? (
                                     <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 2, bgcolor: isDark ? 'rgba(239, 68, 68, 0.15)' : '#fef2f2', border: isDark ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid #fecaca' }}>
                                         <Typography variant="caption" sx={{ color: '#ef4444', fontWeight: 600 }}>
                                             ⚠️ Format URL Google Drive belum valid atau belum dapat disematkan.
@@ -718,7 +714,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                         </Box>
 
                         {/* Stempel Pengesahan */}
-                        {approvalData?.isApproved && (
+                        {isApprovedForSemester && (
                             <Box
                                 sx={{
                                     position: 'absolute',
@@ -743,7 +739,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
 
                         {/* Tombol Download & Konfirmasi Pengesahan (Khusus Kepala Sekolah) */}
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1.5, flexWrap: 'wrap' }}>
-                            {approvalData?.isApproved && driveParse.isValid && (
+                            {isApprovedForSemester && driveParse.isValid && (
                                 <Button
                                     variant="contained"
                                     color="primary"
@@ -763,7 +759,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                             )}
 
                             {isKepalaSekolah ? (
-                                approvalData?.isApproved ? (
+                                isApprovedForSemester ? (
                                     <>
                                         <Button
                                             variant="outlined"
@@ -822,6 +818,7 @@ export const GuruPiketAndApprovalCard: React.FC = () => {
                         </Box>
                     </Card>
                 </Grid>
+                )}
             </Box>
 
             {/* Dialog Form Tambah / Edit Guru Piket */}
