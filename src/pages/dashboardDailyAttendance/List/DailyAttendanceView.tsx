@@ -39,6 +39,7 @@ import DailyStudentTable from "./DailyStudentTable";
 import DailyMeetingSelectorDialog from "../components/DailyMeetingSelector";
 import DailySummaryCards from "./DailySummaryCards";
 import DailyLedgerTable from "./DailyLedgerTable";
+import DailyOverallRecapTable from "./DailyOverallRecapTable";
 import DailyAttendanceEditDialog from "../Update/DailyAttendanceEditDialog";
 
 export const DailyAttendanceView: React.FC = () => {
@@ -251,8 +252,9 @@ export const DailyAttendanceView: React.FC = () => {
                                     label="Bulan"
                                     value={state.selectedMonthKey}
                                     onChange={(e) => setState({ selectedMonthKey: e.target.value })}
-                                    sx={{ minWidth: { xs: "100%", sm: 190 } }}
+                                    sx={{ minWidth: { xs: "100%", sm: 210 } }}
                                 >
+                                    <MenuItem value="ALL">Semua Bulan (Rekap Keseluruhan)</MenuItem>
                                     {monthOptions.map((m) => (
                                         <MenuItem key={m.key} value={m.key}>
                                             {m.label}
@@ -490,6 +492,11 @@ export const DailyAttendanceView: React.FC = () => {
                         </Stack>
                     ) : state.activeTab === "cards" ? (
                         <DailySummaryCards meetings={filteredMeetings} />
+                    ) : state.selectedMonthKey === "ALL" ? (
+                        <DailyOverallRecapTable
+                            recap={state.overallRecap}
+                            isLoading={state.isLoadingOverallRecap}
+                        />
                     ) : (
                         <DailyLedgerTable
                             ledger={state.monthlyLedger}

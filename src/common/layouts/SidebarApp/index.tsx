@@ -32,6 +32,7 @@ const SidebarApp = () => {
       (user?.roles?.some((r) => allowed.includes((r.name || "").toLowerCase().trim())) ??
         false));
 
+  const isParent = hasSidebarRole(["orang_tua", "parent"]);
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
   const canAccessAcademicScore = hasSidebarRole(["guru"]);
   const canAccessRapor = hasSidebarRole([
@@ -115,7 +116,25 @@ const SidebarApp = () => {
       : []),
   ];
 
-  const menuItems: MenuItemType[] = [
+  const menuItems: MenuItemType[] = isParent
+    ? [
+        {
+          icon: <DashboardIcon fontSize="small" />,
+          label: "Dashboard",
+          href: "/dashboard",
+        },
+        {
+          icon: <CoPresentIcon fontSize="small" />,
+          label: "KBM",
+          subItems: [{ label: "Buku Induk Kehadiran", href: "/buku-induk-kehadiran" }],
+        },
+        {
+          icon: <DescriptionIcon fontSize="small" />,
+          label: "Surat",
+          subItems: [{ label: "Surat Izin Siswa", href: "/surat-izin" }],
+        },
+      ]
+    : [
     {
       icon: <DashboardIcon fontSize="small" />,
       label: "Dashboard",
@@ -203,6 +222,7 @@ const SidebarApp = () => {
             subItems: [
               { label: "Pegawai", href: "/employees" },
               { label: "Siswa", href: "/students" },
+              { label: "Orang Tua", href: "/parents" },
             ],
           },
         ]

@@ -115,6 +115,97 @@ export interface DailyMonthlyLedgerResponse {
     rows: DailyLedgerRow[];
 }
 
+export interface DailyOverallRecapMonth {
+    key: string; // YYYY-MM
+    year: number;
+    month: number;
+    label: string;
+    effective_days: number;
+}
+
+export interface DailyOverallRecapMeeting {
+    pertemuan_ke: number;
+    date: string;
+    month_key: string;
+    date_label: string;
+}
+
+export interface DailyOverallRecapDayEntry {
+    status: DailyAttendanceStatus;
+    notes?: string;
+}
+
+export interface DailyOverallRecapRow {
+    no: number;
+    id_student: string;
+    nis: string;
+    name: string;
+    gender: string;
+    days: Record<string, DailyOverallRecapDayEntry>;
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total_absent: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+}
+
+export interface DailyOverallRecapResponse {
+    semester: string;
+    months: DailyOverallRecapMonth[];
+    meetings: DailyOverallRecapMeeting[];
+    total_effective_days: number;
+    rows: DailyOverallRecapRow[];
+}
+
+export interface KesiswaanDashboardMonthlyItem {
+    key: string;
+    label: string;
+    short_label: string;
+    hadir: number;
+    izin: number;
+    sakit: number;
+    alpa: number;
+    jumlah_absen: number;
+}
+
+export interface KesiswaanDashboardStudentItem {
+    no: number;
+    id_student: string;
+    nis: string;
+    nisn: string;
+    name: string;
+    class_name: string;
+    gender: string;
+    hadir: number;
+    izin: number;
+    sakit: number;
+    alpa: number;
+    total_absent: number;
+    attendance_pct: number | null;
+}
+
+export interface KesiswaanDashboardResponse {
+    periode: string;
+    semester: string;
+    is_wali_kelas_only: boolean;
+    can_view_all_classes: boolean;
+    classes: DailyClassItem[];
+    selected_class_id: string;
+    summary: {
+        total_students: number;
+        total_hadir: number;
+        total_izin: number;
+        total_sakit: number;
+        total_alpa: number;
+        total_absent: number;
+        attendance_pct: number | null;
+    };
+    monthly_recap: KesiswaanDashboardMonthlyItem[];
+    student_recap: KesiswaanDashboardStudentItem[];
+}
+
 export type LeaveLetterStatus = 'Menunggu' | 'Dikonfirmasi' | 'Ditolak' | 'Dibatalkan';
 
 export interface LetterTypeItem {

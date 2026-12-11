@@ -71,6 +71,21 @@ export const LoginPegawai: React.FC = () => {
         >
           Siswa
         </Button>
+        <Button
+          fullWidth
+          component={Link}
+          to="/login/orang-tua"
+          size="small"
+          color="inherit"
+          sx={{
+            borderRadius: 2,
+            textTransform: "none",
+            fontWeight: 500,
+            color: "text.secondary",
+          }}
+        >
+          Orang Tua
+        </Button>
       </Box>
 
       {/* Header */}

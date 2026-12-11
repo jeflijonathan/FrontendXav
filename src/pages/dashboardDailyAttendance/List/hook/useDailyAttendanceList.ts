@@ -12,6 +12,7 @@ export function useDailyAttendanceList() {
         selectedSchoolInfoId,
         selectedClassId,
         selectedMonthKey,
+        semesterFilter,
         selectedMeetingDate,
         activeTab,
     } = state;
@@ -66,7 +67,9 @@ export function useDailyAttendanceList() {
                     (classList.some((c) => c.id_class === prev.selectedClassId)
                         ? prev.selectedClassId
                         : classList[0]?.id_class || "");
-                const hasCurrentMonth = months.some((m) => m.key === prev.selectedMonthKey);
+                const hasCurrentMonth =
+                    prev.selectedMonthKey === "ALL" ||
+                    months.some((m) => m.key === prev.selectedMonthKey);
                 const hasTodayMonth = months.some((m) => m.key === todayKey);
                 const nextMonthKey = hasCurrentMonth
                     ? prev.selectedMonthKey
@@ -111,6 +114,22 @@ export function useDailyAttendanceList() {
 
     const fetchMonthlyLedger = useCallback(async () => {
         if (!selectedSchoolInfoId || !selectedClassId || !selectedMonthKey) return;
+        if (selectedMonthKey === "ALL") {
+            setState({ isLoadingOverallRecap: true });
+            try {
+                const recap = await dailyAttendanceService.getOverallRecap(
+                    selectedSchoolInfoId,
+                    selectedClassId,
+                    semesterFilter
+                );
+                setState({ overallRecap: recap });
+            } catch (err: any) {
+                console.error("Gagal memuat rekap keseluruhan bulanan:", err);
+            } finally {
+                setState({ isLoadingOverallRecap: false });
+            }
+            return;
+        }
         const [yStr, mStr] = selectedMonthKey.split("-");
         const year = Number(yStr);
         const month = Number(mStr);
@@ -130,7 +149,7 @@ export function useDailyAttendanceList() {
         } finally {
             setState({ isLoadingLedger: false });
         }
-    }, [selectedSchoolInfoId, selectedClassId, selectedMonthKey, setState]);
+    }, [selectedSchoolInfoId, selectedClassId, selectedMonthKey, semesterFilter, setState]);
 
     const fetchDailySheet = useCallback(async () => {
         if (

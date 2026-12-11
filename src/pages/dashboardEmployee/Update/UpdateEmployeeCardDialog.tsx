@@ -45,6 +45,7 @@ const UpdateEmployeeCardDialogContent = ({ id, isOpen, onClose, form }: { id: st
             detail: {
                 gender: d?.detail?.gender || "L",
                 phone_number: d?.detail?.phone_number || "",
+                ktp: d?.detail?.ktp || "",
                 birth_place: d?.detail?.birth_place || "",
                 address: d?.detail?.address || "",
                 birth_date: d?.detail?.birth_date || "",

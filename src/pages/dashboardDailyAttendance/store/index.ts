@@ -4,6 +4,7 @@ import type {
     DailyClassItem,
     DailyMeetingItem,
     DailyMonthlyLedgerResponse,
+    DailyOverallRecapResponse,
     DailyStudentSheetItem,
 } from "@api/dailyAttendance/model";
 
@@ -32,6 +33,8 @@ export interface DashboardDailyAttendanceState {
     // Monthly ledger (Gambar 2)
     monthlyLedger: DailyMonthlyLedgerResponse | null;
     isLoadingLedger: boolean;
+    overallRecap: DailyOverallRecapResponse | null;
+    isLoadingOverallRecap: boolean;
 
     // Inline / Edit sheet (Pengurus Kelas / Guru Piket)
     editingMeeting: DailyMeetingItem | null;
@@ -75,6 +78,8 @@ const initialState: DashboardDailyAttendanceState = {
     selectedMeetingDate: "",
     monthlyLedger: null,
     isLoadingLedger: false,
+    overallRecap: null,
+    isLoadingOverallRecap: false,
     editingMeeting: null,
     isEditDialogOpen: false,
     sheetStudents: [],

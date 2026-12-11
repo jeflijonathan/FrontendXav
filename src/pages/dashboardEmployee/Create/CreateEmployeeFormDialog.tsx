@@ -9,6 +9,7 @@ import type { CreateEmployeeRequestModel } from "@api/employee/model";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import RoleSelect from "@components/Input/Select";
 import AcademicTitleSelect from "../components/AcademicTitleSelect";
+import KtpInput from "../components/KtpInput";
 import { useAcademicTitles } from "../hook/useAcademicTitles";
 
 const CreateEmployeeFormDialog = () => {
@@ -161,6 +162,15 @@ const CreateEmployeeFormDialog = () => {
                         size="small"
                         error={!!errors.detail?.phone_number}
                         helperText={errors.detail?.phone_number?.message as string}
+                    />
+                )} />
+                {/* Nomor KTP (NIK) */}
+                <Controller name="detail.ktp" control={control} render={({ field }) => (
+                    <KtpInput
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        error={!!errors.detail?.ktp}
+                        helperText={errors.detail?.ktp?.message as string}
                     />
                 )} />
                 {/* Roles - Multi Select */}

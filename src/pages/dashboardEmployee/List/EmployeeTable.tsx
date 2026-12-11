@@ -140,6 +140,7 @@ const EmployeeTable = () => {
                             </TableCell>
                             <TableCell sx={{ py: 1 }}>{row.email}</TableCell>
                             <TableCell sx={{ py: 1 }}>{row.detail?.phone_number || "-"}</TableCell>
+                            <TableCell sx={{ py: 1 }}>{row.detail?.ktp_masked || "-"}</TableCell>
                             <TableCell sx={{ py: 1 }}>{row.detail?.gender === "L" ? "Laki-laki" : row.detail?.gender === "P" ? "Perempuan" : "-"}</TableCell>
                             <TableCell sx={{ py: 1 }}>
                                 <Chip label={statusData[Number(row.status)].label} color={statusData[Number(row.status)].color} size="small" />

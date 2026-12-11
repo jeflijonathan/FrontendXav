@@ -7,7 +7,7 @@ export interface AuthUserModel {
   id: string;
   full_name: string;
   username: string;
-  user_type: "employee" | "student" | "user";
+  user_type: "employee" | "student" | "parent" | "user";
   identifier: string; // NIY for employee, NIS for student
   roles: AuthRoleModel[];
   profile_url?: string | null;
@@ -21,6 +21,11 @@ export interface EmployeeLoginRequestModel {
 
 export interface StudentLoginRequestModel {
   nis: string;
+  password: string;
+}
+
+export interface ParentLoginRequestModel {
+  username: string;
   password: string;
 }
 
@@ -60,7 +65,7 @@ export interface ProfileResponseModel {
   full_name: string;
   first_name: string;
   last_name?: string | null;
-  user_type: "employee" | "student" | "user";
+  user_type: "employee" | "student" | "parent" | "user";
   identifier: string; // NIY or NIS
   nisn?: string | null;
   nik?: string | null;

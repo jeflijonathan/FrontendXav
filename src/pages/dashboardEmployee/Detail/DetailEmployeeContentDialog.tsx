@@ -5,6 +5,7 @@ import {
     Chip,
     Avatar,
     Tooltip,
+    IconButton,
 } from "@mui/material";
 import type { EmployeeResponseModel } from "@api/employee/model";
 import ImagePreviewModal from "@components/feedback/ImagePreviewModal";
@@ -22,6 +23,8 @@ import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import SecurityIcon from "@mui/icons-material/Security";
 import NotesIcon from "@mui/icons-material/Notes";
 import ScheduleIcon from "@mui/icons-material/Schedule";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 interface DetailEmployeeContentProps {
     detail: EmployeeResponseModel;
@@ -170,6 +173,7 @@ const SectionCard = ({
 
 const DetailEmployeeContent: React.FC<DetailEmployeeContentProps> = ({ detail }) => {
     const [isPhotoPreviewOpen, setIsPhotoPreviewOpen] = useState(false);
+    const [showKtp, setShowKtp] = useState(false);
 
     const titlesDepan = detail.titles?.filter(t => t.title_type === "depan").map(t => t.title_name) || [];
     const titlesBelakang = detail.titles?.filter(t => t.title_type === "belakang").map(t => t.title_name) || [];
@@ -398,6 +402,31 @@ const DetailEmployeeContent: React.FC<DetailEmployeeContentProps> = ({ detail })
                             icon={<PhoneIcon />}
                             label="Nomor Telepon"
                             value={detail.detail?.phone_number || "-"}
+                            fullWidth
+                        />
+                        <DetailItem
+                            icon={<BadgeIcon />}
+                            label="Nomor KTP (NIK)"
+                            value={
+                                detail.detail?.ktp || detail.detail?.ktp_masked ? (
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                                        <span>
+                                            {showKtp
+                                                ? (detail.detail?.ktp || detail.detail?.ktp_masked)
+                                                : (detail.detail?.ktp_masked || "****************")}
+                                        </span>
+                                        {detail.detail?.ktp && (
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => setShowKtp((prev) => !prev)}
+                                                aria-label={showKtp ? "Sembunyikan Nomor KTP" : "Tampilkan Nomor KTP"}
+                                            >
+                                                {showKtp ? <VisibilityOffIcon fontSize="inherit" /> : <VisibilityIcon fontSize="inherit" />}
+                                            </IconButton>
+                                        )}
+                                    </Box>
+                                ) : "-"
+                            }
                             fullWidth
                         />
                         <DetailItem

@@ -9,6 +9,7 @@ import type { UpdateEmployeeRequestModel } from "@api/employee/model";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import RoleSelect from "@components/Input/Select";
 import AcademicTitleSelect from "../components/AcademicTitleSelect";
+import KtpInput from "../components/KtpInput";
 import { useAcademicTitles } from "../hook/useAcademicTitles";
 
 const UpdateEmployeeFormDialog = () => {
@@ -145,6 +146,15 @@ const UpdateEmployeeFormDialog = () => {
                         label="Nomor Telepon"
                         fullWidth
                         size="small"
+                    />
+                )} />
+                {/* Nomor KTP (NIK) */}
+                <Controller name="detail.ktp" control={control} render={({ field }) => (
+                    <KtpInput
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        error={!!errors.detail?.ktp}
+                        helperText={errors.detail?.ktp?.message as string}
                     />
                 )} />
                 {/* Roles - Multi Select */}

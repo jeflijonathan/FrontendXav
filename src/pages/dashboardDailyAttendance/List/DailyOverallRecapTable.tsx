@@ -1,0 +1,432 @@
+import React from "react";
+import {
+    Box,
+    Card,
+    Chip,
+    CircularProgress,
+    Stack,
+    Tooltip,
+    Typography,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import type {
+    DailyAttendanceStatus,
+    DailyOverallRecapDayEntry,
+    DailyOverallRecapResponse,
+} from "@api/dailyAttendance/model";
+
+interface DailyOverallRecapTableProps {
+    recap: DailyOverallRecapResponse | null;
+    isLoading: boolean;
+}
+
+const statusLabelMap: Record<DailyAttendanceStatus, string> = {
+    HADIR: "Hadir",
+    SAKIT: "Sakit",
+    IZIN: "Izin",
+    ALPA: "Alpa",
+};
+
+export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
+    recap,
+    isLoading,
+}) => {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
+
+    if (isLoading) {
+        return (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+                <Stack spacing={1.5} sx={{ alignItems: "center" }}>
+                    <CircularProgress size={28} />
+                    <Typography variant="caption" sx={{ color: isDark ? "#a1a1aa" : "#64748b" }}>
+                        Memuat seluruh pertemuan buku induk...
+                    </Typography>
+                </Stack>
+            </Box>
+        );
+    }
+
+    if (!recap || recap.rows.length === 0 || recap.meetings.length === 0) {
+        return (
+            <Card
+                variant="outlined"
+                sx={{
+                    p: 4,
+                    textAlign: "center",
+                    borderRadius: 2.5,
+                    bgcolor: isDark ? "#18181b" : "#ffffff",
+                    borderColor: isDark ? "#27272a" : "#e2e8f0",
+                }}
+            >
+                <Typography variant="body2" sx={{ color: isDark ? "#a1a1aa" : "#64748b" }}>
+                    Belum ada data siswa atau kalender efektif untuk rekap keseluruhan.
+                </Typography>
+            </Card>
+        );
+    }
+
+    const borderColor = isDark ? "#27272a" : "#cbd5e1";
+    const headerBg = isDark ? "#1f2937" : "#f8fafc";
+    const stickyBg = isDark ? "#18181b" : "#ffffff";
+
+    const renderCell = (entry: DailyOverallRecapDayEntry | undefined, dateLabel: string, pKe: number) => {
+        if (!entry) {
+            return (
+                <Typography variant="caption" sx={{ color: isDark ? "#52525b" : "#cbd5e1", fontSize: "10px" }}>
+                    –
+                </Typography>
+            );
+        }
+        if (entry.status === "HADIR") {
+            return (
+                <Tooltip arrow title={`P${pKe} (${dateLabel}): Hadir`}>
+                    <Typography
+                        component="span"
+                        sx={{
+                            fontWeight: 900,
+                            fontSize: "14px",
+                            lineHeight: 1,
+                            color: isDark ? "#86efac" : "#15803d",
+                            cursor: "default",
+                        }}
+                    >
+                        •
+                    </Typography>
+                </Tooltip>
+            );
+        }
+
+        const codeChar = entry.status === "SAKIT" ? "S" : entry.status === "IZIN" ? "I" : "A";
+        const color =
+            entry.status === "SAKIT"
+                ? isDark
+                    ? "#fde047"
+                    : "#a16207"
+                : entry.status === "IZIN"
+                ? isDark
+                    ? "#93c5fd"
+                    : "#1d4ed8"
+                : isDark
+                ? "#fca5a5"
+                : "#dc2626";
+
+        const tooltipText = entry.notes
+            ? `P${pKe} (${dateLabel}) — ${statusLabelMap[entry.status]}: ${entry.notes}`
+            : `P${pKe} (${dateLabel}) — ${statusLabelMap[entry.status]}`;
+
+        return (
+            <Tooltip arrow title={tooltipText}>
+                <Typography
+                    component="span"
+                    sx={{
+                        fontWeight: 900,
+                        fontSize: "11px",
+                        color,
+                        cursor: "help",
+                        textDecoration: entry.notes ? "underline dotted" : "none",
+                    }}
+                >
+                    {codeChar}
+                </Typography>
+            </Tooltip>
+        );
+    };
+
+    return (
+        <Card
+            variant="outlined"
+            sx={{
+                borderRadius: 2.5,
+                bgcolor: stickyBg,
+                borderColor,
+                overflow: "hidden",
+            }}
+        >
+            <Box
+                sx={{
+                    px: 2,
+                    py: 1.5,
+                    borderBottom: `1px solid ${borderColor}`,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1,
+                }}
+            >
+                <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>
+                        Rekap Seluruh Pertemuan ({recap.meetings.length} Pertemuan, {recap.months.length} Bulan)
+                    </Typography>
+                    <Chip
+                        label={
+                            recap.semester === "GANJIL"
+                                ? "Semester Ganjil"
+                                : recap.semester === "GENAP"
+                                ? "Semester Genap"
+                                : "Semua Semester"
+                        }
+                        size="small"
+                        color="primary"
+                        variant="outlined"
+                        sx={{ fontWeight: 700 }}
+                    />
+                </Stack>
+                <Typography variant="caption" sx={{ color: isDark ? "#a1a1aa" : "#64748b" }}>
+                    Arahkan kursor ke P1..P{recap.meetings.length} untuk tanggal, dan ke S/I/A untuk alasan ketidakhadiran
+                </Typography>
+            </Box>
+
+            <Box sx={{ overflowX: "auto" }}>
+                <table
+                    style={{
+                        width: "max-content",
+                        minWidth: "100%",
+                        borderCollapse: "separate",
+                        borderSpacing: 0,
+                        fontSize: "12px",
+                    }}
+                >
+                    <thead>
+                        <tr style={{ backgroundColor: headerBg }}>
+                            <th
+                                rowSpan={2}
+                                style={{
+                                    position: "sticky",
+                                    left: 0,
+                                    zIndex: 3,
+                                    backgroundColor: headerBg,
+                                    borderRight: `1px solid ${borderColor}`,
+                                    borderBottom: `1px solid ${borderColor}`,
+                                    padding: "8px 6px",
+                                    minWidth: 38,
+                                    textAlign: "center",
+                                }}
+                            >
+                                No
+                            </th>
+                            <th
+                                rowSpan={2}
+                                style={{
+                                    position: "sticky",
+                                    left: 38,
+                                    zIndex: 3,
+                                    backgroundColor: headerBg,
+                                    borderRight: `1px solid ${borderColor}`,
+                                    borderBottom: `1px solid ${borderColor}`,
+                                    padding: "8px 8px",
+                                    minWidth: 80,
+                                    textAlign: "left",
+                                }}
+                            >
+                                NIS
+                            </th>
+                            <th
+                                rowSpan={2}
+                                style={{
+                                    position: "sticky",
+                                    left: 118,
+                                    zIndex: 3,
+                                    backgroundColor: headerBg,
+                                    borderRight: `1px solid ${borderColor}`,
+                                    borderBottom: `1px solid ${borderColor}`,
+                                    padding: "8px 10px",
+                                    minWidth: 170,
+                                    textAlign: "left",
+                                }}
+                            >
+                                Nama Murid
+                            </th>
+                            <th
+                                rowSpan={2}
+                                style={{
+                                    borderRight: `1px solid ${borderColor}`,
+                                    borderBottom: `1px solid ${borderColor}`,
+                                    padding: "8px 6px",
+                                    minWidth: 38,
+                                    textAlign: "center",
+                                }}
+                            >
+                                L/P
+                            </th>
+                            {recap.months.map((m) => (
+                                <th
+                                    key={m.key}
+                                    colSpan={m.effective_days}
+                                    style={{
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px 6px",
+                                        textAlign: "center",
+                                        fontWeight: 800,
+                                    }}
+                                >
+                                    {m.label}
+                                </th>
+                            ))}
+                            <th
+                                colSpan={6}
+                                style={{
+                                    position: "sticky",
+                                    right: 0,
+                                    zIndex: 3,
+                                    backgroundColor: headerBg,
+                                    borderLeft: `2px solid ${borderColor}`,
+                                    borderBottom: `1px solid ${borderColor}`,
+                                    padding: "6px 8px",
+                                    textAlign: "center",
+                                    fontWeight: 800,
+                                }}
+                            >
+                                Total
+                            </th>
+                        </tr>
+                        <tr style={{ backgroundColor: headerBg }}>
+                            {recap.meetings.map((mt) => (
+                                <th
+                                    key={mt.date}
+                                    style={{
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "4px 4px",
+                                        minWidth: 30,
+                                        fontSize: "10px",
+                                        fontWeight: 700,
+                                        textAlign: "center",
+                                    }}
+                                >
+                                    <Tooltip arrow title={`Pertemuan ${mt.pertemuan_ke} (${mt.date_label})`}>
+                                        <span style={{ cursor: "help" }}>P{mt.pertemuan_ke}</span>
+                                    </Tooltip>
+                                </th>
+                            ))}
+                            <th style={{ position: "sticky", right: 192, zIndex: 3, backgroundColor: headerBg, borderLeft: `2px solid ${borderColor}`, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "4px 0", width: 30, minWidth: 30, boxSizing: "border-box", color: isDark ? "#86efac" : "#15803d" }}>H</th>
+                            <th style={{ position: "sticky", right: 162, zIndex: 3, backgroundColor: headerBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "4px 0", width: 30, minWidth: 30, boxSizing: "border-box", color: isDark ? "#fde047" : "#a16207" }}>S</th>
+                            <th style={{ position: "sticky", right: 132, zIndex: 3, backgroundColor: headerBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "4px 0", width: 30, minWidth: 30, boxSizing: "border-box", color: isDark ? "#93c5fd" : "#1d4ed8" }}>I</th>
+                            <th style={{ position: "sticky", right: 102, zIndex: 3, backgroundColor: headerBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "4px 0", width: 30, minWidth: 30, boxSizing: "border-box", color: isDark ? "#fca5a5" : "#dc2626" }}>A</th>
+                            <th style={{ position: "sticky", right: 64, zIndex: 3, backgroundColor: headerBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "4px 0", width: 38, minWidth: 38, boxSizing: "border-box" }}>Jml</th>
+                            <th style={{ position: "sticky", right: 0, zIndex: 3, backgroundColor: headerBg, borderBottom: `1px solid ${borderColor}`, padding: "4px 4px", width: 64, minWidth: 64, boxSizing: "border-box" }}>% Hadir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {recap.rows.map((row) => (
+                            <tr key={row.id_student}>
+                                <td
+                                    style={{
+                                        position: "sticky",
+                                        left: 0,
+                                        zIndex: 2,
+                                        backgroundColor: stickyBg,
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px",
+                                        textAlign: "center",
+                                    }}
+                                >
+                                    {row.no}
+                                </td>
+                                <td
+                                    style={{
+                                        position: "sticky",
+                                        left: 38,
+                                        zIndex: 2,
+                                        backgroundColor: stickyBg,
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px 8px",
+                                        fontFamily: "monospace",
+                                    }}
+                                >
+                                    {row.nis}
+                                </td>
+                                <td
+                                    style={{
+                                        position: "sticky",
+                                        left: 118,
+                                        zIndex: 2,
+                                        backgroundColor: stickyBg,
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px 10px",
+                                        fontWeight: 600,
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >
+                                    {row.name}
+                                </td>
+                                <td
+                                    style={{
+                                        borderRight: `1px solid ${borderColor}`,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px",
+                                        textAlign: "center",
+                                    }}
+                                >
+                                    {row.gender}
+                                </td>
+                                {recap.meetings.map((mt) => (
+                                    <td
+                                        key={`${row.id_student}-${mt.date}`}
+                                        style={{
+                                            borderRight: `1px solid ${borderColor}`,
+                                            borderBottom: `1px solid ${borderColor}`,
+                                            padding: "4px 2px",
+                                            textAlign: "center",
+                                        }}
+                                    >
+                                        {renderCell(row.days[mt.date], mt.date_label, mt.pertemuan_ke)}
+                                    </td>
+                                ))}
+                                <td style={{ position: "sticky", right: 192, zIndex: 2, backgroundColor: stickyBg, borderLeft: `2px solid ${borderColor}`, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" }}>
+                                    {row.hadir}
+                                </td>
+                                <td style={{ position: "sticky", right: 162, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fde047" : "#a16207" }}>
+                                    {row.sakit}
+                                </td>
+                                <td style={{ position: "sticky", right: 132, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#93c5fd" : "#1d4ed8" }}>
+                                    {row.izin}
+                                </td>
+                                <td style={{ position: "sticky", right: 102, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fca5a5" : "#dc2626" }}>
+                                    {row.alpa}
+                                </td>
+                                <td style={{ position: "sticky", right: 64, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 38, minWidth: 38, boxSizing: "border-box", textAlign: "center", fontWeight: 800 }}>
+                                    {row.total_absent}
+                                </td>
+                                <td
+                                    style={{
+                                        position: "sticky",
+                                        right: 0,
+                                        zIndex: 2,
+                                        backgroundColor: stickyBg,
+                                        borderBottom: `1px solid ${borderColor}`,
+                                        padding: "6px 4px",
+                                        width: 64,
+                                        minWidth: 64,
+                                        boxSizing: "border-box",
+                                        textAlign: "center",
+                                        fontWeight: 800,
+                                        color:
+                                            row.attendance_pct === null
+                                                ? undefined
+                                                : row.attendance_pct < 95
+                                                ? isDark
+                                                    ? "#fca5a5"
+                                                    : "#dc2626"
+                                                : isDark
+                                                ? "#86efac"
+                                                : "#15803d",
+                                    }}
+                                >
+                                    {row.attendance_pct === null ? "-" : `${row.attendance_pct}%`}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </Box>
+        </Card>
+    );
+};
+
+export default DailyOverallRecapTable;

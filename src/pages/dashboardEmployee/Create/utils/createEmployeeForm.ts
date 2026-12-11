@@ -5,7 +5,7 @@ import * as z from "zod";
 export const CreateEmployeeDefaultValues: CreateEmployeeRequestModel = {
     user: { full_name: "", username: "", password: "" },
     profile: { first_name: "", last_name: "", niy: "", email: "", profile_url: "", status: true },
-    detail: { gender: "L", birth_place: "", birth_date: "", address: "", RT: "", RW: "", zip_code: "", phone_number: "", description: "" },
+    detail: { gender: "L", birth_place: "", birth_date: "", address: "", RT: "", RW: "", zip_code: "", phone_number: "", ktp: "", description: "" },
     titles_depan: [],
     titles_belakang: [],
     role_ids: []
@@ -42,6 +42,10 @@ export const CreateEmployeeValidations = zodResolver(
             RW: optionalStringToNull,
             zip_code: optionalStringToNull,
             phone_number: optionalStringToNull,
+            ktp: z.string().optional().transform((val) => val?.trim() ? val.trim() : null).refine(
+                (val) => val === null || /^\d{16}$/.test(val),
+                { message: "Nomor KTP (NIK) harus terdiri dari 16 digit angka" }
+            ),
             description: optionalStringToNull,
         }),
         role_ids: z.array(z.string()).optional(),
@@ -73,6 +77,7 @@ export const CreateEmployeeDetailsFormatter = (data: CreateEmployeeRequestModel)
         RW: data?.detail?.RW || "",
         zip_code: data?.detail?.zip_code || "",
         phone_number: data?.detail?.phone_number || "",
+        ktp: data?.detail?.ktp || "",
         description: data?.detail?.description || ""
     },
     role_ids: data?.role_ids || [],

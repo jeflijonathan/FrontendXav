@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Card, Typography, Tooltip, CircularProgress, Stack } from "@mui/material";
+import { Box, Card, Chip, Typography, Tooltip, CircularProgress, Stack } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import type {
     DailyAttendanceStatus,
@@ -126,7 +126,6 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
         );
     }
 
-    const dayColumns = Array.from({ length: ledger.days_in_month }, (_, i) => i + 1);
     const effectiveSet = new Set(ledger.effective_days || []);
     const meetingByDay = new Map<number, DailyMeetingItem>();
     for (const m of meetings) {
@@ -137,6 +136,62 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
             meetingByDay.set(d, m);
         }
     }
+
+    // Bangun kolom matriks pertemuan: P1, P2, P3, ... (hanya hari efektif / pertemuan bulan ini)
+    const effectiveDaysSorted = Array.from(effectiveSet).sort((a, b) => a - b);
+    const meetingDays =
+        effectiveDaysSorted.length > 0
+            ? effectiveDaysSorted
+            : Array.from(meetingByDay.keys()).sort((a, b) => a - b);
+
+    const meetingColumns = meetingDays.map((d, idx) => {
+        const m = meetingByDay.get(d);
+        const pLabel = `P${m?.pertemuan_ke ?? idx + 1}`;
+        const dateStr = m?.date
+            ? new Date(m.date).toLocaleDateString("id-ID", {
+                  weekday: "long",
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+              })
+            : new Date(ledger.year, ledger.month - 1, d).toLocaleDateString("id-ID", {
+                  weekday: "long",
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+              });
+        return { day: d, label: pLabel, dateStr, meeting: m };
+    });
+
+    // Hitung jumlah pertemuan yang sudah memiliki data absensi pada bulan ini
+    const recordedDaysCount = meetingColumns.filter(
+        (col) =>
+            col.meeting?.is_recorded ||
+            ledger.rows.some((r) => Boolean(r.days[String(col.day)]))
+    ).length;
+
+    const denomForPct = recordedDaysCount > 0 ? recordedDaysCount : meetingColumns.length;
+    const totalPossiblePresences = ledger.rows.length * denomForPct;
+    const totalAbsentAll = ledger.rows.reduce((acc, r) => acc + (r.total_absent || 0), 0);
+    const overallAttendancePct =
+        totalPossiblePresences > 0
+            ? Math.max(0, Math.round(((totalPossiblePresences - totalAbsentAll) / totalPossiblePresences) * 100))
+            : 100;
+
+    // Ekstrak alasan/keterangan per tanggal dari row.ket (mis. "Tgl 4: [Surat Izin] ...")
+    const getReasonForDay = (ket: string | null | undefined, day: number, status: DailyAttendanceStatus): string => {
+        const clean = (ket || "").replace(/&nbsp;/g, " ").trim();
+        if (clean) {
+            const parts = clean.split(/(?=Tgl\s+\d+:)/i);
+            const matched = parts.find((p) => new RegExp(`^Tgl\\s+${day}\\b`, "i").test(p.trim()));
+            if (matched) {
+                return matched.trim();
+            }
+        }
+        if (status === "SAKIT") return `Tgl ${day}: Sakit`;
+        if (status === "IZIN") return `Tgl ${day}: Izin`;
+        return `Tgl ${day}: Tanpa Keterangan (Alpa)`;
+    };
 
     const borderClr = isDark ? "#27272a" : "#cbd5e1";
     const headerBg = isDark ? "#18181b" : "#f8fafc";
@@ -151,13 +206,46 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                 borderColor: borderClr,
             }}
         >
+            {/* Ringkasan Persentase Kehadiran Keseluruhan */}
+            <Box
+                sx={{
+                    px: 2,
+                    py: 1.25,
+                    borderBottom: `1px solid ${borderClr}`,
+                    bgcolor: headerBg,
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                }}
+            >
+                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? "#cbd5e1" : "#334155" }}>
+                    Arahkan kursor ke sel <strong>S / I / A</strong> untuk melihat keterangan alasan tidak masuk.
+                </Typography>
+                <Stack direction="row" spacing={1} alignItems="center">
+                    <Chip
+                        size="small"
+                        label={`Total Pertemuan: ${meetingColumns.length} (${recordedDaysCount} Tercatat)`}
+                        variant="outlined"
+                        sx={{ fontWeight: 700, fontSize: "11px" }}
+                    />
+                    <Chip
+                        size="small"
+                        color={overallAttendancePct < 95 ? "error" : "success"}
+                        label={`Total Persentase Kehadiran Keseluruhan: ${overallAttendancePct}%`}
+                        sx={{ fontWeight: 800, fontSize: "11.5px" }}
+                    />
+                </Stack>
+            </Box>
+
             <Box sx={{ overflowX: "auto" }}>
                 <Box
                     component="table"
                     sx={{
                         borderCollapse: "collapse",
                         width: "100%",
-                        minWidth: 1100,
+                        minWidth: 900,
                         fontSize: "12px",
                     }}
                 >
@@ -204,93 +292,78 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                             </Box>
                             <Box
                                 component="th"
-                                colSpan={dayColumns.length}
+                                colSpan={Math.max(1, meetingColumns.length)}
                                 sx={{
                                     px: 1,
                                     py: 0.75,
                                     border: `1px solid ${borderClr}`,
                                     textAlign: "center",
                                     fontWeight: 900,
-                                    letterSpacing: "0.15em",
+                                    letterSpacing: "0.12em",
                                 }}
                             >
-                                TANGGAL
+                                PERTEMUAN
                             </Box>
                             <Box
                                 component="th"
-                                colSpan={4}
+                                colSpan={5}
                                 sx={{ px: 1, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 900 }}
                             >
-                                Absen
-                            </Box>
-                            <Box
-                                component="th"
-                                rowSpan={2}
-                                sx={{ px: 1.25, py: 1, border: `1px solid ${borderClr}`, textAlign: "left", minWidth: 130 }}
-                            >
-                                Ket
+                                Absen &amp; Kehadiran
                             </Box>
                         </Box>
 
-                        {/* Baris Header 2: Tanggal 1..31 & S I A Jml */}
+                        {/* Baris Header 2: Pertemuan P1, P2, P3... & S I A Jml % */}
                         <Box component="tr" sx={{ bgcolor: headerBg }}>
-                            {dayColumns.map((d) => {
-                                const isEff = effectiveSet.has(d);
-                                const meeting = meetingByDay.get(d);
-                                const clickable = canEdit && isEff && Boolean(meeting);
+                            {meetingColumns.length === 0 ? (
+                                <Box component="th" sx={{ px: 1, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", fontSize: "11px", color: "#94a3b8" }}>
+                                    -
+                                </Box>
+                            ) : (
+                                meetingColumns.map((col) => {
+                                    const clickable = canEdit && Boolean(col.meeting);
 
-                                return (
-                                    <Box
-                                        key={d}
-                                        component="th"
-                                        onClick={() => {
-                                            if (clickable && meeting) onSelectDateToEdit(meeting);
-                                        }}
-                                        sx={{
-                                            px: 0.25,
-                                            py: 0.6,
-                                            border: `1px solid ${borderClr}`,
-                                            textAlign: "center",
-                                            minWidth: 26,
-                                            fontSize: "10.5px",
-                                            fontWeight: isEff ? 900 : 500,
-                                            bgcolor: !isEff
-                                                ? isDark
-                                                    ? "#141416"
-                                                    : "#f1f5f9"
-                                                : meeting?.is_recorded
-                                                ? isDark
-                                                    ? "rgba(37, 99, 235, 0.18)"
-                                                    : "#eff6ff"
-                                                : headerBg,
-                                            color: !isEff
-                                                ? isDark
-                                                    ? "#52525b"
-                                                    : "#94a3b8"
-                                                : isDark
-                                                ? "#e4e4e7"
-                                                : "#0f172a",
-                                            cursor: clickable ? "pointer" : "default",
-                                            "&:hover": clickable
-                                                ? { bgcolor: isDark ? "#2563eb" : "#dbeafe" }
-                                                : undefined,
-                                        }}
-                                    >
-                                        <Tooltip
-                                            title={
-                                                !isEff
-                                                    ? `Tgl ${d}: Libur / Non-efektif`
-                                                    : clickable
-                                                    ? `Klik untuk input/edit Tgl ${d}`
-                                                    : `Tgl ${d}`
-                                            }
-                                            arrow
+                                    return (
+                                        <Box
+                                            key={col.day}
+                                            component="th"
+                                            onClick={() => {
+                                                if (clickable && col.meeting) onSelectDateToEdit(col.meeting);
+                                            }}
+                                            sx={{
+                                                px: 0.5,
+                                                py: 0.6,
+                                                border: `1px solid ${borderClr}`,
+                                                textAlign: "center",
+                                                minWidth: 36,
+                                                fontSize: "11px",
+                                                fontWeight: 800,
+                                                bgcolor: col.meeting?.is_recorded
+                                                    ? isDark
+                                                        ? "rgba(37, 99, 235, 0.18)"
+                                                        : "#eff6ff"
+                                                    : headerBg,
+                                                color: isDark ? "#e4e4e7" : "#0f172a",
+                                                cursor: clickable ? "pointer" : "default",
+                                                "&:hover": clickable
+                                                    ? { bgcolor: isDark ? "#2563eb" : "#dbeafe" }
+                                                    : undefined,
+                                            }}
                                         >
-                                            <span>{d}</span>
-                                        </Tooltip>
-                                    </Box>
-                                );
-                            })}
+                                            <Tooltip
+                                                title={
+                                                    clickable
+                                                        ? `${col.label}: ${col.dateStr} (Klik untuk input/edit)`
+                                                        : `${col.label}: ${col.dateStr}`
+                                                }
+                                                arrow
+                                            >
+                                                <span>{col.label}</span>
+                                            </Tooltip>
+                                        </Box>
+                                    );
+                                })
+                            )}
                             <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 28, color: "#ca8a04" }}>
                                 S
                             </Box>
@@ -302,6 +375,9 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                             </Box>
                             <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 34 }}>
                                 Jml
+                            </Box>
+                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 64 }}>
+                                Hadir %
                             </Box>
                         </Box>
                     </Box>
@@ -342,29 +418,44 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                     {row.gender}
                                 </Box>
 
-                                {dayColumns.map((d) => {
-                                    const isEff = effectiveSet.has(d);
-                                    const val = row.days[String(d)];
-                                    return (
-                                        <Box
-                                            key={d}
-                                            component="td"
-                                            sx={{
-                                                px: 0.25,
-                                                py: 0.5,
-                                                border: `1px solid ${borderClr}`,
-                                                textAlign: "center",
-                                                bgcolor: !isEff
-                                                    ? isDark
-                                                        ? "#121215"
-                                                        : "#f8fafc"
-                                                    : undefined,
-                                            }}
-                                        >
-                                            {renderCellSymbol(val, isEff, isDark)}
-                                        </Box>
-                                    );
-                                })}
+                                {meetingColumns.length === 0 ? (
+                                    <Box component="td" sx={{ px: 1, py: 0.5, border: `1px solid ${borderClr}`, textAlign: "center" }}>
+                                        -
+                                    </Box>
+                                ) : (
+                                    meetingColumns.map((col) => {
+                                        const val = row.days[String(col.day)];
+                                        const isAbsent = val === "SAKIT" || val === "IZIN" || val === "ALPA";
+                                        const reasonTitle = isAbsent
+                                            ? getReasonForDay(row.ket, col.day, val)
+                                            : "";
+                                        const symbolEl = renderCellSymbol(val, true, isDark);
+
+                                        return (
+                                            <Box
+                                                key={col.day}
+                                                component="td"
+                                                sx={{
+                                                    px: 0.25,
+                                                    py: 0.5,
+                                                    border: `1px solid ${borderClr}`,
+                                                    textAlign: "center",
+                                                    cursor: isAbsent ? "help" : "default",
+                                                }}
+                                            >
+                                                {isAbsent ? (
+                                                    <Tooltip title={reasonTitle} arrow placement="top">
+                                                        <Box component="span" sx={{ display: "inline-block", px: 0.75 }}>
+                                                            {symbolEl}
+                                                        </Box>
+                                                    </Tooltip>
+                                                ) : (
+                                                    symbolEl
+                                                )}
+                                            </Box>
+                                        );
+                                    })
+                                )}
 
                                 <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 800, color: row.sakit > 0 ? "#ca8a04" : undefined }}>
                                     {row.sakit || ""}
@@ -378,8 +469,22 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                 <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 900 }}>
                                     {row.total_absent || ""}
                                 </Box>
-                                <Box component="td" sx={{ px: 1.25, py: 0.75, border: `1px solid ${borderClr}`, fontSize: "11px", color: isDark ? "#a1a1aa" : "#64748b" }}>
-                                    {row.ket}
+                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center" }}>
+                                    {(() => {
+                                        const pct = denomForPct > 0 ? Math.max(0, Math.round(((denomForPct - row.total_absent) / denomForPct) * 100)) : 100;
+                                        return (
+                                            <Typography
+                                                component="span"
+                                                sx={{
+                                                    fontWeight: 800,
+                                                    fontSize: "11px",
+                                                    color: pct < 95 ? "#dc2626" : "#15803d",
+                                                }}
+                                            >
+                                                {pct}%
+                                            </Typography>
+                                        );
+                                    })()}
                                 </Box>
                             </Box>
                         ))}

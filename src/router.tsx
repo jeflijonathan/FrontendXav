@@ -6,8 +6,10 @@ import Home from "./pages/Home";
 import Login from "./pages/Auth/Login";
 import LoginPegawai from "./pages/Auth/LoginPegawai";
 import LoginSiswa from "./pages/Auth/LoginSiswa";
+import LoginOrangTua from "./pages/Auth/LoginOrangTua";
 import DashboardEmployee from "@pages/dashboardEmployee";
 import DashboardStudent from "@pages/dashboardStudent";
+import DashboardParent from "@pages/dashboardParent";
 import DashboardAnnouncement from "@pages/dashboardAnnouncement";
 import DashboardUploadFile from "@pages/dashboardUploadFile";
 import DashboardRosterJam from "@pages/dashboardRosterJam";
@@ -54,6 +56,10 @@ const routes = createBrowserRouter([
     element: <LoginSiswa />,
   },
   {
+    path: "/login/orang-tua",
+    element: <LoginOrangTua />,
+  },
+  {
     path: "/",
     element: (
       <ProtectedRoute>
@@ -78,6 +84,14 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["TU", "kurikulum"]}>
             <DashboardStudent />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/parents",
+        element: (
+          <ProtectedRoute allowedRoles={["TU", "kurikulum", "admin", "superadmin"]}>
+            <DashboardParent />
           </ProtectedRoute>
         ),
       },
@@ -259,6 +273,8 @@ const routes = createBrowserRouter([
             allowedRoles={[
               "siswa",
               "student",
+              "orang_tua",
+              "parent",
               "pengurus_kelas",
               "guru_piket",
               "wali_kelas",
@@ -283,6 +299,8 @@ const routes = createBrowserRouter([
             allowedRoles={[
               "siswa",
               "student",
+              "orang_tua",
+              "parent",
               "pengurus_kelas",
               "guru_piket",
               "wali_kelas",

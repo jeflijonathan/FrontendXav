@@ -39,6 +39,8 @@ export interface EmployeeResponseModel {
     detail?: {
         gender?: "L" | "P";
         phone_number?: string | null;
+        ktp?: string | null;
+        ktp_masked?: string | null;
         address?: string | null;
         birth_date?: string | null;
         birth_place?: string | null;
@@ -72,6 +74,7 @@ export interface CreateEmployeeRequestModel {
         RW?: string;
         zip_code?: string;
         phone_number?: string;
+        ktp?: string;
         description?: string;
     };
     role_ids?: string[];
@@ -97,6 +100,7 @@ export interface UpdateEmployeeRequestModel {
         RW?: string | null;
         zip_code?: string | null;
         phone_number?: string | null;
+        ktp?: string | null;
         description?: string | null;
     };
     role_ids?: string[];

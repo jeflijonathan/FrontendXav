@@ -5,6 +5,7 @@ import LocalStorage from "@utils/localStorage";
 import type {
   EmployeeLoginRequestModel,
   StudentLoginRequestModel,
+  ParentLoginRequestModel,
   SelectRoleRequestModel,
   AuthResponseModel,
   SelectRoleResponseModel,
@@ -77,6 +78,27 @@ export default class AuthService {
       }
     } catch (err: any) {
       callback.onError({ message: err?.message || "Gagal melakukan login siswa" });
+    }
+    if (callback.onFullfilled) callback.onFullfilled();
+  }
+
+  async loginParent(
+    data: ParentLoginRequestModel,
+    callback: FetchCallback<AuthResponseModel>
+  ) {
+    try {
+      const res = await this.service.POST<AuthResponseModel>(
+        `${this.basePath}/parent/login`,
+        data
+      );
+      if (res.status === "SUCCESS" || res.status_code === 200) {
+        this.saveTokensAndUser(res.data);
+        callback.onSuccess(res.data);
+      } else {
+        callback.onError({ message: res.message, detail: res.details });
+      }
+    } catch (err: any) {
+      callback.onError({ message: err?.message || "Gagal melakukan login orang tua" });
     }
     if (callback.onFullfilled) callback.onFullfilled();
   }

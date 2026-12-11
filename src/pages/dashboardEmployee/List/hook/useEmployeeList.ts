@@ -43,6 +43,7 @@ const useEmployeeList = (): ReturnHook => {
         { label: "Roles", width: "180px" },
         { label: "Email", width: "200px" },
         { label: "Phone", width: "150px" },
+        { label: "No. KTP", width: "160px" },
         { label: "Gender", width: "100px" },
         { label: "Status", width: "100px" },
         { label: "Created At", width: "150px" },

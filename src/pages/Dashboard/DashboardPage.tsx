@@ -44,6 +44,7 @@ import type { AnnouncementResponseModel } from "@api/announcement/model";
 import GoogleDrivePreview from "@components/GoogleDrivePreview/GoogleDrivePreview";
 import moment from "moment";
 import { parseDate } from "@utils/dateParse";
+import KesiswaanAttendanceDashboard from "./components/KesiswaanAttendanceDashboard";
 
 const DashboardPage: React.FC = () => {
     const theme = useTheme();
@@ -233,6 +234,72 @@ const DashboardPage: React.FC = () => {
             </Card>
 
             {/* Top Portal Search Header (Sesuai Screenshot User) */}
+            {[
+                "kesiswaan",
+                "wali_kelas",
+                "walikelas",
+                "kepala_sekolah",
+                "kurikulum",
+                "guru_piket",
+                "tu",
+                "admin",
+                "superadmin",
+            ].includes(
+                String(activeRole || (user?.roles && user.roles[0]?.name) || "")
+                    .trim()
+                    .toLowerCase()
+            ) && <KesiswaanAttendanceDashboard />}
+
+            {["orang_tua", "parent"].includes(
+                String(activeRole || (user?.roles && user.roles[0]?.name) || "")
+                    .trim()
+                    .toLowerCase()
+            ) && (
+                <Card
+                    variant="outlined"
+                    sx={{
+                        mb: 3,
+                        p: 2.5,
+                        borderRadius: 3,
+                        bgcolor: isDark ? "#141416" : "#ffffff",
+                        borderColor: isDark ? "#27272a" : "#e2e8f0",
+                    }}
+                >
+                    <Stack
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={2}
+                        sx={{ alignItems: { sm: "center" }, justifyContent: "space-between" }}
+                    >
+                        <Box>
+                            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                                Portal Orang Tua / Wali Siswa
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Pantau kehadiran anak Anda dan kirim atau lihat riwayat surat izin siswa.
+                            </Typography>
+                        </Box>
+                        <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1 }}>
+                            <Button
+                                variant="contained"
+                                startIcon={<TableChartIcon />}
+                                onClick={() => navigate("/buku-induk-kehadiran")}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Pantau Kehadiran Anak
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                startIcon={<EmailIcon />}
+                                onClick={() => navigate("/surat-izin")}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Kirim & Riwayat Surat Izin
+                            </Button>
+                        </Stack>
+                    </Stack>
+                </Card>
+            )}
+
             <Box
                 sx={{
                     display: "flex",

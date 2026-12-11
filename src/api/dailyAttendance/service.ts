@@ -4,7 +4,9 @@ import type {
     CreateLeaveLetterPayload,
     DailyMeetingsResponse,
     DailyMonthlyLedgerResponse,
+    DailyOverallRecapResponse,
     DailySheetResponse,
+    KesiswaanDashboardResponse,
     LeaveFormContextResponse,
     LeaveLetterItem,
     LetterTypeItem,
@@ -69,6 +71,39 @@ export class DailyAttendanceService {
                 year: String(year),
                 month: String(month),
             }
+        );
+        return res.data;
+    }
+
+    async getOverallRecap(
+        idSchoolInformation: string,
+        idClass: string,
+        semester: "ALL" | "GANJIL" | "GENAP" = "ALL"
+    ): Promise<DailyOverallRecapResponse> {
+        const res = await this.service.GET<DailyOverallRecapResponse>(
+            `${this.basePath}/overall-recap`,
+            {
+                id_school_information: idSchoolInformation,
+                id_class: idClass,
+                semester,
+            }
+        );
+        return res.data;
+    }
+
+    async getKesiswaanDashboard(
+        idSchoolInformation: string,
+        idClass?: string,
+        semester: "ALL" | "GANJIL" | "GENAP" = "ALL"
+    ): Promise<KesiswaanDashboardResponse> {
+        const params: Record<string, string> = {
+            id_school_information: idSchoolInformation,
+            semester,
+        };
+        if (idClass) params.id_class = idClass;
+        const res = await this.service.GET<KesiswaanDashboardResponse>(
+            `${this.basePath}/kesiswaan-dashboard`,
+            params
         );
         return res.data;
     }
