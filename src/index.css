@@ -17,6 +17,22 @@ body {
   display: none;             /* Chrome, Safari, Opera */
 }
 
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.ambient-shadow {
+  box-shadow: 0 10px 30px -5px rgba(13, 43, 78, 0.06);
+}
+
 @theme {
   --color-primary: var(--primary);
   --color-btn-primary: var(--btn-primary);

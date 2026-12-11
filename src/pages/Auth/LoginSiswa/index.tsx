@@ -1,20 +1,8 @@
 import React from "react";
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  IconButton,
-  InputAdornment,
-  Alert,
-  Divider,
-} from "@mui/material";
-import { Visibility, VisibilityOff, School, Lock, Badge } from "@mui/icons-material";
-import { Link } from "react-router-dom";
-import AuthLayout from "@common/layouts/AuthLayout";
-import AuthBrandPanel from "../components/AuthBrandPanel";
+import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import useLoginSiswa from "./hook/useLoginSiswa";
 import RoleSelectionDialog from "@components/Auth/RoleSelectionDialog";
+import siswaIllustration from "../../../assets/stitch/stitch_asset_4.png";
 
 export const LoginSiswa: React.FC = () => {
   const {
@@ -29,188 +17,102 @@ export const LoginSiswa: React.FC = () => {
     onSubmit,
   } = useLoginSiswa();
 
-  const formContent = (
-    <Box sx={{ width: "100%", maxWidth: 440, mx: "auto" }}>
-      {/* Portal Switcher Navigation */}
-      <Box
-        sx={{
-          display: "flex",
-          p: 0.5,
-          mb: 4,
-          borderRadius: 2.5,
-          bgcolor: (theme) => theme.palette.mode === "dark" ? "#18181b" : "grey.100",
-          border: "1px solid",
-          borderColor: (theme) => theme.palette.mode === "dark" ? "#27272a" : "grey.200",
-        }}
-      >
-        <Button
-          fullWidth
-          component={Link}
-          to="/login/pegawai"
-          size="small"
-          color="inherit"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 500,
-            color: "text.secondary",
-          }}
+  return (
+    <StitchAuthShell
+      activePortal="siswa"
+      badgeText="SMART SCHOOL"
+      title="Portal Siswa"
+      description="Akses rekap kehadiran harian, jadwal pelajaran, dan informasi akademik SMK Xaverius Palembang."
+      highlights={[
+        { icon: "schedule", text: "Pantau jadwal pelajaran dan agenda ujian secara real-time." },
+        { icon: "verified_user", text: "Terintegrasi dengan sistem presensi dan nilai sekolah." },
+      ]}
+      illustrationSrc={siswaIllustration}
+      illustrationAlt="Ilustrasi Portal Siswa SMK Xaverius Palembang"
+      rightBadgeIcon="school"
+      rightBadgeText="Akses Akademik Siswa"
+      rightTitle="Masuk sebagai Siswa"
+      rightSubtitle="Silakan masukkan NIS dan kata sandi Anda untuk melanjutkan."
+      quickSwitchText="Bukan akun siswa? Beralih ke portal lain:"
+      quickSwitchLinks={[
+        { to: "/login/orang-tua", icon: "family_restroom", label: "Login Orang Tua" },
+        { to: "/login/pegawai", icon: "work", label: "Login Pegawai" },
+        { to: "/login/pkl", icon: "business_center", label: "Login PKL" },
+      ]}
+    >
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <div className="space-y-1.5">
+          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="nis">
+            NIS (Siswa)
+          </label>
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] text-[20px]">
+              badge
+            </span>
+            <input
+              {...register("nis")}
+              id="nis"
+              type="text"
+              inputMode="numeric"
+              placeholder="Masukkan NIS (Siswa)"
+              className="w-full pl-11 pr-4 py-2.5 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#001631] focus:ring-2 focus:ring-[#001631]/15 transition-all"
+            />
+          </div>
+          {errors.nis?.message && (
+            <p className="text-[12px] text-[#ba1a1a] font-medium">{errors.nis.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="password">
+            Kata Sandi
+          </label>
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] text-[20px]">
+              lock
+            </span>
+            <input
+              {...register("password")}
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Masukkan kata sandi"
+              className="w-full pl-11 pr-11 py-2.5 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#001631] focus:ring-2 focus:ring-[#001631]/15 transition-all"
+            />
+            <button
+              type="button"
+              onClick={toggleShowPassword}
+              aria-label="Tampilkan atau sembunyikan kata sandi"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#43474e] hover:text-[#001631] p-1 rounded transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {showPassword ? "visibility_off" : "visibility"}
+              </span>
+            </button>
+          </div>
+          {errors.password?.message && (
+            <p className="text-[12px] text-[#ba1a1a] font-medium">{errors.password.message}</p>
+          )}
+        </div>
+
+        {serverError && (
+          <div className="rounded-lg px-4 py-3 text-[14px] bg-[#ffdad6] text-[#93000a] font-medium">
+            {serverError}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2b4e] hover:bg-[#001631] disabled:opacity-60 text-white text-[14px] font-semibold py-3 px-6 rounded-lg shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
         >
-          Pegawai & Guru
-        </Button>
-        <Button
-          fullWidth
-          variant="contained"
-          size="small"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 700,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-          }}
-        >
-          Siswa
-        </Button>
-        <Button
-          fullWidth
-          component={Link}
-          to="/login/orang-tua"
-          size="small"
-          color="inherit"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 500,
-            color: "text.secondary",
-          }}
-        >
-          Orang Tua
-        </Button>
-      </Box>
-
-      {/* Header */}
-      <Box sx={{ mb: 3.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: "text.primary", mb: 1 }}>
-          Masuk Akun Siswa
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Masukkan <strong>Nomor Induk Siswa (NIS)</strong> dan kata sandi Anda untuk mengakses portal siswa & presensi.
-        </Typography>
-      </Box>
-
-      {serverError && (
-        <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-          {serverError}
-        </Alert>
-      )}
-
-      {/* Form */}
-      <form onSubmit={onSubmit} noValidate>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-          <TextField
-            {...register("nis")}
-            label="NIS (Nomor Induk Siswa)"
-            placeholder="Contoh: 1002"
-            fullWidth
-            size="medium"
-            error={Boolean(errors.nis)}
-            helperText={errors.nis?.message}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <School color="primary" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <TextField
-            {...register("password")}
-            type={showPassword ? "text" : "password"}
-            label="Kata Sandi"
-            placeholder="Masukkan kata sandi akun"
-            fullWidth
-            size="medium"
-            error={Boolean(errors.password)}
-            helperText={errors.password?.message}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Lock color="action" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={toggleShowPassword} edge="end" size="small">
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            size="large"
-            disabled={isLoading}
-            sx={{
-              py: 1.4,
-              borderRadius: 2.5,
-              textTransform: "none",
-              fontWeight: 700,
-              fontSize: "1rem",
-              boxShadow: "0 6px 20px rgba(59, 130, 246, 0.35)",
-            }}
-          >
-            {isLoading ? "Memproses Masuk..." : "Masuk ke Portal Siswa"}
-          </Button>
-        </Box>
+          <span className="material-symbols-outlined text-[20px]">login</span>
+          <span>{isLoading ? "Memproses Masuk..." : "Masuk ke Portal"}</span>
+        </button>
       </form>
 
-      <Divider sx={{ my: 4 }}>
-        <Typography variant="caption" color="text.secondary">
-          Bukan Siswa?
-        </Typography>
-      </Divider>
-
-      <Box sx={{ textAlign: "center" }}>
-        <Button
-          component={Link}
-          to="/login/pegawai"
-          variant="outlined"
-          color="inherit"
-          fullWidth
-          startIcon={<Badge color="primary" />}
-          sx={{
-            py: 1.2,
-            borderRadius: 2.5,
-            textTransform: "none",
-            fontWeight: 600,
-            borderColor: "divider",
-          }}
-        >
-          Masuk Melalui Portal Pegawai (NIY)
-        </Button>
-      </Box>
-
-      {/* Role Selection Modal on Login */}
       <RoleSelectionDialog />
-    </Box>
-  );
-
-  return (
-    <AuthLayout
-      brandContent={<AuthBrandPanel portalType="siswa" />}
-      formContent={formContent}
-    />
+    </StitchAuthShell>
   );
 };
 
 export default LoginSiswa;
-

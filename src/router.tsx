@@ -7,6 +7,7 @@ import Login from "./pages/Auth/Login";
 import LoginPegawai from "./pages/Auth/LoginPegawai";
 import LoginSiswa from "./pages/Auth/LoginSiswa";
 import LoginOrangTua from "./pages/Auth/LoginOrangTua";
+import LoginPkl from "./pages/Auth/LoginPkl";
 import DashboardEmployee from "@pages/dashboardEmployee";
 import DashboardStudent from "@pages/dashboardStudent";
 import DashboardParent from "@pages/dashboardParent";
@@ -58,6 +59,10 @@ const routes = createBrowserRouter([
   {
     path: "/login/orang-tua",
     element: <LoginOrangTua />,
+  },
+  {
+    path: "/login/pkl",
+    element: <LoginPkl />,
   },
   {
     path: "/",

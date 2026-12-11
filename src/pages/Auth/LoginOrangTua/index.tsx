@@ -1,19 +1,7 @@
 import React from "react";
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  IconButton,
-  InputAdornment,
-  Alert,
-  Divider,
-} from "@mui/material";
-import { Visibility, VisibilityOff, FamilyRestroom, Lock, Badge } from "@mui/icons-material";
-import { Link } from "react-router-dom";
-import AuthLayout from "@common/layouts/AuthLayout";
-import AuthBrandPanel from "../components/AuthBrandPanel";
+import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import useLoginOrangTua from "./hook/useLoginOrangTua";
+import orangTuaIllustration from "../../../assets/stitch/stitch_asset_6.png";
 
 export const LoginOrangTua: React.FC = () => {
   const {
@@ -28,184 +16,94 @@ export const LoginOrangTua: React.FC = () => {
     onSubmit,
   } = useLoginOrangTua();
 
-  const formContent = (
-    <Box sx={{ width: "100%", maxWidth: 440, mx: "auto" }}>
-      {/* Portal Switcher Navigation */}
-      <Box
-        sx={{
-          display: "flex",
-          p: 0.5,
-          mb: 4,
-          borderRadius: 2.5,
-          bgcolor: (theme) => (theme.palette.mode === "dark" ? "#18181b" : "grey.100"),
-          border: "1px solid",
-          borderColor: (theme) => (theme.palette.mode === "dark" ? "#27272a" : "grey.200"),
-        }}
-      >
-        <Button
-          fullWidth
-          component={Link}
-          to="/login/pegawai"
-          size="small"
-          color="inherit"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 500,
-            color: "text.secondary",
-          }}
-        >
-          Pegawai & Guru
-        </Button>
-        <Button
-          fullWidth
-          component={Link}
-          to="/login/siswa"
-          size="small"
-          color="inherit"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 500,
-            color: "text.secondary",
-          }}
-        >
-          Siswa
-        </Button>
-        <Button
-          fullWidth
-          variant="contained"
-          size="small"
-          sx={{
-            borderRadius: 2,
-            textTransform: "none",
-            fontWeight: 700,
-            boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-          }}
-        >
-          Orang Tua
-        </Button>
-      </Box>
-
-      {/* Header */}
-      <Box sx={{ mb: 3.5 }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: "text.primary", mb: 1 }}>
-          Masuk Akun Orang Tua
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Masukkan <strong>Username</strong> dan kata sandi untuk memantau kehadiran anak serta mengirim surat izin.
-        </Typography>
-      </Box>
-
-      {serverError && (
-        <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
-          {serverError}
-        </Alert>
-      )}
-
-      {/* Form */}
-      <form onSubmit={onSubmit} noValidate>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-          <TextField
-            {...register("username")}
-            label="Username Orang Tua"
-            placeholder="Masukkan username akun orang tua"
-            fullWidth
-            size="medium"
-            error={Boolean(errors.username)}
-            helperText={errors.username?.message}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <FamilyRestroom color="primary" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <TextField
-            {...register("password")}
-            type={showPassword ? "text" : "password"}
-            label="Kata Sandi"
-            placeholder="Masukkan kata sandi akun"
-            fullWidth
-            size="medium"
-            error={Boolean(errors.password)}
-            helperText={errors.password?.message}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Lock color="primary" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={toggleShowPassword} edge="end" size="small">
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-
-          <Button
-            type="submit"
-            variant="contained"
-            size="large"
-            fullWidth
-            disabled={isLoading}
-            sx={{
-              mt: 1,
-              py: 1.5,
-              borderRadius: 2.5,
-              textTransform: "none",
-              fontWeight: 700,
-              fontSize: "1rem",
-              boxShadow: "0 4px 12px rgba(25, 118, 210, 0.25)",
-            }}
-          >
-            {isLoading ? "Memproses Masuk..." : "Masuk ke Portal Orang Tua"}
-          </Button>
-        </Box>
-      </form>
-
-      <Divider sx={{ my: 4 }}>
-        <Typography variant="caption" color="text.secondary">
-          Bukan Orang Tua?
-        </Typography>
-      </Divider>
-
-      <Box sx={{ textAlign: "center" }}>
-        <Button
-          component={Link}
-          to="/login/pegawai"
-          variant="outlined"
-          color="inherit"
-          fullWidth
-          startIcon={<Badge color="primary" />}
-          sx={{
-            py: 1.2,
-            borderRadius: 2.5,
-            textTransform: "none",
-            fontWeight: 600,
-            borderColor: "divider",
-          }}
-        >
-          Masuk Melalui Portal Pegawai (NIY)
-        </Button>
-      </Box>
-    </Box>
-  );
-
   return (
-    <AuthLayout
-      brandContent={<AuthBrandPanel portalType="siswa" />}
-      formContent={formContent}
-    />
+    <StitchAuthShell
+      activePortal="orang-tua"
+      badgeText="SMK Xaverius Palembang"
+      title="Portal Orang Tua / Wali Murid"
+      description="Pantau kehadiran dan perkembangan belajar putra-putri Anda secara real-time, serta kirim surat izin dengan mudah."
+      illustrationSrc={orangTuaIllustration}
+      illustrationAlt="Ilustrasi Portal Orang Tua SMK Xaverius Palembang"
+      rightBadgeIcon="family_restroom"
+      rightBadgeText="Akses Wali Murid"
+      rightTitle="Masuk sebagai Orang Tua"
+      rightSubtitle="Silakan masukkan username dan kata sandi Anda yang terdaftar di sistem sekolah."
+      quickSwitchText="Bukan Orang Tua / Wali Murid? Beralih ke portal lain:"
+      quickSwitchLinks={[
+        { to: "/login/siswa", icon: "school", label: "Login Siswa" },
+        { to: "/login/pegawai", icon: "work", label: "Login Pegawai" },
+        { to: "/login/pkl", icon: "business_center", label: "Login PKL" },
+      ]}
+    >
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <div className="space-y-1.5">
+          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="username">
+            Username Orang Tua
+          </label>
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] text-[20px] pointer-events-none">
+              badge
+            </span>
+            <input
+              {...register("username")}
+              id="username"
+              type="text"
+              placeholder="Masukkan username akun orang tua"
+              className="w-full pl-11 pr-4 py-3 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+            />
+          </div>
+          {errors.username?.message && (
+            <p className="text-[12px] text-[#ba1a1a] font-medium">{errors.username.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="password">
+            Kata Sandi
+          </label>
+          <div className="relative">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] text-[20px] pointer-events-none">
+              lock
+            </span>
+            <input
+              {...register("password")}
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Masukkan kata sandi Anda"
+              className="w-full pl-11 pr-12 py-3 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+            />
+            <button
+              type="button"
+              onClick={toggleShowPassword}
+              aria-label="Tampilkan atau sembunyikan kata sandi"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#43474e] hover:text-[#0d2b4e] rounded-md transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {showPassword ? "visibility_off" : "visibility"}
+              </span>
+            </button>
+          </div>
+          {errors.password?.message && (
+            <p className="text-[12px] text-[#ba1a1a] font-medium">{errors.password.message}</p>
+          )}
+        </div>
+
+        {serverError && (
+          <div className="rounded-lg px-4 py-3 text-[14px] bg-[#ffdad6] text-[#93000a] font-medium">
+            {serverError}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-[#0d2b4e] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] disabled:opacity-60 active:scale-[0.99] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>{isLoading ? "Memproses Masuk..." : "Masuk ke Portal"}</span>
+          <span className="material-symbols-outlined text-[20px]">login</span>
+        </button>
+      </form>
+    </StitchAuthShell>
   );
 };
 
