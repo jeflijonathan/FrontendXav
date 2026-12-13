@@ -8,9 +8,6 @@
  * Layer: Representation Logic (JSX, styling, conditional rendering)
  */
 import {
-    Avatar,
-    Box,
-    Button,
     TableCell,
     Chip,
     IconButton,
@@ -21,12 +18,8 @@ import {
     MenuItem,
     Typography,
 } from "@mui/material";
-import { DeleteOutlined, Edit, Visibility, Groups } from "@mui/icons-material";
-import { useState } from "react";
+import { Edit, Visibility } from "@mui/icons-material";
 import { BaseTable, TableHeader } from "@components/Table";
-import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from "@components/Dialog";
-import ClassService from "@api/class/service";
-import { snackbar } from "@utils/snackbar";
 import TableBody from "@components/Table/TableBody";
 import TableRow from "@components/Table/TableRow";
 import TableFooter from "@components/Table/TableFooter";
@@ -43,7 +36,6 @@ import type { MajorResponseModel } from "@api/major/model";
 
 import DetailClassCardDialog from "../Detail/DetailClassCardDialog";
 import UpdateClassCardDialog from "../Update/UpdateClassCardDialog";
-import ManageClassStudentsDialog from "../ManageStudents/ManageClassStudentsDialog";
 
 // ─── Filter constants ─────────────────────────────────────────────────────────
 
@@ -80,38 +72,13 @@ const ClassTable = () => {
         updateId,
         detailId,
         isDialogOpen,
-        manageStudentsClass,
-        isManageStudentsOpen,
         openDetailDialog,
         closeDetailDialog,
         openUpdateDialog,
         closeUpdateDialog,
-        openManageStudentsDialog,
-        closeManageStudentsDialog,
-        refresh,
     } = useClassTable();
 
-    const [deleteTarget, setDeleteTarget] = useState<ClassResponseModel | null>(null);
-    const [isDeleting, setIsDeleting] = useState(false);
-
-    const handleConfirmDelete = async () => {
-        if (!deleteTarget) return;
-        setIsDeleting(true);
-        const svc = new ClassService();
-        await svc.delete(deleteTarget.id_class || deleteTarget.id || "", {
-            onSuccess: () => {
-                snackbar.success(`Master kelas "${deleteTarget.name}" berhasil dihapus`);
-                setDeleteTarget(null);
-                refresh();
-            },
-            onError: (err: any) => {
-                snackbar.error(err?.message || "Gagal menghapus master kelas");
-            },
-            onFullfilled: () => setIsDeleting(false),
-        });
-    };
-
-    // Action buttons config per row
+    // Action buttons config per row (Master Kelas hanya Lihat & Edit, tidak dapat dihapus)
     const ListActions: Array<{
         label: string;
         icon: React.ReactNode;
@@ -125,22 +92,10 @@ const ClassTable = () => {
             onClick: openDetailDialog,
         },
         {
-            label: "Kelola Siswa",
-            icon: <Groups fontSize="small" />,
-            color: "primary",
-            onClick: openManageStudentsDialog,
-        },
-        {
             label: "Edit",
             icon: <Edit fontSize="small" />,
             color: "primary",
             onClick: openUpdateDialog,
-        },
-        {
-            label: "Hapus",
-            icon: <DeleteOutlined fontSize="small" />,
-            color: "error",
-            onClick: (item) => setDeleteTarget(item),
         },
     ];
 
@@ -272,22 +227,6 @@ const ClassTable = () => {
                                     {row.name || "-"}
                                 </TableCell>
 
-                                {/* Lantai */}
-                                <TableCell sx={{ py: 1 }}>
-                                    {row.floor != null ? (
-                                        <Chip
-                                            label={`Lantai ${row.floor}`}
-                                            size="small"
-                                            variant="outlined"
-                                            sx={{ fontWeight: 600 }}
-                                        />
-                                    ) : (
-                                        <Typography variant="caption" color="text.disabled">
-                                            -
-                                        </Typography>
-                                    )}
-                                </TableCell>
-
                                 {/* Jurusan */}
                                 <TableCell sx={{ py: 1 }}>
                                     {major?.name ? (
@@ -345,72 +284,6 @@ const ClassTable = () => {
                     onClose={closeDetailDialog}
                 />
             )}
-
-            {/* Manage Students Dialog */}
-            {manageStudentsClass && isManageStudentsOpen && (
-                <ManageClassStudentsDialog
-                    classItem={manageStudentsClass}
-                    isOpen={isManageStudentsOpen}
-                    onClose={closeManageStudentsDialog}
-                    onClassUpdated={refresh}
-                />
-            )}
-
-            {/* Konfirmasi Hapus Master Kelas */}
-            <BaseDialog
-                isOpen={Boolean(deleteTarget)}
-                onClose={() => !isDeleting && setDeleteTarget(null)}
-                maxWidth="xs"
-            >
-                <DialogHeader
-                    title="Konfirmasi Hapus Master Kelas"
-                    onClose={() => !isDeleting && setDeleteTarget(null)}
-                />
-                <DialogBody>
-                    <Box sx={{ textAlign: "center", py: 2 }}>
-                        <Avatar
-                            sx={{
-                                width: 56,
-                                height: 56,
-                                bgcolor: "rgba(239, 68, 68, 0.1)",
-                                color: "error.main",
-                                mx: "auto",
-                                mb: 2,
-                                border: "1.5px solid",
-                                borderColor: "error.light",
-                            }}
-                        >
-                            <DeleteOutlined sx={{ fontSize: 30 }} />
-                        </Avatar>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 700 }} gutterBottom>
-                            Hapus Master Kelas?
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            Apakah Anda yakin ingin menghapus master kelas{" "}
-                            <strong>"{deleteTarget?.name || "-"}"</strong>? Data ruang kelas terkait juga akan ikut terhapus.
-                        </Typography>
-                    </Box>
-                </DialogBody>
-                <DialogFooter>
-                    <Button
-                        onClick={() => setDeleteTarget(null)}
-                        color="inherit"
-                        disabled={isDeleting}
-                        sx={{ textTransform: "none", borderRadius: "8px" }}
-                    >
-                        Batal
-                    </Button>
-                    <Button
-                        variant="contained"
-                        color="error"
-                        onClick={handleConfirmDelete}
-                        disabled={isDeleting}
-                        sx={{ borderRadius: "8px", textTransform: "none", px: 2.5, fontWeight: 600 }}
-                    >
-                        {isDeleting ? "Menghapus..." : "Ya, Hapus"}
-                    </Button>
-                </DialogFooter>
-            </BaseDialog>
         </div>
     );
 };

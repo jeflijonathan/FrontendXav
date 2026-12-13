@@ -49,7 +49,7 @@ import type {
     ExtraAttendanceStudentItem,
     ExtracurricularResponseModel,
 } from "@api/extracurricular/model";
-import AttendanceService from "@api/attendance/service";
+import attendanceService from "@api/attendance/service";
 import { snackbar } from "@utils/snackbar";
 
 const KehadiranEkstraPage: React.FC = () => {
@@ -86,7 +86,6 @@ const KehadiranEkstraPage: React.FC = () => {
     const [scanningSubmit, setScanningSubmit] = useState(false);
 
     const ekstraService = useMemo(() => new ExtracurricularService(), []);
-    const attendanceService = useMemo(() => new AttendanceService(), []);
 
     // Load periods & teacher verification settings
     useEffect(() => {
@@ -120,7 +119,7 @@ const KehadiranEkstraPage: React.FC = () => {
                 setDraftSettings(loaded);
             })
             .catch(() => {});
-    }, [attendanceService]);
+    }, []);
 
     // Load extracurriculars for selected period
     useEffect(() => {
