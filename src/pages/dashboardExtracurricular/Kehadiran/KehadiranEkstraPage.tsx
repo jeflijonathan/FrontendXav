@@ -127,7 +127,7 @@ const KehadiranEkstraPage: React.FC = () => {
         ekstraService.getAll(
             {
                 onSuccess: (res) => {
-                    const list = res.data || [];
+                    const list = Array.isArray(res) ? res : [];
                     setExtras(list);
                     setSelectedExtraId((prev) =>
                         list.some((x) => x.id_extracurricular === prev)
@@ -137,7 +137,7 @@ const KehadiranEkstraPage: React.FC = () => {
                 },
                 onError: () => setExtras([]),
             },
-            { params: { id_school_information: selectedSchoolInfoId, limit: 100 } }
+            { id_school_information: selectedSchoolInfoId }
         );
     }, [selectedSchoolInfoId, ekstraService]);
 
