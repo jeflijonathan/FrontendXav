@@ -110,6 +110,10 @@ export interface ExtraAttendanceMeetingItem {
     recorded_count: number;
     hadir_count: number;
     total_participants: number;
+    is_open?: boolean;
+    raw_is_open?: boolean;
+    close_at?: string | null;
+    closed_reason?: string | null;
 }
 
 export interface ExtraAttendanceMeetingsResponse {
@@ -141,5 +145,9 @@ export interface ExtraAttendanceSheetResponse {
     id_extracurricular: string;
     meeting_date: string;
     total_participants: number;
+    is_open?: boolean;
+    raw_is_open?: boolean;
+    close_at?: string | null;
+    closed_reason?: string | null;
     students: ExtraAttendanceStudentItem[];
 }

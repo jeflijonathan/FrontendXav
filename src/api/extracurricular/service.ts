@@ -304,6 +304,19 @@ export default class ExtracurricularService {
         return res.data;
     }
 
+    async updateAttendanceSessionStatus(
+        id: string,
+        payload: {
+            meeting_date: string;
+            meeting_number: number;
+            is_open: boolean;
+            close_at?: string | null;
+        }
+    ) {
+        const res = await this.service.PUT<any>(`${this.basePath}/${id}/attendance/session-status`, payload);
+        return res.data;
+    }
+
     async scanAttendance(
         id: string,
         payload: {
