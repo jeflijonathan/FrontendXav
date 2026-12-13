@@ -213,6 +213,14 @@ const routes = createBrowserRouter([
         ),
       },
       {
+        path: "/ekstrakurikuler/scan",
+        element: (
+          <ProtectedRoute allowedRoles={["siswa", "student"]}>
+            <EkstrakurikulerSayaPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "/ekstrakurikuler/peserta",
         element: (
           <ProtectedRoute allowedRoles={["guru", "teacher", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>

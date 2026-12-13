@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
     Alert,
     Box,
@@ -30,13 +31,21 @@ import { snackbar } from "@utils/snackbar";
 const extraService = new ExtracurricularService();
 
 const EkstrakurikulerSayaPage: React.FC = () => {
+    const location = useLocation();
+    const isScanRoute = location.pathname.endsWith("/scan");
     const [items, setItems] = useState<MyExtracurricularModel[]>([]);
     const [loading, setLoading] = useState(true);
-    const [isScanOpen, setIsScanOpen] = useState(false);
+    const [isScanOpen, setIsScanOpen] = useState(isScanRoute);
     const [scanSettings, setScanSettings] = useState({
         use_face_verification: true,
         use_geolocation: false,
     });
+
+    useEffect(() => {
+        if (isScanRoute) {
+            setIsScanOpen(true);
+        }
+    }, [isScanRoute]);
 
     useEffect(() => {
         extraService.getMyExtracurriculars({
@@ -110,26 +119,19 @@ const EkstrakurikulerSayaPage: React.FC = () => {
     return (
         <Box>
             <DashboardHeader
-                title="Ekstrakurikuler Saya"
-                subtitle="Daftar ekstrakurikuler yang Anda ikuti beserta nilai deskripsi dari pembina"
-                hideSchoolInfo
-                breadcrumbs={[
-                    { title: "Dashboard", path: "/dashboard" },
-                    { title: "Ekstrakurikuler", path: "/ekstrakurikuler/saya" },
-                    { title: "Ekstrakurikuler Saya", path: "/ekstrakurikuler/saya" },
-                ]}
-                actionButton={
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        startIcon={<QrCodeScannerIcon />}
-                        onClick={() => setIsScanOpen(true)}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                    >
-                        Scan Presensi Ekstrakurikuler
-                    </Button>
-                }
-            />
+                title={isScanRoute ? "Scan Kehadiran Ekstrakurikuler" : "Ekstrakurikuler Saya"}
+                description="Scan barcode presensi dari pembina (tahap demi tahap) serta lihat daftar ekstrakurikuler yang Anda ikuti"
+            >
+                <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<QrCodeScannerIcon />}
+                    onClick={() => setIsScanOpen(true)}
+                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                >
+                    Scan Presensi Ekstrakurikuler
+                </Button>
+            </DashboardHeader>
 
             {loading ? (
                 <Stack alignItems="center" py={6}>
