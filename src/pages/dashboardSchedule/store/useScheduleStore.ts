@@ -1668,11 +1668,14 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                                 ? (res.data as any).data
                                 : [];
 
-                            // Filter strictly by targetSchoolInfoId if available
-                            const filteredBySchool = targetSchoolInfoId
-                                ? rawList.filter((c: any) => c.id_school_information === targetSchoolInfoId || c.school_information?.id_school_information === targetSchoolInfoId)
+                            // Filter strictly by Ruang Kelas (detail_kelas) for targetSchoolInfoId
+                            const classList = targetSchoolInfoId
+                                ? rawList.filter(
+                                      (c: any) =>
+                                          Array.isArray(c.details) &&
+                                          c.details.some((d: any) => d.id_school_information === targetSchoolInfoId)
+                                  )
                                 : rawList;
-                            const classList = filteredBySchool.length > 0 ? filteredBySchool : rawList;
 
                             const dbClasses: ClassColumn[] = classList.map((c: any) => {
                                 let grade: 'X' | 'XI' | 'XII' = 'X';

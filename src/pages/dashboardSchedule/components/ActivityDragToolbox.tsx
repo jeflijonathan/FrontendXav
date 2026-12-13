@@ -236,8 +236,9 @@ const ActivityDragToolbox: React.FC = () => {
                 mb: 3,
                 p: 2,
                 borderRadius: 3,
-                border: '1px solid #e2e8f0',
-                bgcolor: '#fafafa',
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
             }}
         >
             <Box
@@ -250,11 +251,11 @@ const ActivityDragToolbox: React.FC = () => {
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <DragIndicatorIcon sx={{ color: '#6366f1', fontSize: 20 }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.primary' }}>
                         Toolbox Tarik-Pindah (Sistem Drag & Drop)
                     </Typography>
                 </Box>
-                <Typography variant="caption" sx={{ color: '#64748b' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     Tarik kotak aktivitas atau nomor guru langsung ke baris/sel pada tabel jadwal di bawah
                 </Typography>
             </Box>
@@ -265,7 +266,7 @@ const ActivityDragToolbox: React.FC = () => {
                 sx={{
                     display: 'block',
                     fontWeight: 700,
-                    color: '#475569',
+                    color: 'text.secondary',
                     textTransform: 'uppercase',
                     letterSpacing: 0.5,
                     mb: 1,
@@ -344,7 +345,7 @@ const ActivityDragToolbox: React.FC = () => {
                     variant="caption"
                     sx={{
                         fontWeight: 700,
-                        color: '#475569',
+                        color: 'text.secondary',
                         textTransform: 'uppercase',
                         letterSpacing: 0.5,
                     }}
@@ -364,9 +365,10 @@ const ActivityDragToolbox: React.FC = () => {
                     maxHeight: 110,
                     overflowY: 'auto',
                     p: 1,
-                    bgcolor: '#ffffff',
+                    bgcolor: 'background.default',
                     borderRadius: 2,
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid',
+                    borderColor: 'divider',
                 }}
             >
                 {teachers.map((teacher) => (
@@ -380,23 +382,50 @@ const ActivityDragToolbox: React.FC = () => {
                             onDragEnd={handleDragEnd}
                             label={`#${teacher.code} ${teacher.name.split(' ')[0]}`}
                             size="small"
-                            sx={{
+                            sx={(theme) => ({
                                 cursor: 'grab',
-                                bgcolor: teacher.category === 'KEJURUAN' ? '#fff7ed' : '#f0f9ff',
-                                color: teacher.category === 'KEJURUAN' ? '#c2410c' : '#0369a1',
-                                border: `1px solid ${
-                                    teacher.category === 'KEJURUAN' ? '#fed7aa' : '#bae6fd'
-                                }`,
+                                bgcolor:
+                                    theme.palette.mode === 'dark'
+                                        ? teacher.category === 'KEJURUAN'
+                                            ? 'rgba(234, 88, 12, 0.16)'
+                                            : 'rgba(2, 132, 199, 0.16)'
+                                        : teacher.category === 'KEJURUAN'
+                                        ? '#fff7ed'
+                                        : '#f0f9ff',
+                                color:
+                                    theme.palette.mode === 'dark'
+                                        ? teacher.category === 'KEJURUAN'
+                                            ? '#fdba74'
+                                            : '#7dd3fc'
+                                        : teacher.category === 'KEJURUAN'
+                                        ? '#c2410c'
+                                        : '#0369a1',
+                                border: '1px solid',
+                                borderColor:
+                                    theme.palette.mode === 'dark'
+                                        ? teacher.category === 'KEJURUAN'
+                                            ? 'rgba(251, 146, 60, 0.35)'
+                                            : 'rgba(56, 189, 248, 0.35)'
+                                        : teacher.category === 'KEJURUAN'
+                                        ? '#fed7aa'
+                                        : '#bae6fd',
                                 fontWeight: 700,
                                 fontSize: '11px',
                                 '&:hover': {
-                                    bgcolor: teacher.category === 'KEJURUAN' ? '#ffedd5' : '#e0f2fe',
+                                    bgcolor:
+                                        theme.palette.mode === 'dark'
+                                            ? teacher.category === 'KEJURUAN'
+                                                ? 'rgba(234, 88, 12, 0.28)'
+                                                : 'rgba(2, 132, 199, 0.28)'
+                                            : teacher.category === 'KEJURUAN'
+                                            ? '#ffedd5'
+                                            : '#e0f2fe',
                                     transform: 'scale(1.04)',
                                 },
                                 '&:active': {
                                     cursor: 'grabbing',
                                 },
-                            }}
+                            })}
                         />
                     </Tooltip>
                 ))}

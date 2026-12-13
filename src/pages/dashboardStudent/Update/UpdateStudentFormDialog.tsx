@@ -271,6 +271,27 @@ const UpdateStudentFormDialog = () => {
                     </div>
 
                     <Controller
+                        name="blood_type"
+                        control={control}
+                        render={({ field }) => (
+                            <TextField
+                                {...field}
+                                select
+                                value={field.value ?? ""}
+                                label="Golongan Darah"
+                                fullWidth
+                                size="small"
+                            >
+                                <MenuItem value="">-</MenuItem>
+                                <MenuItem value="A">A</MenuItem>
+                                <MenuItem value="B">B</MenuItem>
+                                <MenuItem value="AB">AB</MenuItem>
+                                <MenuItem value="O">O</MenuItem>
+                            </TextField>
+                        )}
+                    />
+
+                    <Controller
                         name="address"
                         control={control}
                         render={({ field }) => (

@@ -277,4 +277,49 @@ export default class ExtracurricularService {
         }
         callback.onFullfilled?.();
     }
+
+    async getAttendanceMeetings(id: string) {
+        const res = await this.service.GET<any>(`${this.basePath}/${id}/attendance/meetings`);
+        return res.data;
+    }
+
+    async getAttendanceSheet(id: string, meetingDate: string) {
+        const res = await this.service.GET<any>(`${this.basePath}/${id}/attendance/sheet`, {
+            meeting_date: meetingDate,
+        });
+        return res.data;
+    }
+
+    async saveAttendanceBatch(
+        id: string,
+        payload: {
+            meeting_date: string;
+            meeting_number: number;
+            day?: string;
+            time_range?: string;
+            attendances: Array<{ id_student: string; status: string; notes?: string }>;
+        }
+    ) {
+        const res = await this.service.POST<any>(`${this.basePath}/${id}/attendance/batch`, payload);
+        return res.data;
+    }
+
+    async scanAttendance(
+        id: string,
+        payload: {
+            meeting_date: string;
+            meeting_number: number;
+            day?: string;
+            time_range?: string;
+            barcode: string;
+            face_image_base64?: string;
+            latitude?: number;
+            longitude?: number;
+            use_face_verification?: boolean;
+            use_geolocation?: boolean;
+        }
+    ) {
+        const res = await this.service.POST<any>(`${this.basePath}/${id}/attendance/scan`, payload);
+        return res.data;
+    }
 }

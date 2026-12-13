@@ -73,24 +73,24 @@ const ClassListConflictDialog: React.FC = () => {
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Box
-                        sx={{
+                        sx={(theme) => ({
                             width: 42,
                             height: 42,
                             borderRadius: 2.5,
-                            bgcolor: '#eff6ff',
-                            color: '#2563eb',
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(37, 99, 235, 0.2)' : '#eff6ff',
+                            color: theme.palette.mode === 'dark' ? '#60a5fa' : '#2563eb',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                        }}
+                        })}
                     >
                         <MeetingRoomIcon />
                     </Box>
                     <Box>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: '#0f172a', fontSize: '18px' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '18px' }}>
                             Daftar Ruang Kelas (Rombel) & Status Bentrok
                         </Typography>
-                        <Typography variant="body2" sx={{ color: '#64748b', fontSize: '13px' }}>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '13px' }}>
                             Periode: TP {activeSchoolInfo?.periode || 'Aktif'} • Total {classes.length} Ruang Kelas Terdaftar di Database
                         </Typography>
                     </Box>
@@ -104,7 +104,7 @@ const ClassListConflictDialog: React.FC = () => {
 
             <DialogContent sx={{ pt: 2, pb: 2 }}>
                 <Box sx={{ mb: 2.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 600 }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
                         Pilih ruangan kelas di bawah untuk memfokuskan tampilan jadwal atau berpindah kotak grid:
                     </Typography>
                     <Button
@@ -127,12 +127,13 @@ const ClassListConflictDialog: React.FC = () => {
                         sx={{
                             p: 4,
                             textAlign: 'center',
-                            bgcolor: '#f8fafc',
+                            bgcolor: 'action.hover',
                             borderRadius: 2.5,
-                            border: '1px dashed #cbd5e1',
+                            border: '1px dashed',
+                            borderColor: 'divider',
                         }}
                     >
-                        <Typography sx={{ color: '#64748b', fontWeight: 600 }}>
+                        <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
                             Belum ada data kelas yang terdaftar di database untuk periode ini.
                         </Typography>
                     </Box>
@@ -156,19 +157,20 @@ const ClassListConflictDialog: React.FC = () => {
                                     key={cls.id || cls.name}
                                     elevation={0}
                                     onClick={() => handleSelectClass(cls.name)}
-                                    sx={{
+                                    sx={(theme) => ({
                                         p: 2,
                                         borderRadius: 2.5,
                                         border: isSelected
                                             ? '2px solid #2563eb'
                                             : hasConflict
-                                            ? '1px solid #fecaca'
-                                            : '1px solid #e2e8f0',
+                                            ? theme.palette.mode === 'dark' ? '1px solid #991b1b' : '1px solid #fecaca'
+                                            : '1px solid',
+                                        borderColor: isSelected || hasConflict ? undefined : 'divider',
                                         bgcolor: isSelected
-                                            ? '#eff6ff'
+                                            ? theme.palette.mode === 'dark' ? 'rgba(37, 99, 235, 0.16)' : '#eff6ff'
                                             : hasConflict
-                                            ? '#fff5f5'
-                                            : '#ffffff',
+                                            ? theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.12)' : '#fff5f5'
+                                            : 'background.paper',
                                         cursor: 'pointer',
                                         transition: 'all 0.2s ease',
                                         position: 'relative',
@@ -177,24 +179,26 @@ const ClassListConflictDialog: React.FC = () => {
                                             boxShadow: '0 8px 16px rgba(0,0,0,0.06)',
                                             borderColor: isSelected ? '#1d4ed8' : '#3b82f6',
                                         },
-                                    }}
+                                    })}
                                 >
                                     <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 1 }}>
                                         <Box>
                                             <Typography
                                                 variant="subtitle1"
-                                                sx={{
+                                                sx={(theme) => ({
                                                     fontWeight: 800,
-                                                    color: isSelected ? '#1d4ed8' : '#0f172a',
+                                                    color: isSelected
+                                                        ? theme.palette.mode === 'dark' ? '#60a5fa' : '#1d4ed8'
+                                                        : 'text.primary',
                                                     fontSize: '16px',
-                                                }}
+                                                })}
                                             >
                                                 {cls.name}
                                             </Typography>
                                             <Typography
                                                 variant="caption"
                                                 sx={{
-                                                    color: '#64748b',
+                                                    color: 'text.secondary',
                                                     display: 'block',
                                                     fontSize: '12px',
                                                     fontWeight: 500,
@@ -228,16 +232,16 @@ const ClassListConflictDialog: React.FC = () => {
                                             </Tooltip>
                                         ) : (
                                             <Box
-                                                sx={{
+                                                sx={(theme) => ({
                                                     width: 24,
                                                     height: 24,
                                                     borderRadius: '50%',
-                                                    bgcolor: '#ecfdf5',
-                                                    color: '#10b981',
+                                                    bgcolor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.2)' : '#ecfdf5',
+                                                    color: theme.palette.mode === 'dark' ? '#34d399' : '#10b981',
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
-                                                }}
+                                                })}
                                             >
                                                 <CheckCircleOutlineIcon sx={{ fontSize: 16 }} />
                                             </Box>

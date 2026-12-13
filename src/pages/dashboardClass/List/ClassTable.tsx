@@ -8,6 +8,9 @@
  * Layer: Representation Logic (JSX, styling, conditional rendering)
  */
 import {
+    Avatar,
+    Box,
+    Button,
     TableCell,
     Chip,
     IconButton,
@@ -18,8 +21,12 @@ import {
     MenuItem,
     Typography,
 } from "@mui/material";
-import { Edit, Visibility, CalendarMonth, Groups } from "@mui/icons-material";
+import { DeleteOutlined, Edit, Visibility, Groups } from "@mui/icons-material";
+import { useState } from "react";
 import { BaseTable, TableHeader } from "@components/Table";
+import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from "@components/Dialog";
+import ClassService from "@api/class/service";
+import { snackbar } from "@utils/snackbar";
 import TableBody from "@components/Table/TableBody";
 import TableRow from "@components/Table/TableRow";
 import TableFooter from "@components/Table/TableFooter";
@@ -32,7 +39,6 @@ import {
     formatClassDate,
 } from "./utils/classTableHelper";
 import type { ClassResponseModel } from "@api/class/model";
-import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import type { MajorResponseModel } from "@api/major/model";
 
 import DetailClassCardDialog from "../Detail/DetailClassCardDialog";
@@ -67,7 +73,6 @@ const ClassTable = () => {
         handleSearch,
         handleSort,
         handleOrder,
-        handleFilterPeriode,
         handleFilterKelas,
         handleFilterMajor,
         handleFilterStatus,
@@ -85,6 +90,26 @@ const ClassTable = () => {
         closeManageStudentsDialog,
         refresh,
     } = useClassTable();
+
+    const [deleteTarget, setDeleteTarget] = useState<ClassResponseModel | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleConfirmDelete = async () => {
+        if (!deleteTarget) return;
+        setIsDeleting(true);
+        const svc = new ClassService();
+        await svc.delete(deleteTarget.id_class || deleteTarget.id || "", {
+            onSuccess: () => {
+                snackbar.success(`Master kelas "${deleteTarget.name}" berhasil dihapus`);
+                setDeleteTarget(null);
+                refresh();
+            },
+            onError: (err: any) => {
+                snackbar.error(err?.message || "Gagal menghapus master kelas");
+            },
+            onFullfilled: () => setIsDeleting(false),
+        });
+    };
 
     // Action buttons config per row
     const ListActions: Array<{
@@ -111,6 +136,12 @@ const ClassTable = () => {
             color: "primary",
             onClick: openUpdateDialog,
         },
+        {
+            label: "Hapus",
+            icon: <DeleteOutlined fontSize="small" />,
+            color: "error",
+            onClick: (item) => setDeleteTarget(item),
+        },
     ];
 
     const renderActions = (item: ClassResponseModel) => (
@@ -133,30 +164,6 @@ const ClassTable = () => {
         <div className="flex flex-col gap-4">
             {/* Filter Bar: Periode, Tingkat, Jurusan, Status */}
             <div className="bg-theme-secondary/40 border border-light-dark p-3.5 rounded-xl flex flex-wrap items-center gap-3">
-                {/* Filter Periode */}
-                <FormControl size="small" sx={{ minWidth: 200, flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
-                    <InputLabel id="filter-periode-label">Periode</InputLabel>
-                    <Select
-                        labelId="filter-periode-label"
-                        label="Periode"
-                        value={state.filters.id_school_information}
-                        onChange={(e) => handleFilterPeriode(e.target.value)}
-                        sx={{ borderRadius: "8px", fontWeight: 600 }}
-                        startAdornment={
-                            <CalendarMonth sx={{ color: "primary.main", mr: 1, fontSize: 20 }} />
-                        }
-                    >
-                        <MenuItem value="">
-                            <em>Semua Periode</em>
-                        </MenuItem>
-                        {state.schoolInformations.map((si: SchoolInformationResponseModel) => (
-                            <MenuItem key={si.id_school_information} value={si.id_school_information}>
-                                {si.periode || "Periode"} {si.status ? "(Aktif)" : ""}
-                            </MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
-
                 {/* Filter Tingkat */}
                 <FormControl size="small" sx={{ minWidth: 140, flex: { xs: "1 1 auto", sm: "0 0 auto" } }}>
                     <InputLabel id="filter-tingkat-label">Tingkat</InputLabel>
@@ -234,7 +241,7 @@ const ClassTable = () => {
                 >
                     {tableData.map((row, index) => {
                         // Business logic resolved via pure helper
-                        const { major, guardian, period } = resolveClassRow(
+                        const { major } = resolveClassRow(
                             row,
                             state.majors,
                             state.employees,
@@ -289,39 +296,6 @@ const ClassTable = () => {
                                         </Typography>
                                     ) : (
                                         row.id_major || "-"
-                                    )}
-                                </TableCell>
-
-                                {/* Wali Kelas */}
-                                <TableCell sx={{ py: 1 }}>
-                                    {guardian ? (
-                                        <div>
-                                            <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                                                {guardian.first_name} {guardian.last_name || ""}
-                                            </Typography>
-                                            {guardian.niy && (
-                                                <Typography variant="caption" color="text.secondary">
-                                                    NIY: {guardian.niy}
-                                                </Typography>
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <Typography variant="caption" color="text.disabled">
-                                            Belum ditentukan
-                                        </Typography>
-                                    )}
-                                </TableCell>
-
-                                {/* Periode */}
-                                <TableCell sx={{ py: 1 }}>
-                                    {period?.periode ? (
-                                        <Typography variant="body2" color="text.secondary">
-                                            {period.periode}
-                                        </Typography>
-                                    ) : (
-                                        <Typography variant="caption" color="text.disabled">
-                                            -
-                                        </Typography>
                                     )}
                                 </TableCell>
 
@@ -381,6 +355,62 @@ const ClassTable = () => {
                     onClassUpdated={refresh}
                 />
             )}
+
+            {/* Konfirmasi Hapus Master Kelas */}
+            <BaseDialog
+                isOpen={Boolean(deleteTarget)}
+                onClose={() => !isDeleting && setDeleteTarget(null)}
+                maxWidth="xs"
+            >
+                <DialogHeader
+                    title="Konfirmasi Hapus Master Kelas"
+                    onClose={() => !isDeleting && setDeleteTarget(null)}
+                />
+                <DialogBody>
+                    <Box sx={{ textAlign: "center", py: 2 }}>
+                        <Avatar
+                            sx={{
+                                width: 56,
+                                height: 56,
+                                bgcolor: "rgba(239, 68, 68, 0.1)",
+                                color: "error.main",
+                                mx: "auto",
+                                mb: 2,
+                                border: "1.5px solid",
+                                borderColor: "error.light",
+                            }}
+                        >
+                            <DeleteOutlined sx={{ fontSize: 30 }} />
+                        </Avatar>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 700 }} gutterBottom>
+                            Hapus Master Kelas?
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Apakah Anda yakin ingin menghapus master kelas{" "}
+                            <strong>"{deleteTarget?.name || "-"}"</strong>? Data ruang kelas terkait juga akan ikut terhapus.
+                        </Typography>
+                    </Box>
+                </DialogBody>
+                <DialogFooter>
+                    <Button
+                        onClick={() => setDeleteTarget(null)}
+                        color="inherit"
+                        disabled={isDeleting}
+                        sx={{ textTransform: "none", borderRadius: "8px" }}
+                    >
+                        Batal
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="error"
+                        onClick={handleConfirmDelete}
+                        disabled={isDeleting}
+                        sx={{ borderRadius: "8px", textTransform: "none", px: 2.5, fontWeight: 600 }}
+                    >
+                        {isDeleting ? "Menghapus..." : "Ya, Hapus"}
+                    </Button>
+                </DialogFooter>
+            </BaseDialog>
         </div>
     );
 };

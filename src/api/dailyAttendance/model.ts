@@ -211,7 +211,7 @@ export type LeaveLetterStatus = 'Menunggu' | 'Dikonfirmasi' | 'Ditolak' | 'Dibat
 export interface LetterTypeItem {
     id_letter_type: string;
     name: string;
-    attendance_status: 'IZIN' | 'SAKIT';
+    attendance_status: 'IZIN' | 'SAKIT' | 'HADIR';
     is_active: boolean;
     created_by_name?: string | null;
 }

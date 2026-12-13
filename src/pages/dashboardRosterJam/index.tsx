@@ -51,15 +51,15 @@ const DashboardRosterJam: React.FC = () => {
                         startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
                         disabled={state.isLoading}
                         onClick={handleExport}
-                        sx={{
-                            backgroundColor: '#ffffff',
-                            borderColor: '#e2e8f0',
-                            color: '#334155',
+                        sx={(theme) => ({
+                            backgroundColor: theme.palette.mode === 'dark' ? '#18181b' : '#ffffff',
+                            borderColor: 'divider',
+                            color: 'text.primary',
                             '&:hover': {
-                                backgroundColor: '#f8fafc',
-                                borderColor: '#cbd5e1',
+                                backgroundColor: 'action.hover',
+                                borderColor: 'text.secondary',
                             },
-                        }}
+                        })}
                     >
                         Export Format
                     </BaseButton>

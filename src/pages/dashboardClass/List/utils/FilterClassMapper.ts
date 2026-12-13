@@ -12,9 +12,6 @@ export const filterClassMapper = (state: Partial<DashboardClassStoreStateType>):
     if (state.filters?.status !== undefined && state.filters?.status !== "") {
         params.status = state.filters.status;
     }
-    if (state.filters?.id_school_information) {
-        params.id_school_information = state.filters.id_school_information;
-    }
     if (state.filters?.kelas) params.kelas = state.filters.kelas;
     if (state.filters?.id_major) params.id_major = state.filters.id_major;
     if (state.search?.value) params.value = state.search.value;

@@ -28,6 +28,7 @@ import JadwalGuruMengajarPage from "@pages/dashboardSchedule/JadwalGuruMengajarP
 import JadwalWaliKelasPage from "@pages/dashboardSchedule/JadwalWaliKelasPage";
 import DataEkstrakurikulerPage from "@pages/dashboardExtracurricular/DataEkstrakurikuler/DataEkstrakurikulerPage";
 import KelolaPesertaPage from "@pages/dashboardExtracurricular/KelolaPeserta/KelolaPesertaPage";
+import KehadiranEkstraPage from "@pages/dashboardExtracurricular/Kehadiran/KehadiranEkstraPage";
 import InputNilaiPage from "@pages/dashboardExtracurricular/InputNilai/InputNilaiPage";
 import RegistrasiEkstraPage from "@pages/dashboardExtracurricular/Registrasi/RegistrasiEkstraPage";
 import EkstrakurikulerSayaPage from "@pages/dashboardExtracurricular/EkstrakurikulerSaya/EkstrakurikulerSayaPage";
@@ -216,6 +217,14 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["guru", "teacher", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
             <KelolaPesertaPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/ekstrakurikuler/kehadiran",
+        element: (
+          <ProtectedRoute allowedRoles={["guru", "teacher", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
+            <KehadiranEkstraPage />
           </ProtectedRoute>
         ),
       },

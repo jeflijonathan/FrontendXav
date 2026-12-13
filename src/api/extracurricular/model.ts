@@ -98,3 +98,48 @@ export interface MyExtracurricularModel {
         deskripsi_tp?: string | null;
     } | null;
 }
+
+export interface ExtraAttendanceMeetingItem {
+    pertemuan_ke: number;
+    date: string;
+    day: string;
+    time_range: string;
+    jp: string;
+    semester: string;
+    is_recorded: boolean;
+    recorded_count: number;
+    hadir_count: number;
+    total_participants: number;
+}
+
+export interface ExtraAttendanceMeetingsResponse {
+    id_extracurricular: string;
+    nama_ekstra: string;
+    category_name: string;
+    semester: string;
+    has_schedule_slots: boolean;
+    schedule_slots: Array<{ day: string; time_range: string; jp: string }>;
+    total_participants: number;
+    meetings: ExtraAttendanceMeetingItem[];
+}
+
+export interface ExtraAttendanceStudentItem {
+    no: number;
+    id_participant: string;
+    id_student: string;
+    nis: string;
+    nisn: string;
+    name: string;
+    class_name: string;
+    profile_url?: string | null;
+    status: "HADIR" | "SAKIT" | "IZIN" | "ALPA" | "BELUM_DICATAT";
+    notes: string;
+    verification_method?: string | null;
+}
+
+export interface ExtraAttendanceSheetResponse {
+    id_extracurricular: string;
+    meeting_date: string;
+    total_participants: number;
+    students: ExtraAttendanceStudentItem[];
+}

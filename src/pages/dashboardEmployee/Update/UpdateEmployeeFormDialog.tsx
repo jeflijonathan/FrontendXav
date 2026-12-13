@@ -102,11 +102,11 @@ const UpdateEmployeeFormDialog = () => {
                 </div>
 
                 {/* Pratinjau Nama Lengkap Bergelar */}
-                <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3">
-                    <div className="text-xs font-semibold text-indigo-700 uppercase tracking-wide mb-0.5">
+                <div className="rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 p-3">
+                    <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wide mb-0.5">
                         Pratinjau Format Nama Lengkap:
                     </div>
-                    <div className="text-sm sm:text-base font-bold text-slate-900">
+                    <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-100">
                         {formattedPreview || <span className="font-normal italic text-slate-400">(Ketik nama depan & pilih gelar untuk melihat pratinjau)</span>}
                     </div>
                 </div>

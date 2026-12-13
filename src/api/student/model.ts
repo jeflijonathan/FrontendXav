@@ -27,6 +27,7 @@ export interface StudentResponseModel {
     gender: "L" | "P";
     birth_place?: string | null;
     birth_date?: string | null;
+    blood_type?: string | null;
     address?: string | null;
     rt?: string | null;
     rw?: string | null;
@@ -60,6 +61,7 @@ export interface CreateStudentRequestModel {
     gender: "L" | "P";
     birth_place?: string;
     birth_date?: string;
+    blood_type?: string;
     address?: string;
     rt?: string;
     rw?: string;
@@ -97,6 +99,7 @@ export interface UpdateStudentRequestModel {
     gender?: "L" | "P";
     birth_place?: string | null;
     birth_date?: string | null;
+    blood_type?: string | null;
     address?: string;
     rt?: string;
     rw?: string;
@@ -131,6 +134,7 @@ export type UpdateStudentProfileRequestType = {
     gender?: "L" | "P";
     birth_place?: string | null;
     birth_date?: string | null;
+    blood_type?: string | null;
     address?: string;
     rt?: string;
     rw?: string;

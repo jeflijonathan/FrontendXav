@@ -125,7 +125,7 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
           <button
             type="button"
             onClick={onOpenCreateTP}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold cursor-pointer"
           >
             <Add sx={{ fontSize: 15 }} />
             Tambah TP
@@ -150,7 +150,7 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-medium text-slate-500">Siswa:</span>
               <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800">
-                <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold">
+                <div className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold">
                   {getInitials(currentStudent?.name)}
                 </div>
                 <select
@@ -246,19 +246,19 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
 
       {/* Main Content */}
       {noSchedule ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-sm text-amber-800 dark:text-amber-300">
           Anda belum terdaftar pada jadwal mengajar untuk periode ini.
         </div>
       ) : isGradeLoading ? (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-400">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 p-12 text-center text-sm text-slate-400">
           Memuat lembar nilai siswa...
         </div>
       ) : !selectedMapel || !selectedClass ? (
-        <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-sm text-blue-800">
+        <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 text-sm text-blue-800 dark:text-blue-300">
           Pilih Mata Pelajaran dan Kelas sesuai jadwal Anda.
         </div>
       ) : flatColumns.length === 0 ? (
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-300 dark:border-zinc-700 p-10 text-center space-y-3">
           <div className="text-base font-bold text-slate-800 dark:text-white">
             Belum ada TP aktif untuk Mapel & Kelas ini
           </div>
@@ -272,7 +272,7 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
           </button>
         </div>
       ) : students.length === 0 ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
+        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-sm text-amber-800 dark:text-amber-300">
           Belum ada siswa yang terdaftar pada kelas ini.
         </div>
       ) : viewMode === "student" && currentStudent ? (
@@ -350,8 +350,8 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
                         <td className="px-3 py-3 align-middle">
                           <span
                             className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${row.isOptional
-                              ? "bg-amber-50 text-amber-700 border-amber-200"
-                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                              : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                               }`}
                           >
                             {row.isOptional ? "Opsional" : "Wajib"}
@@ -421,10 +421,10 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
               {/* UTS */}
               <div className="p-4 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/40 flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-bold">
                     ASESMEN 1
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-md border border-slate-200 bg-white text-slate-500 text-[10px] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 text-[10px] font-semibold">
                     Bobot 25%
                   </span>
                 </div>
@@ -458,10 +458,10 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
               {/* UAS */}
               <div className="p-4 rounded-2xl border border-slate-200 dark:border-zinc-700 bg-slate-50/50 dark:bg-zinc-800/40 flex flex-col justify-between gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">
                     ASESMEN 2
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-md border border-slate-200 bg-white text-slate-500 text-[10px] font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 text-[10px] font-semibold">
                     Bobot 25%
                   </span>
                 </div>
@@ -501,8 +501,8 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${studentStats?.estimasiAkhir !== null &&
                       (studentStats?.estimasiAkhir ?? 0) >= 75
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-amber-100 text-amber-700"
+                      ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+                      : "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
                       }`}
                   >
                     {studentStats?.estimasiAkhir !== null &&
@@ -826,7 +826,7 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
                 </tr>
 
                 {hasSubColumns && (
-                  <tr className="bg-blue-50/50">
+                  <tr className="bg-blue-50/50 dark:bg-blue-950/20">
                     {lingkupGroups.flatMap((lg) =>
                       lg.tps.flatMap(({ columns }, tpIdx) =>
                         columns
@@ -863,7 +863,7 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
                     scoreDrafts
                   );
                   return (
-                    <tr key={st.id} className="hover:bg-slate-50/70">
+                    <tr key={st.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
                       <td className="border border-slate-200 dark:border-zinc-700 px-2 py-1.5 text-center sticky left-0 z-10 bg-white dark:bg-zinc-900">
                         {idx + 1}
                       </td>

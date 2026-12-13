@@ -85,7 +85,10 @@ const SidebarApp = () => {
         ]
       : []),
     ...(isGuruEkstra || isKurikulumEkstra
-      ? [{ label: "Kelola Peserta", href: "/ekstrakurikuler/peserta" }]
+      ? [
+          { label: "Kelola Peserta", href: "/ekstrakurikuler/peserta" },
+          { label: "Kehadiran Ekstrakurikuler", href: "/ekstrakurikuler/kehadiran" },
+        ]
       : []),
     ...(isGuruEkstra
       ? [{ label: "Input Nilai Ekstrakurikuler", href: "/ekstrakurikuler/nilai" }]

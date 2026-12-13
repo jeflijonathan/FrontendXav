@@ -91,7 +91,7 @@ const DashboardAcademicScore = () => {
             >
               <span
                 className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${
-                  isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                  isActive ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
                 }`}
               >
                 {item.step}

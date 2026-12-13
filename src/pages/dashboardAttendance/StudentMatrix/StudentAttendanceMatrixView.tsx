@@ -548,40 +548,6 @@ export const StudentAttendanceMatrixView: React.FC<StudentAttendanceMatrixViewPr
                             {filteredView.overall.total_points} poin dari {filteredView.overall.total_completed} pertemuan tercatat
                         </Typography>
                     </Card>
-
-                    <Card
-                        variant="outlined"
-                        sx={{
-                            flex: 1, p: 2.5, borderRadius: 2.5,
-                            bgcolor: isDark ? '#18181b' : '#ffffff',
-                            borderColor: filteredView.overall.subjects_below_75 > 0
-                                ? (isDark ? '#dc2626' : '#fca5a5')
-                                : (isDark ? '#27272a' : '#e2e8f0'),
-                        }}
-                    >
-                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5 }}>
-                            <WarningAmberIcon sx={{ fontSize: 18, color: filteredView.overall.subjects_below_75 > 0 ? '#dc2626' : (isDark ? '#94a3b8' : '#64748b') }} />
-                            <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                                Syarat Ujian (&ge; 95%)
-                            </Typography>
-                        </Stack>
-                        <Typography
-                            variant="h4"
-                            sx={{
-                                fontWeight: 900,
-                                color: filteredView.overall.subjects_below_75 > 0
-                                    ? (isDark ? '#fca5a5' : '#dc2626')
-                                    : (isDark ? '#86efac' : '#16a34a'),
-                            }}
-                        >
-                            {filteredView.overall.subjects_below_75 > 0
-                                ? `${filteredView.overall.subjects_below_75} Mapel di Bawah 95%`
-                                : 'Semua Memenuhi'}
-                        </Typography>
-                        <Typography variant="caption" sx={{ color: isDark ? '#71717a' : '#94a3b8' }}>
-                            {filteredView.overall.total_subjects} mata pelajaran total
-                        </Typography>
-                    </Card>
                 </Stack>
             )}
 

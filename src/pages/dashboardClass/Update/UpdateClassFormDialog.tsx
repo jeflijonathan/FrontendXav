@@ -7,13 +7,12 @@
  *
  * Layer: Representation Logic (JSX, styling, Controller wiring)
  */
-import { MenuItem, TextField, Autocomplete, Chip } from "@mui/material";
+import { MenuItem, TextField, Chip } from "@mui/material";
 import { Controller, useFormContext } from "react-hook-form";
 import { DialogBody } from "@components/Dialog";
 import useDashboardClassStore from "../store";
 import type { UpdateClassRequestModel } from "@api/class/model";
 import { generateClassName } from "../utils/classNameHelper";
-import { findGuardianAssignedClass } from "../List/utils/classTableHelper";
 import UpdateClassSkeleton from "./UpdateClassSkeleton";
 
 const KELAS_OPTIONS = ["10", "11", "12"];
@@ -29,16 +28,6 @@ const UpdateClassFormDialog = () => {
     if (state.isDetailLoading) {
         return <UpdateClassSkeleton />;
     }
-
-    const selectedPeriodId =
-        watch("id_school_information") ||
-        state.updateClassReqDetails?.id_school_information ||
-        state.filters.id_school_information;
-
-    const activePeriod =
-        state.schoolInformations.find((s) => s.id_school_information === selectedPeriodId) ||
-        state.schoolInformations.find((s) => s.status) ||
-        state.schoolInformations[0];
 
     const currentKelas = watch("kelas");
     const currentMajorId = watch("id_major");
@@ -81,21 +70,6 @@ const UpdateClassFormDialog = () => {
                         </ul>
                     </div>
                 )}
-
-                {/* Periode Info */}
-                <div className="flex items-center justify-between p-3 rounded-lg border border-blue-200 bg-blue-50/70 dark:bg-blue-950/20 dark:border-blue-900">
-                    <div>
-                        <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                            Periode Sekolah
-                        </p>
-                        <p className="text-sm font-semibold text-primary-txt">
-                            {activePeriod?.periode
-                                ? `Tahun Ajaran ${activePeriod.periode}`
-                                : "Periode Default"}
-                        </p>
-                    </div>
-                    <Chip label="Terkait" color="info" size="small" variant="outlined" />
-                </div>
 
                 {/* Tingkat Kelas */}
                 <Controller
@@ -164,66 +138,6 @@ const UpdateClassFormDialog = () => {
                     </div>
                     <Chip label="Auto" size="small" variant="outlined" />
                 </div>
-
-                {/* Wali Kelas */}
-                <Controller
-                    name="id_class_guardian"
-                    control={control}
-                    render={({ field }) => {
-                        const selectedEmp = state.employees.find((e) => e.id === field.value) || null;
-                        return (
-                            <Autocomplete
-                                options={state.employees}
-                                getOptionLabel={(option) =>
-                                    `${option.first_name} ${option.last_name || ""} (${option.niy || "-"})`
-                                }
-                                value={selectedEmp}
-                                onChange={(_, newVal) => {
-                                    field.onChange(newVal ? newVal.id : null);
-                                }}
-                                isOptionEqualToValue={(option, val) => option.id === val.id}
-                                renderOption={(props, option) => {
-                                    // Business logic: check if employee already assigned (excluding current class)
-                                    const assignedClassName = findGuardianAssignedClass(
-                                        option.id,
-                                        state.data,
-                                        selectedPeriodId,
-                                        editingId
-                                    );
-                                    return (
-                                        <li {...props} key={option.id}>
-                                            <div className="flex items-center justify-between w-full py-0.5">
-                                                <span>
-                                                    {option.first_name} {option.last_name || ""} ({option.niy || "-"})
-                                                </span>
-                                                {assignedClassName && (
-                                                    <Chip
-                                                        size="small"
-                                                        color="warning"
-                                                        variant="outlined"
-                                                        label={`Wali ${assignedClassName}`}
-                                                        sx={{ fontSize: "0.7rem", height: 20 }}
-                                                    />
-                                                )}
-                                            </div>
-                                        </li>
-                                    );
-                                }}
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        label="Wali Kelas"
-                                        placeholder="Pilih atau cari nama guru/karyawan"
-                                        size="small"
-                                        fullWidth
-                                        error={!!errors.id_class_guardian}
-                                        helperText={errors.id_class_guardian?.message || "Opsional"}
-                                    />
-                                )}
-                            />
-                        );
-                    }}
-                />
 
                 {/* Lantai (int) */}
                 <Controller

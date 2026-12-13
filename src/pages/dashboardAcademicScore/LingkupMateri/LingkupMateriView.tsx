@@ -81,11 +81,11 @@ const LingkupMateriView = ({
   const overallAvg =
     filledLMs.length > 0
       ? Number(
-          (
-            filledLMs.reduce((acc, item) => acc + (item.classAvg || 0), 0) /
-            filledLMs.length
-          ).toFixed(1)
-        )
+        (
+          filledLMs.reduce((acc, item) => acc + (item.classAvg || 0), 0) /
+          filledLMs.length
+        ).toFixed(1)
+      )
       : null;
 
   const toggleLM = (code: string) => {
@@ -273,7 +273,7 @@ const LingkupMateriView = ({
               setIsAddingLM(false);
               setNewLMName("");
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
           >
             <Close sx={{ fontSize: 15 }} />
             Batal
@@ -325,11 +325,10 @@ const LingkupMateriView = ({
                 <span className="text-xs text-slate-400">/ 100 Skala</span>
               </div>
               <div
-                className={`text-xs font-semibold mt-1.5 ${
-                  overallAvg !== null && overallAvg >= 75
+                className={`text-xs font-semibold mt-1.5 ${overallAvg !== null && overallAvg >= 75
                     ? "text-emerald-600"
                     : "text-slate-400"
-                }`}
+                  }`}
               >
                 •{" "}
                 {overallAvg !== null && overallAvg >= 75
@@ -362,7 +361,7 @@ const LingkupMateriView = ({
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Daftar Kartu Lingkup Materi
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
                   Format Kurikulum Merdeka
                 </span>
               </div>
@@ -394,11 +393,10 @@ const LingkupMateriView = ({
                       <div className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-zinc-800/40">
                         <div className="flex items-center gap-3">
                           <span
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-                              lm.classAvg !== null
-                                ? "bg-blue-50 text-blue-700 border border-blue-200"
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${lm.classAvg !== null
+                                ? "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
                                 : "bg-blue-600 text-white"
-                            }`}
+                              }`}
                           >
                             {lm.code}
                           </span>
@@ -483,7 +481,7 @@ const LingkupMateriView = ({
                                 ? onManageTPForLM(lm.lingkupMateri)
                                 : onOpenCreateTP();
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-semibold cursor-pointer"
                           >
                             Input TP
                             <ArrowForward sx={{ fontSize: 14 }} />
@@ -494,7 +492,7 @@ const LingkupMateriView = ({
                               type="button"
                               onClick={() => handleDeleteLM(lm.lingkupMateri, lm.tpCount)}
                               title="Hapus Lingkup Materi"
-                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 cursor-pointer"
+                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
                             >
                               <DeleteOutlined sx={{ fontSize: 16 }} />
                             </button>
@@ -504,7 +502,7 @@ const LingkupMateriView = ({
                             <button
                               type="button"
                               onClick={() => toggleLM(lm.code)}
-                              className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 cursor-pointer"
                             >
                               {isOpen ? (
                                 <ExpandLess sx={{ fontSize: 18 }} />

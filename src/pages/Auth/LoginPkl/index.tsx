@@ -41,11 +41,11 @@ export const LoginPkl: React.FC = () => {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div className="space-y-1.5">
-          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="pkl-username">
+          <label className="block text-[14px] font-semibold text-[#0b1c30] dark:text-[#eaf1ff]" htmlFor="pkl-username">
             Username / Email
           </label>
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] text-[20px]">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] dark:text-[#94a3b8] text-[20px]">
               person
             </span>
             <input
@@ -54,17 +54,17 @@ export const LoginPkl: React.FC = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Masukkan username atau email"
-              className="w-full pl-11 pr-4 py-3 rounded-lg bg-white border border-[#c4c6cf] text-[#0b1c30] placeholder:text-[#74777f] text-[16px] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+              className="w-full pl-11 pr-4 py-3 rounded-lg bg-white dark:bg-[#132540] border border-[#c4c6cf] dark:border-[#2e486c] text-[#0b1c30] dark:text-white placeholder:text-[#74777f] dark:placeholder:text-[#94a3b8] text-[16px] focus:outline-none focus:border-[#0d2b4e] dark:focus:border-[#fdba45] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="pkl-password">
+          <label className="block text-[14px] font-semibold text-[#0b1c30] dark:text-[#eaf1ff]" htmlFor="pkl-password">
             Kata Sandi
           </label>
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] text-[20px]">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#43474e] dark:text-[#94a3b8] text-[20px]">
               lock
             </span>
             <input
@@ -73,13 +73,13 @@ export const LoginPkl: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan kata sandi"
-              className="w-full pl-11 pr-11 py-3 rounded-lg bg-white border border-[#c4c6cf] text-[#0b1c30] placeholder:text-[#74777f] text-[16px] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+              className="w-full pl-11 pr-11 py-3 rounded-lg bg-white dark:bg-[#132540] border border-[#c4c6cf] dark:border-[#2e486c] text-[#0b1c30] dark:text-white placeholder:text-[#74777f] dark:placeholder:text-[#94a3b8] text-[16px] focus:outline-none focus:border-[#0d2b4e] dark:focus:border-[#fdba45] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label="Tampilkan kata sandi"
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#43474e] hover:text-[#0d2b4e] transition-colors cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#43474e] dark:text-[#94a3b8] hover:text-[#0d2b4e] dark:hover:text-white transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]">
                 {showPassword ? "visibility_off" : "visibility"}
@@ -96,7 +96,7 @@ export const LoginPkl: React.FC = () => {
 
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2b4e] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] active:scale-[0.99] transition-all duration-200 shadow-sm cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2b4e] dark:bg-[#fdba45] dark:text-[#001631] dark:hover:bg-[#ffdeae] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] active:scale-[0.99] transition-all duration-200 shadow-sm cursor-pointer"
         >
           <span>Masuk</span>
           <span className="material-symbols-outlined text-[20px]">login</span>

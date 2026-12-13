@@ -125,11 +125,9 @@ const useClassList = (): ReturnHook => {
 
     const classHeaders: TableHeaderType[] = [
         { label: "Tingkat", width: "100px" },
-        { label: "Nama Kelas", width: "180px" },
+        { label: "Nama Kelas", width: "200px" },
         { label: "Lantai", width: "100px" },
-        { label: "Jurusan", width: "220px" },
-        { label: "Wali Kelas", width: "220px" },
-        { label: "Periode", width: "160px" },
+        { label: "Jurusan", width: "240px" },
         { label: "Status", width: "120px" },
         { label: "Dibuat Pada", width: "160px" },
     ];

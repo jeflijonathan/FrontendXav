@@ -1,3 +1,5 @@
+import axios from "axios";
+import { getCookie } from "@utils/cookie";
 import { API } from "../index";
 import type {
     BatchSaveDailyAttendancePayload,
@@ -108,6 +110,29 @@ export class DailyAttendanceService {
         return res.data;
     }
 
+    async exportKesiswaanDashboardExcel(
+        idSchoolInformation: string,
+        idClass?: string,
+        semester: "ALL" | "GANJIL" | "GENAP" = "ALL"
+    ): Promise<Blob> {
+        const params: Record<string, string> = {
+            id_school_information: idSchoolInformation,
+            semester,
+        };
+        if (idClass) params.id_class = idClass;
+        const token = getCookie("access_token") || getCookie("accessToken");
+        const res = await axios.get(
+            `${import.meta.env.VITE_BACKEND_URL}/api${this.basePath}/kesiswaan-dashboard/export-excel`,
+            {
+                params,
+                responseType: "blob",
+                withCredentials: true,
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            }
+        );
+        return res.data;
+    }
+
     async getLetterTypes(includeInactive = false): Promise<LetterTypeItem[]> {
         const res = await this.service.GET<LetterTypeItem[]>(
             `${this.basePath}/letter-types`,
@@ -116,7 +141,7 @@ export class DailyAttendanceService {
         return res.data;
     }
 
-    async createLetterType(payload: { name: string; attendance_status: "IZIN" | "SAKIT" }): Promise<LetterTypeItem> {
+    async createLetterType(payload: { name: string; attendance_status: "IZIN" | "SAKIT" | "HADIR" }): Promise<LetterTypeItem> {
         const res = await this.service.POST<LetterTypeItem>(
             `${this.basePath}/letter-types`,
             payload
@@ -128,6 +153,24 @@ export class DailyAttendanceService {
         const res = await this.service.PATCH<LetterTypeItem>(
             `${this.basePath}/letter-types/${idLetterType}/toggle`,
             { is_active: isActive }
+        );
+        return res.data;
+    }
+
+    async updateLetterType(
+        idLetterType: string,
+        payload: { name?: string; attendance_status?: "IZIN" | "SAKIT" | "HADIR"; is_active?: boolean }
+    ): Promise<LetterTypeItem> {
+        const res = await this.service.PATCH<LetterTypeItem>(
+            `${this.basePath}/letter-types/${idLetterType}`,
+            payload
+        );
+        return res.data;
+    }
+
+    async deleteLetterType(idLetterType: string): Promise<{ deleted: boolean; id_letter_type: string }> {
+        const res = await this.service.DELETE<{ deleted: boolean; id_letter_type: string }>(
+            `${this.basePath}/letter-types/${idLetterType}`
         );
         return res.data;
     }

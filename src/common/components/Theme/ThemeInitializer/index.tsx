@@ -77,7 +77,34 @@ const ThemeInitializer = ({ children }: { children: React.ReactNode }) => {
               backgroundImage: "none",
               borderStyle: "solid",
               borderWidth: "1px",
-              borderColor: isDark ? "#18181b" : "#e4e4e7",
+              borderColor: isDark ? "#27272a" : "#e4e4e7",
+            },
+          },
+        },
+        MuiDialog: {
+          styleOverrides: {
+            paper: {
+              backgroundColor: isDark ? "#141416" : "#ffffff",
+              color: isDark ? "#f4f4f5" : "#09090b",
+              borderColor: isDark ? "#27272a" : "#e4e4e7",
+            },
+          },
+        },
+        MuiTableCell: {
+          styleOverrides: {
+            root: {
+              borderBottomColor: isDark ? "#27272a" : "#e4e4e7",
+            },
+            head: {
+              backgroundColor: isDark ? "#18181b" : "#f8fafc",
+              color: isDark ? "#e4e4e7" : "#0f172a",
+            },
+          },
+        },
+        MuiDivider: {
+          styleOverrides: {
+            root: {
+              borderColor: isDark ? "#27272a" : "#e4e4e7",
             },
           },
         },

@@ -100,8 +100,9 @@ const RosterConfig: React.FC = () => {
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Box
                         sx={{
-                            border: '1px solid #e2e8f0',
-                            backgroundColor: '#f8fafc',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            backgroundColor: 'action.hover',
                             borderRadius: 2,
                             p: 1,
                             minHeight: 40,
@@ -112,7 +113,7 @@ const RosterConfig: React.FC = () => {
                     >
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                <SchoolIcon sx={{ color: '#64748b', fontSize: 18 }} />
+                                <SchoolIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
                                 <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
                                     {state.hariKerja}
                                 </Typography>
@@ -120,7 +121,7 @@ const RosterConfig: React.FC = () => {
                             <Chip
                                 label="Terkunci"
                                 size="small"
-                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600, bgcolor: '#e2e8f0' }}
+                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600 }}
                             />
                         </Box>
                     </Box>
@@ -133,8 +134,9 @@ const RosterConfig: React.FC = () => {
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Box
                         sx={{
-                            border: '1px solid #e2e8f0',
-                            backgroundColor: '#f8fafc',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            backgroundColor: 'action.hover',
                             borderRadius: 2,
                             p: 1,
                             minHeight: 40,
@@ -145,7 +147,7 @@ const RosterConfig: React.FC = () => {
                     >
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                <AccessTimeIcon sx={{ color: '#64748b', fontSize: 18 }} />
+                                <AccessTimeIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
                                 <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
                                     {state.jpDuration || 45} Menit / JP
                                 </Typography>
@@ -153,7 +155,7 @@ const RosterConfig: React.FC = () => {
                             <Chip
                                 label="Standar SMK"
                                 size="small"
-                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600, bgcolor: '#e2e8f0' }}
+                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600 }}
                             />
                         </Box>
                     </Box>
@@ -165,16 +167,20 @@ const RosterConfig: React.FC = () => {
                 {/* 4. Status Sinkronisasi & Alokasi Pengurangan Jam Lainnya */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Box
-                        sx={{
+                        sx={(theme) => ({
                             border: '1px solid',
-                            borderColor: isScheduleEmpty ? '#fed7aa' : '#bbf7d0',
-                            backgroundColor: isScheduleEmpty ? '#fff7ed' : '#f0fdf4',
+                            borderColor: isScheduleEmpty
+                                ? (theme.palette.mode === 'dark' ? '#9a3412' : '#fed7aa')
+                                : (theme.palette.mode === 'dark' ? '#166534' : '#bbf7d0'),
+                            backgroundColor: isScheduleEmpty
+                                ? (theme.palette.mode === 'dark' ? 'rgba(234, 88, 12, 0.14)' : '#fff7ed')
+                                : (theme.palette.mode === 'dark' ? 'rgba(22, 163, 74, 0.14)' : '#f0fdf4'),
                             borderRadius: 2,
                             p: 1,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                        }}
+                        })}
                     >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                             {isScheduleEmpty ? (

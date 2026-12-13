@@ -246,4 +246,42 @@ export default class ClassService {
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
+
+    async upsertDetail(
+        id_class: string,
+        data: { id_school_information: string; id_class_guardian?: string | null },
+        callback: FetchCallback<any>
+    ) {
+        try {
+            const res = await this.service.POST<any>(`${this.basePath}/${id_class}/details`, data);
+            if (res.status === "SUCCESS" || res.status_code === 200 || res.status_code === 201) {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message, detail: res.details });
+            }
+        } catch (err: any) {
+            const errorMsg =
+                err?.response?.data?.message ||
+                (typeof err?.response?.data?.detail === "string" ? err.response.data.detail : "") ||
+                err?.message ||
+                "Gagal menyimpan ruang kelas";
+            const errorDetail = err?.response?.data?.details || err?.response?.data?.detail;
+            callback.onError({ message: errorMsg, detail: errorDetail });
+        }
+        if (callback.onFullfilled) callback.onFullfilled();
+    }
+
+    async deleteDetail(id_detail_kelas: string, callback: FetchCallback<any>) {
+        try {
+            const res = await this.service.DELETE(`${this.basePath}/details/${id_detail_kelas}`);
+            if (res.status === "SUCCESS" || res.status_code === 200) {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message, detail: res.details });
+            }
+        } catch (err: any) {
+            callback.onError({ message: err?.message || "Gagal menghapus ruang kelas dari periode" });
+        }
+        if (callback.onFullfilled) callback.onFullfilled();
+    }
 }

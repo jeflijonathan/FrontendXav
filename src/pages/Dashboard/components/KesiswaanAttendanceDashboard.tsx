@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
     Alert,
     Box,
+    Button,
     Card,
     Chip,
     CircularProgress,
@@ -15,9 +16,11 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AssessmentIcon from "@mui/icons-material/Assessment";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import SearchIcon from "@mui/icons-material/Search";
 import SchoolIcon from "@mui/icons-material/School";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
+import { snackbar } from "@utils/snackbar";
 import SchoolInformationService from "@api/schoolinformation/service";
 import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import dailyAttendanceService from "@api/dailyAttendance/service";
@@ -34,6 +37,7 @@ const KesiswaanAttendanceDashboard: React.FC = () => {
     const [search, setSearch] = useState("");
     const [data, setData] = useState<KesiswaanDashboardResponse | null>(null);
     const [loading, setLoading] = useState(false);
+    const [exporting, setExporting] = useState(false);
 
     useEffect(() => {
         const schoolService = new SchoolInformationService();
@@ -97,6 +101,38 @@ const KesiswaanAttendanceDashboard: React.FC = () => {
         return m > 0 ? m : 5;
     }, [data]);
 
+    const handleExportExcel = async () => {
+        if (!selectedSchoolInfoId || !data) return;
+        setExporting(true);
+        try {
+            const blob = await dailyAttendanceService.exportKesiswaanDashboardExcel(
+                selectedSchoolInfoId,
+                selectedClassId || undefined,
+                semester
+            );
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Rekapitulasi_Kehadiran_Siswa_${(data.periode || "Periode").replace(/[/\\]/g, "-")}.xlsx`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            snackbar.success("File Excel rekapitulasi kehadiran siswa berhasil diunduh.");
+        } catch (err: any) {
+            const status = err?.response?.status;
+            if (status === 404) {
+                snackbar.error(
+                    "Endpoint export Excel (.xlsx + grafik) belum aktif di server backend. Silakan restart server backend terlebih dahulu."
+                );
+            } else {
+                snackbar.error(err?.message || "Gagal mengekspor file Excel.");
+            }
+        } finally {
+            setExporting(false);
+        }
+    };
+
     const borderColor = isDark ? "#27272a" : "#cbd5e1";
     const cardBg = isDark ? "#141416" : "#ffffff";
     const headerBg = isDark ? "#1f2937" : "#f1f5f9";
@@ -130,28 +166,47 @@ const KesiswaanAttendanceDashboard: React.FC = () => {
         >
             <Stack spacing={2.5}>
                 {/* Header & Filters */}
-                <Stack
-                    direction={{ xs: "column", md: "row" }}
-                    spacing={1.5}
-                    sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
-                >
-                    <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                        <AssessmentIcon color="primary" />
+                <Stack direction="column" spacing={2}>
+                    <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", flexWrap: "nowrap" }}>
+                        <Box
+                            sx={{
+                                width: 40,
+                                height: 40,
+                                borderRadius: 2,
+                                bgcolor: isDark ? "rgba(37, 99, 235, 0.2)" : "#eff6ff",
+                                color: "primary.main",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexShrink: 0,
+                            }}
+                        >
+                            <AssessmentIcon />
+                        </Box>
                         <Box>
-                            <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+                            <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.25 }}>
                                 {data?.is_wali_kelas_only
-                                    ? "Dashboard Absensi Siswa (Wali Kelas)"
-                                    : "Dashboard Absensi Kesiswaan"}
+                                    ? "Rekapitulasi Kehadiran Siswa (Wali Kelas)"
+                                    : "Rekapitulasi Kehadiran Siswa"}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                                 {data?.is_wali_kelas_only
-                                    ? "Menampilkan rekap ketidakhadiran & grafik khusus kelas yang Anda ampu"
-                                    : "Rekap ketidakhadiran siswa (Izin, Sakit, Alpa) dan grafik bulanan"}
+                                    ? "Menampilkan rekapitulasi kehadiran & grafik khusus kelas yang Anda ampu"
+                                    : "Rekapitulasi kehadiran & ketidakhadiran siswa (Hadir, Izin, Sakit, Alpa) dan grafik bulanan"}
                             </Typography>
                         </Box>
                     </Stack>
 
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25}>
+                    <Stack
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={1.25}
+                        sx={{
+                            flexWrap: "wrap",
+                            alignItems: { sm: "center" },
+                            pt: 1.5,
+                            borderTop: `1px solid ${borderColor}`,
+                        }}
+                    >
                         <TextField
                             select
                             size="small"
@@ -219,6 +274,25 @@ const KesiswaanAttendanceDashboard: React.FC = () => {
                             <MenuItem value="GANJIL">Semester Ganjil</MenuItem>
                             <MenuItem value="GENAP">Semester Genap</MenuItem>
                         </TextField>
+
+                        <Button
+                            variant="contained"
+                            color="success"
+                            size="small"
+                            startIcon={<FileDownloadIcon />}
+                            disabled={!data || data.classes.length === 0 || exporting}
+                            onClick={handleExportExcel}
+                            sx={{
+                                textTransform: "none",
+                                fontWeight: 700,
+                                borderRadius: 2,
+                                px: 2.25,
+                                height: 40,
+                                whiteSpace: "nowrap",
+                            }}
+                        >
+                            {exporting ? "Mengekspor..." : "Export Excel"}
+                        </Button>
                     </Stack>
                 </Stack>
 
@@ -322,92 +396,172 @@ const KesiswaanAttendanceDashboard: React.FC = () => {
                                         <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
                                             GRAFIK ABSENSI SISWA
                                         </Typography>
-                                        <Stack direction="row" spacing={1.5}>
+                                        <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap" }}>
                                             <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#0284c7" }} />
-                                                <Typography variant="caption">Izin</Typography>
+                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#4BACC6" }} />
+                                                <Typography variant="caption">Jumlah Absen I</Typography>
                                             </Stack>
                                             <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#d97706" }} />
-                                                <Typography variant="caption">Sakit</Typography>
+                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#C0504D" }} />
+                                                <Typography variant="caption">Jumlah Absen S</Typography>
                                             </Stack>
                                             <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
-                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#dc2626" }} />
-                                                <Typography variant="caption">Alpa</Typography>
+                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#9BBB59" }} />
+                                                <Typography variant="caption">Jumlah Absen A</Typography>
+                                            </Stack>
+                                            <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+                                                <Box sx={{ width: 10, height: 10, borderRadius: 0.5, bgcolor: "#8064A2" }} />
+                                                <Typography variant="caption">Jumlah Absen Jumlah</Typography>
                                             </Stack>
                                         </Stack>
                                     </Stack>
 
-                                    <Box
-                                        sx={{
-                                            flex: 1,
-                                            minHeight: 220,
-                                            display: "flex",
-                                            alignItems: "flex-end",
-                                            gap: 1.5,
-                                            pt: 3,
-                                            pb: 1,
-                                            px: 1,
-                                            borderBottom: `1px solid ${borderColor}`,
-                                            overflowX: "auto",
-                                        }}
-                                    >
-                                        {data.monthly_recap.map((m) => {
-                                            const totalPct = Math.round((m.jumlah_absen / maxMonthlyAbsent) * 100);
-                                            const izinH = m.jumlah_absen > 0 ? (m.izin / maxMonthlyAbsent) * 165 : 0;
-                                            const sakitH = m.jumlah_absen > 0 ? (m.sakit / maxMonthlyAbsent) * 165 : 0;
-                                            const alpaH = m.jumlah_absen > 0 ? (m.alpa / maxMonthlyAbsent) * 165 : 0;
+                                    <Box sx={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end", pt: 1 }}>
+                                        {(() => {
+                                            const PLOT_H = 220;
+                                            const rawMax = Math.max(
+                                                ...data.monthly_recap.map((m) => m.izin + m.sakit + m.alpa + m.jumlah_absen),
+                                                0
+                                            );
+                                            const maxScale = rawMax <= 4 ? 4 : Math.ceil(rawMax / 4) * 4;
+                                            const ticks = [maxScale, Math.round((maxScale * 3) / 4), Math.round(maxScale / 2), Math.round(maxScale / 4), 0];
+
                                             return (
-                                                <Tooltip
-                                                    key={m.key}
-                                                    arrow
-                                                    title={`${m.label}: Izin ${m.izin}, Sakit ${m.sakit}, Alpa ${m.alpa} (Total ${m.jumlah_absen})`}
-                                                >
+                                                <Box sx={{ display: "flex", alignItems: "stretch" }}>
+                                                    {/* Y-Axis Labels */}
                                                     <Box
                                                         sx={{
-                                                            flex: 1,
-                                                            minWidth: 42,
+                                                            width: 30,
+                                                            height: PLOT_H,
                                                             display: "flex",
                                                             flexDirection: "column",
-                                                            alignItems: "center",
-                                                            justifyContent: "flex-end",
-                                                            height: "100%",
+                                                            justifyContent: "space-between",
+                                                            pr: 1,
+                                                            textAlign: "right",
+                                                            flexShrink: 0,
                                                         }}
                                                     >
-                                                        <Typography variant="caption" sx={{ fontWeight: 700, mb: 0.5, fontSize: "11px" }}>
-                                                            {m.jumlah_absen > 0 ? m.jumlah_absen : ""}
-                                                        </Typography>
-                                                        <Box
-                                                            sx={{
-                                                                width: 26,
-                                                                height: m.jumlah_absen > 0 ? `${Math.max(totalPct, 4)}%` : "2px",
-                                                                maxHeight: 165,
-                                                                display: "flex",
-                                                                flexDirection: "column-reverse",
-                                                                borderRadius: "4px 4px 0 0",
-                                                                overflow: "hidden",
-                                                                bgcolor: m.jumlah_absen === 0 ? borderColor : undefined,
-                                                            }}
-                                                        >
-                                                            {izinH > 0 && <Box sx={{ height: `${izinH}px`, bgcolor: "#0284c7" }} />}
-                                                            {sakitH > 0 && <Box sx={{ height: `${sakitH}px`, bgcolor: "#d97706" }} />}
-                                                            {alpaH > 0 && <Box sx={{ height: `${alpaH}px`, bgcolor: "#dc2626" }} />}
-                                                        </Box>
-                                                        <Typography
-                                                            variant="caption"
-                                                            sx={{
-                                                                mt: 0.75,
-                                                                fontSize: "10px",
-                                                                textAlign: "center",
-                                                                whiteSpace: "nowrap",
-                                                            }}
-                                                        >
-                                                            {m.label.slice(0, 3)}
-                                                        </Typography>
+                                                        {ticks.map((t, idx) => (
+                                                            <Typography key={idx} variant="caption" sx={{ fontSize: "10px", color: "text.secondary", lineHeight: 1 }}>
+                                                                {t}
+                                                            </Typography>
+                                                        ))}
                                                     </Box>
-                                                </Tooltip>
+
+                                                    {/* Plot Area + Gridlines */}
+                                                    <Box sx={{ flex: 1, overflowX: "auto" }}>
+                                                        <Box sx={{ position: "relative", minWidth: Math.max(data.monthly_recap.length * 46, 320) }}>
+                                                            {/* Horizontal Gridlines */}
+                                                            <Box
+                                                                sx={{
+                                                                    position: "absolute",
+                                                                    top: 0,
+                                                                    left: 0,
+                                                                    right: 0,
+                                                                    height: PLOT_H,
+                                                                    display: "flex",
+                                                                    flexDirection: "column",
+                                                                    justifyContent: "space-between",
+                                                                    pointerEvents: "none",
+                                                                }}
+                                                            >
+                                                                {ticks.map((_, idx) => (
+                                                                    <Box
+                                                                        key={idx}
+                                                                        sx={{
+                                                                            borderBottom: idx === ticks.length - 1
+                                                                                ? `1.5px solid ${borderColor}`
+                                                                                : `1px dashed ${isDark ? "#27272a" : "#e2e8f0"}`,
+                                                                            width: "100%",
+                                                                        }}
+                                                                    />
+                                                                ))}
+                                                            </Box>
+
+                                                            {/* Bars Row */}
+                                                            <Box
+                                                                sx={{
+                                                                    position: "relative",
+                                                                    height: PLOT_H,
+                                                                    display: "flex",
+                                                                    alignItems: "flex-end",
+                                                                    gap: 1,
+                                                                    px: 1,
+                                                                }}
+                                                            >
+                                                                {data.monthly_recap.map((m) => {
+                                                                    const stackTotal = m.izin + m.sakit + m.alpa + m.jumlah_absen;
+                                                                    const izinH = stackTotal > 0 ? Math.round((m.izin / maxScale) * PLOT_H) : 0;
+                                                                    const sakitH = stackTotal > 0 ? Math.round((m.sakit / maxScale) * PLOT_H) : 0;
+                                                                    const alpaH = stackTotal > 0 ? Math.round((m.alpa / maxScale) * PLOT_H) : 0;
+                                                                    const jumlahH = stackTotal > 0 ? Math.round((m.jumlah_absen / maxScale) * PLOT_H) : 0;
+                                                                    return (
+                                                                        <Tooltip
+                                                                            key={m.key}
+                                                                            arrow
+                                                                            title={`${m.label}: Izin ${m.izin}, Sakit ${m.sakit}, Alpa ${m.alpa}, Jumlah ${m.jumlah_absen}`}
+                                                                        >
+                                                                            <Box
+                                                                                sx={{
+                                                                                    flex: 1,
+                                                                                    minWidth: 36,
+                                                                                    display: "flex",
+                                                                                    flexDirection: "column",
+                                                                                    alignItems: "center",
+                                                                                    justifyContent: "flex-end",
+                                                                                    height: "100%",
+                                                                                }}
+                                                                            >
+                                                                                {m.jumlah_absen > 0 && (
+                                                                                    <Typography variant="caption" sx={{ fontWeight: 700, mb: 0.25, fontSize: "11px", lineHeight: 1.1 }}>
+                                                                                        {m.jumlah_absen}
+                                                                                    </Typography>
+                                                                                )}
+                                                                                <Box
+                                                                                    sx={{
+                                                                                        width: 24,
+                                                                                        display: "flex",
+                                                                                        flexDirection: "column-reverse",
+                                                                                        borderRadius: "4px 4px 0 0",
+                                                                                        overflow: "hidden",
+                                                                                    }}
+                                                                                >
+                                                                                    {izinH > 0 && <Box sx={{ height: `${Math.max(izinH, 4)}px`, bgcolor: "#4BACC6" }} />}
+                                                                                    {sakitH > 0 && <Box sx={{ height: `${Math.max(sakitH, 4)}px`, bgcolor: "#C0504D" }} />}
+                                                                                    {alpaH > 0 && <Box sx={{ height: `${Math.max(alpaH, 4)}px`, bgcolor: "#9BBB59" }} />}
+                                                                                    {jumlahH > 0 && <Box sx={{ height: `${Math.max(jumlahH, 4)}px`, bgcolor: "#8064A2" }} />}
+                                                                                </Box>
+                                                                            </Box>
+                                                                        </Tooltip>
+                                                                    );
+                                                                })}
+                                                            </Box>
+
+                                                            {/* X-Axis Month Labels */}
+                                                            <Box sx={{ display: "flex", gap: 1, px: 1, pt: 1 }}>
+                                                                {data.monthly_recap.map((m) => (
+                                                                    <Typography
+                                                                        key={m.key}
+                                                                        variant="caption"
+                                                                        sx={{
+                                                                            flex: 1,
+                                                                            minWidth: 36,
+                                                                            fontSize: "10px",
+                                                                            fontWeight: 600,
+                                                                            color: "text.secondary",
+                                                                            textAlign: "center",
+                                                                            whiteSpace: "nowrap",
+                                                                        }}
+                                                                    >
+                                                                        {m.label.slice(0, 3)}
+                                                                    </Typography>
+                                                                ))}
+                                                            </Box>
+                                                        </Box>
+                                                    </Box>
+                                                </Box>
                                             );
-                                        })}
+                                        })()}
                                     </Box>
                                 </Card>
                             </Grid>

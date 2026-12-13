@@ -37,11 +37,11 @@ export const LoginOrangTua: React.FC = () => {
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div className="space-y-1.5">
-          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="username">
+          <label className="block text-[14px] font-semibold text-[#0b1c30] dark:text-[#eaf1ff]" htmlFor="username">
             Username Orang Tua
           </label>
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] text-[20px] pointer-events-none">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] dark:text-[#94a3b8] text-[20px] pointer-events-none">
               badge
             </span>
             <input
@@ -49,7 +49,7 @@ export const LoginOrangTua: React.FC = () => {
               id="username"
               type="text"
               placeholder="Masukkan username akun orang tua"
-              className="w-full pl-11 pr-4 py-3 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+              className="w-full pl-11 pr-4 py-3 bg-white dark:bg-[#132540] border border-[#c4c6cf] dark:border-[#2e486c] rounded-lg text-[16px] text-[#0b1c30] dark:text-white placeholder:text-[#74777f] dark:placeholder:text-[#94a3b8] focus:outline-none focus:border-[#0d2b4e] dark:focus:border-[#fdba45] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
             />
           </div>
           {errors.username?.message && (
@@ -58,11 +58,11 @@ export const LoginOrangTua: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[14px] font-semibold text-[#0b1c30]" htmlFor="password">
+          <label className="block text-[14px] font-semibold text-[#0b1c30] dark:text-[#eaf1ff]" htmlFor="password">
             Kata Sandi
           </label>
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] text-[20px] pointer-events-none">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#74777f] dark:text-[#94a3b8] text-[20px] pointer-events-none">
               lock
             </span>
             <input
@@ -70,13 +70,13 @@ export const LoginOrangTua: React.FC = () => {
               id="password"
               type={showPassword ? "text" : "password"}
               placeholder="Masukkan kata sandi Anda"
-              className="w-full pl-11 pr-12 py-3 bg-white border border-[#c4c6cf] rounded-lg text-[16px] text-[#0b1c30] placeholder:text-[#74777f] focus:outline-none focus:border-[#0d2b4e] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
+              className="w-full pl-11 pr-12 py-3 bg-white dark:bg-[#132540] border border-[#c4c6cf] dark:border-[#2e486c] rounded-lg text-[16px] text-[#0b1c30] dark:text-white placeholder:text-[#74777f] dark:placeholder:text-[#94a3b8] focus:outline-none focus:border-[#0d2b4e] dark:focus:border-[#fdba45] focus:ring-2 focus:ring-[#0d2b4e]/15 transition-all"
             />
             <button
               type="button"
               onClick={toggleShowPassword}
               aria-label="Tampilkan atau sembunyikan kata sandi"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#43474e] hover:text-[#0d2b4e] rounded-md transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#43474e] dark:text-[#94a3b8] hover:text-[#0d2b4e] dark:hover:text-white rounded-md transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[20px]">
                 {showPassword ? "visibility_off" : "visibility"}
@@ -97,7 +97,7 @@ export const LoginOrangTua: React.FC = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#0d2b4e] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] disabled:opacity-60 active:scale-[0.99] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-[#0d2b4e] text-white dark:bg-[#fdba45] dark:text-[#001631] dark:hover:bg-[#ffdeae] text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] disabled:opacity-60 active:scale-[0.99] transition-all duration-200 shadow-sm flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>{isLoading ? "Memproses Masuk..." : "Masuk ke Portal"}</span>
           <span className="material-symbols-outlined text-[20px]">login</span>

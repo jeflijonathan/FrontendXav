@@ -526,7 +526,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
               setAddingSubFor(null);
               setInlineSubName("");
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
           >
             <Close sx={{ fontSize: 14 }} />
           </button>
@@ -625,7 +625,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                         if (e.key === "Escape") setEditingCell(null);
                       }}
                       autoFocus
-                      className="w-full px-2.5 py-1 rounded-lg border border-blue-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-2.5 py-1 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   ) : (
                     <div
@@ -647,8 +647,8 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                     onClick={() => handleToggleOptionalSub(tp, sub)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
                       sub.is_optional
-                        ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
-                        : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                        ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50"
+                        : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
                     }`}
                   >
                     <span
@@ -667,7 +667,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                         setAddingSubFor({ tp, parentSubId: sub.id });
                         setInlineSubName("");
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold cursor-pointer"
                     >
                       <Add sx={{ fontSize: 14 }} />
                       Sub-TP
@@ -675,7 +675,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                     <button
                       type="button"
                       onClick={() => handleDeleteSub(tp, sub.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold cursor-pointer"
                     >
                       <DeleteOutlined sx={{ fontSize: 14 }} />
                       Hapus
@@ -939,7 +939,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                                 if (e.key === "Escape") setEditingCell(null);
                               }}
                               autoFocus
-                              className="w-full px-2.5 py-1 rounded-lg border border-blue-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-2.5 py-1 rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
                           ) : (
                             <div
@@ -982,7 +982,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                                 setAddingSubFor({ tp, parentSubId: null });
                                 setInlineSubName("");
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold cursor-pointer"
                             >
                               <Add sx={{ fontSize: 14 }} />
                               Sub-TP
@@ -990,7 +990,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                             <button
                               type="button"
                               onClick={() => handleDeleteTP(tp)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold cursor-pointer"
                             >
                               <DeleteOutlined sx={{ fontSize: 14 }} />
                               Hapus
@@ -1039,8 +1039,8 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                       onClick={() => setNewTPOptional((v) => !v)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
                         newTPOptional
-                          ? "bg-amber-50 text-amber-700 border-amber-200"
-                          : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                          : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                       }`}
                     >
                       {newTPOptional ? "Opsional" : "Wajib"}
@@ -1065,7 +1065,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
                           setIsAddingTP(false);
                           setNewTPName("");
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
                       >
                         <Close sx={{ fontSize: 14 }} />
                       </button>
@@ -1096,7 +1096,7 @@ const AcademicScoreTable = ({ onGoToGrades }: AcademicScoreTableProps) => {
               setIsAddingTP(true);
               setNewTPName("");
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <Add sx={{ fontSize: 17 }} />
             Tambah TP {filteredData.length + 1}

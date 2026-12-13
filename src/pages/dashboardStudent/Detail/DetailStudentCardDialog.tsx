@@ -422,6 +422,11 @@ const DetailStudentCardDialog: React.FC<{ id: string; isOpen: boolean; onClose: 
                                             : "-"
                                     }
                                 />
+                                <DetailItem
+                                    icon={<BadgeIcon />}
+                                    label="Golongan Darah"
+                                    value={detail.blood_type || "-"}
+                                />
                             </div>
                         </SectionCard>
 

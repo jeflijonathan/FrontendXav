@@ -226,7 +226,7 @@ const CategoryHeaderRow: React.FC<CategoryHeaderRowProps> = ({
               size="small"
               variant="outlined"
               color={isKejuruan ? "warning" : "primary"}
-              sx={{
+              sx={(theme) => ({
                 fontWeight: 800,
                 fontSize: "0.75rem",
                 letterSpacing: 0.5,
@@ -234,9 +234,15 @@ const CategoryHeaderRow: React.FC<CategoryHeaderRowProps> = ({
                 px: 0.5,
                 height: 24,
                 borderColor: isKejuruan ? "#f59e0b" : "#3b82f6",
-                color: isKejuruan ? "#b45309" : "#1d4ed8",
-                bgcolor: isKejuruan ? "#fffbeb" : "#eff6ff",
-              }}
+                color:
+                  theme.palette.mode === "dark"
+                    ? isKejuruan ? "#fbbf24" : "#60a5fa"
+                    : isKejuruan ? "#b45309" : "#1d4ed8",
+                bgcolor:
+                  theme.palette.mode === "dark"
+                    ? isKejuruan ? "rgba(217, 119, 6, 0.18)" : "rgba(37, 99, 235, 0.18)"
+                    : isKejuruan ? "#fffbeb" : "#eff6ff",
+              })}
             />
 
             <Typography

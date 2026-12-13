@@ -162,7 +162,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                 borderRadius: 1.5,
                                 p: 0.5,
                                 '&:hover': {
-                                    backgroundColor: '#f8fafc',
+                                    backgroundColor: 'action.hover',
                                 },
                             }}
                         >
@@ -177,8 +177,9 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                 <Box
                     sx={{
                         p: 1.25,
-                        backgroundColor: '#f8fafc',
-                        borderBottom: '1px solid #e2e8f0',
+                        backgroundColor: 'action.hover',
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -234,7 +235,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
 
             <Table size="small" sx={{ minWidth: 320 }}>
                 <TableHead>
-                    <TableRow sx={{ backgroundColor: '#fafafa' }}>
+                    <TableRow sx={{ backgroundColor: 'action.hover' }}>
                         <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 0.8, width: 56, textAlign: 'center' }}>
                             Menit
                         </TableCell>
@@ -299,7 +300,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                                 width: 48,
                                                 '& .MuiInputBase-root': {
                                                     borderRadius: 1,
-                                                    backgroundColor: '#ffffff',
+                                                    backgroundColor: 'background.paper',
                                                 },
                                                 '& .MuiInputBase-input': {
                                                     py: 0.3,
@@ -318,16 +319,17 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                             <Chip
                                                 label="0"
                                                 size="small"
-                                                sx={{
-                                                    backgroundColor: '#f3e8ff',
-                                                    color: '#7e22ce',
-                                                    border: '1px solid #e9d5ff',
+                                                sx={(theme) => ({
+                                                    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(126, 34, 206, 0.25)' : '#f3e8ff',
+                                                    color: theme.palette.mode === 'dark' ? '#d8b4fe' : '#7e22ce',
+                                                    border: '1px solid',
+                                                    borderColor: theme.palette.mode === 'dark' ? 'rgba(168, 85, 247, 0.4)' : '#e9d5ff',
                                                     fontWeight: 800,
                                                     fontSize: '0.7rem',
                                                     height: 20,
                                                     minWidth: 22,
                                                     borderRadius: 1,
-                                                }}
+                                                })}
                                             />
                                         ) : slot.jp !== '-' ? (
                                             <Typography variant="body2" sx={{ fontWeight: 800, color: 'primary.main', fontSize: '0.82rem' }}>
