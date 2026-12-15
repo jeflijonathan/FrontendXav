@@ -6,6 +6,7 @@ import {
     Chip,
     CircularProgress,
     Grid,
+    MenuItem,
     Stack,
     Table,
     TableBody,
@@ -13,6 +14,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    TextField,
     Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -23,6 +25,7 @@ import PendingActionsIcon from "@mui/icons-material/PendingActions";
 import TodayIcon from "@mui/icons-material/Today";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import dailyAttendanceService from "@api/dailyAttendance/service";
 import type { LeaveLetterItem } from "@api/dailyAttendance/model";
 
@@ -33,8 +36,9 @@ const GuruPiketDashboard: React.FC = () => {
 
     const schoolService = useMemo(() => new SchoolInformationService(), []);
 
+    const [schoolInfos, setSchoolInfos] = useState<SchoolInformationResponseModel[]>([]);
+    const [selectedSchoolInfoId, setSelectedSchoolInfoId] = useState<string>("");
     const [loading, setLoading] = useState(true);
-    const [periodeLabel, setPeriodeLabel] = useState("-");
     const [todayDate, setTodayDate] = useState("-");
     const [totalClasses, setTotalClasses] = useState(0);
     const [pendingLetters, setPendingLetters] = useState<LeaveLetterItem[]>([]);
@@ -42,56 +46,75 @@ const GuruPiketDashboard: React.FC = () => {
 
     useEffect(() => {
         let mounted = true;
-        setLoading(true);
-
         schoolService.getAll(
             {
-                onSuccess: async (res: any) => {
-                    const list = Array.isArray(res?.data) ? res.data : [];
-                    const active = list.find((s: any) => s.status) || list[0];
-                    if (!active?.id) {
-                        if (mounted) setLoading(false);
-                        return;
-                    }
-                    if (mounted) setPeriodeLabel(active.periode || active.name_school || "-");
-
-                    try {
-                        const [meetingsRes, pendingRes, allLettersRes] = await Promise.all([
-                            dailyAttendanceService.getMeetings(active.id),
-                            dailyAttendanceService.getLeaveLetters({
-                                id_school_information: active.id,
-                                status: "Menunggu",
-                            }),
-                            dailyAttendanceService.getLeaveLetters({
-                                id_school_information: active.id,
-                            }),
-                        ]);
-                        if (!mounted) return;
-                        setTodayDate(meetingsRes?.today || new Date().toISOString().slice(0, 10));
-                        setTotalClasses(Array.isArray(meetingsRes?.classes) ? meetingsRes.classes.length : 0);
-                        setPendingLetters(Array.isArray(pendingRes) ? pendingRes : []);
-                        setActiveTodayCount(
-                            Array.isArray(allLettersRes)
-                                ? allLettersRes.filter((l) => l.is_active_today).length
-                                : 0
-                        );
-                    } catch {
-                        // ignore partial failure
-                    } finally {
-                        if (mounted) setLoading(false);
+                onSuccess: (res: any) => {
+                    if (!mounted) return;
+                    const list: SchoolInformationResponseModel[] = Array.isArray(res?.data)
+                        ? res.data
+                        : Array.isArray(res)
+                        ? res
+                        : [];
+                    setSchoolInfos(list);
+                    const active = list.find((s) => s.status === true) || list[0];
+                    const activeId = active?.id_school_information || (active as any)?.id || "";
+                    if (activeId) {
+                        setSelectedSchoolInfoId(activeId);
+                    } else {
+                        setLoading(false);
                     }
                 },
                 onError: () => {
                     if (mounted) setLoading(false);
                 },
             },
-            { params: { limit: 20 } }
+            { params: { limit: 50 } }
         );
-
         return () => {
             mounted = false;
         };
     }, [schoolService]);
+
+    useEffect(() => {
+        if (!selectedSchoolInfoId) return;
+        let mounted = true;
+        setLoading(true);
+
+        Promise.all([
+            dailyAttendanceService.getMeetings(selectedSchoolInfoId),
+            dailyAttendanceService.getLeaveLetters({
+                id_school_information: selectedSchoolInfoId,
+                status: "Menunggu",
+            }),
+            dailyAttendanceService.getLeaveLetters({
+                id_school_information: selectedSchoolInfoId,
+            }),
+        ])
+            .then(([meetingsRes, pendingRes, allLettersRes]) => {
+                if (!mounted) return;
+                setTodayDate(meetingsRes?.today || new Date().toISOString().slice(0, 10));
+                setTotalClasses(Array.isArray(meetingsRes?.classes) ? meetingsRes.classes.length : 0);
+                setPendingLetters(Array.isArray(pendingRes) ? pendingRes : []);
+                setActiveTodayCount(
+                    Array.isArray(allLettersRes)
+                        ? allLettersRes.filter((l) => l.is_active_today).length
+                        : 0
+                );
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (mounted) setLoading(false);
+            });
+
+        return () => {
+            mounted = false;
+        };
+    }, [selectedSchoolInfoId]);
+
+    const selectedSchool = schoolInfos.find(
+        (s) => (s.id_school_information || (s as any).id) === selectedSchoolInfoId
+    );
+    const periodeLabel = selectedSchool?.periode || selectedSchool?.name_school || "-";
 
     const kpiCards = [
         {
@@ -136,49 +159,64 @@ const GuruPiketDashboard: React.FC = () => {
             }}
         >
             <Stack
-                direction={{ xs: "column", md: "row" }}
+                direction={{ xs: "column", lg: "row" }}
                 justifyContent="space-between"
-                alignItems={{ xs: "flex-start", md: "center" }}
+                alignItems={{ xs: "flex-start", lg: "center" }}
                 spacing={2}
-                sx={{ mb: 2.5 }}
+                sx={{ mb: 3 }}
             >
-                <Box>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                            Dashboard Guru Piket
-                        </Typography>
-                        <Chip label={`Periode ${periodeLabel}`} size="small" color="primary" variant="outlined" />
-                    </Stack>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                        Dashboard Guru Piket
+                    </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
                         Pantau buku induk kehadiran harian, antrean surat izin siswa, dan jadwal tugas piket.
                     </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ flexShrink: 0 }}>
+                    <TextField
+                        select
+                        size="small"
+                        label="Periode"
+                        value={selectedSchoolInfoId}
+                        onChange={(e) => setSelectedSchoolInfoId(e.target.value)}
+                        sx={{ minWidth: 185 }}
+                    >
+                        {schoolInfos.map((info) => {
+                            const id = info.id_school_information || (info as any).id;
+                            return (
+                                <MenuItem key={id} value={id}>
+                                    {info.periode || info.name_school}
+                                    {info.status ? " (Aktif)" : ""}
+                                </MenuItem>
+                            );
+                        })}
+                    </TextField>
                     <Button
                         variant="contained"
-                        size="small"
+                        size="medium"
                         startIcon={<FactCheckIcon />}
                         onClick={() => navigate("/buku-induk-kehadiran")}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Buku Induk Harian
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<EmailIcon />}
                         onClick={() => navigate("/surat-izin")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
-                        Verifikasi Surat Izin ({pendingLetters.length})
+                        Surat Izin ({pendingLetters.length})
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<ScheduleIcon />}
                         onClick={() => navigate("/jadwal-piket")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Jadwal Piket
                     </Button>
@@ -204,11 +242,11 @@ const GuruPiketDashboard: React.FC = () => {
                                         height: "100%",
                                     }}
                                 >
-                                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.5} sx={{ mb: 1.25 }}>
+                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, lineHeight: 1.35 }}>
                                             {c.label}
                                         </Typography>
-                                        <Box sx={{ p: 0.75, borderRadius: 1.5, bgcolor: c.bg, display: "flex" }}>
+                                        <Box sx={{ p: 0.85, borderRadius: 1.75, bgcolor: c.bg, display: "flex", flexShrink: 0 }}>
                                             {c.icon}
                                         </Box>
                                     </Stack>

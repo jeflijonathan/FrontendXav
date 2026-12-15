@@ -6,6 +6,7 @@ import {
     Chip,
     CircularProgress,
     Grid,
+    MenuItem,
     Stack,
     Table,
     TableBody,
@@ -13,6 +14,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    TextField,
     Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -24,6 +26,7 @@ import ScheduleIcon from "@mui/icons-material/Schedule";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import GradingIcon from "@mui/icons-material/Grading";
 import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import { AttendanceService } from "@api/attendance/service";
 import type { TeachingSlot } from "@api/attendance/model";
 
@@ -45,28 +48,30 @@ const GuruDashboard: React.FC = () => {
     const schoolService = useMemo(() => new SchoolInformationService(), []);
     const attendanceService = useMemo(() => new AttendanceService(), []);
 
+    const [schoolInfos, setSchoolInfos] = useState<SchoolInformationResponseModel[]>([]);
+    const [selectedSchoolInfoId, setSelectedSchoolInfoId] = useState<string>("");
     const [loading, setLoading] = useState(true);
-    const [periodeLabel, setPeriodeLabel] = useState("-");
     const [slots, setSlots] = useState<TeachingSlot[]>([]);
 
     const todayName = DAY_MAP_ID[new Date().getDay()] || "Senin";
 
     useEffect(() => {
         let mounted = true;
-        setLoading(true);
         schoolService.getAll(
             {
-                onSuccess: async (res: any) => {
-                    const list = Array.isArray(res?.data) ? res.data : [];
-                    const active = list.find((s: any) => s.status) || list[0];
-                    if (!active?.id) {
-                        if (mounted) setLoading(false);
-                        return;
-                    }
-                    if (mounted) setPeriodeLabel(active.periode || active.name_school || "-");
-                    const teachingSlots = await attendanceService.getTeachingSlots(active.id);
-                    if (mounted) {
-                        setSlots(teachingSlots || []);
+                onSuccess: (res: any) => {
+                    if (!mounted) return;
+                    const list: SchoolInformationResponseModel[] = Array.isArray(res?.data)
+                        ? res.data
+                        : Array.isArray(res)
+                        ? res
+                        : [];
+                    setSchoolInfos(list);
+                    const active = list.find((s) => s.status === true) || list[0];
+                    const activeId = active?.id_school_information || (active as any)?.id || "";
+                    if (activeId) {
+                        setSelectedSchoolInfoId(activeId);
+                    } else {
                         setLoading(false);
                     }
                 },
@@ -74,12 +79,32 @@ const GuruDashboard: React.FC = () => {
                     if (mounted) setLoading(false);
                 },
             },
-            { params: { limit: 20 } }
+            { params: { limit: 50 } }
         );
         return () => {
             mounted = false;
         };
-    }, [schoolService, attendanceService]);
+    }, [schoolService]);
+
+    useEffect(() => {
+        if (!selectedSchoolInfoId) return;
+        let mounted = true;
+        setLoading(true);
+        attendanceService.getTeachingSlots(selectedSchoolInfoId).then((teachingSlots) => {
+            if (mounted) {
+                setSlots(teachingSlots || []);
+                setLoading(false);
+            }
+        });
+        return () => {
+            mounted = false;
+        };
+    }, [selectedSchoolInfoId, attendanceService]);
+
+    const selectedSchool = schoolInfos.find(
+        (s) => (s.id_school_information || (s as any).id) === selectedSchoolInfoId
+    );
+    const periodeLabel = selectedSchool?.periode || selectedSchool?.name_school || "-";
 
     const todaySlots = useMemo(
         () =>
@@ -142,49 +167,64 @@ const GuruDashboard: React.FC = () => {
             }}
         >
             <Stack
-                direction={{ xs: "column", md: "row" }}
+                direction={{ xs: "column", lg: "row" }}
                 justifyContent="space-between"
-                alignItems={{ xs: "flex-start", md: "center" }}
+                alignItems={{ xs: "flex-start", lg: "center" }}
                 spacing={2}
-                sx={{ mb: 2.5 }}
+                sx={{ mb: 3 }}
             >
-                <Box>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                            Dashboard Guru Pengajar
-                        </Typography>
-                        <Chip label={`Periode ${periodeLabel}`} size="small" color="primary" variant="outlined" />
-                    </Stack>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                        Dashboard Guru Pengajar
+                    </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
                         Ringkasan jadwal mengajar hari ini, kelas diampu, dan akses cepat presensi serta nilai.
                     </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ flexShrink: 0 }}>
+                    <TextField
+                        select
+                        size="small"
+                        label="Periode"
+                        value={selectedSchoolInfoId}
+                        onChange={(e) => setSelectedSchoolInfoId(e.target.value)}
+                        sx={{ minWidth: 185 }}
+                    >
+                        {schoolInfos.map((info) => {
+                            const id = info.id_school_information || (info as any).id;
+                            return (
+                                <MenuItem key={id} value={id}>
+                                    {info.periode || info.name_school}
+                                    {info.status ? " (Aktif)" : ""}
+                                </MenuItem>
+                            );
+                        })}
+                    </TextField>
                     <Button
                         variant="contained"
-                        size="small"
+                        size="medium"
                         startIcon={<QrCodeScannerIcon />}
                         onClick={() => navigate("/presensi-siswa")}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Catat Presensi
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<GradingIcon />}
                         onClick={() => navigate("/nilai-akademik")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Nilai Akademik
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<ScheduleIcon />}
                         onClick={() => navigate("/jadwal-guru-mengajar")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Jadwal Mengajar
                     </Button>
@@ -210,11 +250,11 @@ const GuruDashboard: React.FC = () => {
                                         height: "100%",
                                     }}
                                 >
-                                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.5} sx={{ mb: 1.25 }}>
+                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, lineHeight: 1.35 }}>
                                             {c.label}
                                         </Typography>
-                                        <Box sx={{ p: 0.75, borderRadius: 1.5, bgcolor: c.bg, display: "flex" }}>
+                                        <Box sx={{ p: 0.85, borderRadius: 1.75, bgcolor: c.bg, display: "flex", flexShrink: 0 }}>
                                             {c.icon}
                                         </Box>
                                     </Stack>

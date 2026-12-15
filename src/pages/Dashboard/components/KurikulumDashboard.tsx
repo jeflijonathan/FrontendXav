@@ -6,6 +6,7 @@ import {
     Chip,
     CircularProgress,
     Grid,
+    MenuItem,
     Stack,
     Table,
     TableBody,
@@ -13,6 +14,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    TextField,
     Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -24,6 +26,7 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import ClassService from "@api/class/service";
 import SubjectService from "@api/subject/service";
 import { MatrixScheduleService } from "@api/schedule/service";
@@ -39,8 +42,9 @@ const KurikulumDashboard: React.FC = () => {
     const subjectService = useMemo(() => new SubjectService(), []);
     const matrixService = useMemo(() => new MatrixScheduleService(), []);
 
+    const [schoolInfos, setSchoolInfos] = useState<SchoolInformationResponseModel[]>([]);
+    const [selectedSchoolInfoId, setSelectedSchoolInfoId] = useState<string>("");
     const [loading, setLoading] = useState(true);
-    const [periodeLabel, setPeriodeLabel] = useState("-");
     const [classes, setClasses] = useState<ClassResponseModel[]>([]);
     const [subjectCount, setSubjectCount] = useState(0);
     const [teacherCount, setTeacherCount] = useState(0);
@@ -49,87 +53,106 @@ const KurikulumDashboard: React.FC = () => {
 
     useEffect(() => {
         let mounted = true;
-        setLoading(true);
-
         schoolService.getAll(
             {
                 onSuccess: (res: any) => {
-                    const list = Array.isArray(res?.data) ? res.data : [];
-                    const active = list.find((s: any) => s.status) || list[0];
-                    if (!active?.id) {
-                        if (mounted) setLoading(false);
-                        return;
+                    if (!mounted) return;
+                    const list: SchoolInformationResponseModel[] = Array.isArray(res?.data)
+                        ? res.data
+                        : Array.isArray(res)
+                        ? res
+                        : [];
+                    setSchoolInfos(list);
+                    const active = list.find((s) => s.status === true) || list[0];
+                    const activeId = active?.id_school_information || (active as any)?.id || "";
+                    if (activeId) {
+                        setSelectedSchoolInfoId(activeId);
+                    } else {
+                        setLoading(false);
                     }
-                    if (mounted) setPeriodeLabel(active.periode || active.name_school || "-");
-
-                    let doneCount = 0;
-                    const markDone = () => {
-                        doneCount += 1;
-                        if (doneCount >= 3 && mounted) setLoading(false);
-                    };
-
-                    classService.getAll(
-                        {
-                            onSuccess: (cRes: any) => {
-                                if (mounted) setClasses(Array.isArray(cRes?.data) ? cRes.data : []);
-                            },
-                            onError: () => {},
-                            onFullfilled: markDone,
-                        },
-                        { params: { limit: 200, id_school_information: active.id } } as any
-                    );
-
-                    subjectService.getAll(
-                        {
-                            onSuccess: (sRes: any) => {
-                                const total = sRes?.pagination?.total_data ?? (Array.isArray(sRes?.data) ? sRes.data.length : 0);
-                                if (mounted) setSubjectCount(Number(total || 0));
-                            },
-                            onError: () => {},
-                            onFullfilled: markDone,
-                        },
-                        { params: { limit: 200 } } as any
-                    );
-
-                    matrixService.getBySchoolInformation(active.id, {
-                        onSuccess: (mData: any) => {
-                            if (!mounted) return;
-                            const teachers = Array.isArray(mData?.teachers_data) ? mData.teachers_data : [];
-                            setTeacherCount(teachers.length);
-
-                            const approval = mData?.approval_data;
-                            setIsApproved(Boolean(approval?.is_approved || approval?.approved_at || mData?.is_synced));
-
-                            const counts: Record<string, number> = {};
-                            const matrix = mData?.matrix_data || {};
-                            Object.values(matrix).forEach((dayObj: any) => {
-                                if (!dayObj || typeof dayObj !== "object") return;
-                                Object.values(dayObj).forEach((jpObj: any) => {
-                                    if (!jpObj || typeof jpObj !== "object") return;
-                                    Object.entries(jpObj).forEach(([className, cell]: [string, any]) => {
-                                        if (cell && (cell.subject_name || cell.teacher_code || cell.teacher_name)) {
-                                            counts[className] = (counts[className] || 0) + 1;
-                                        }
-                                    });
-                                });
-                            });
-                            setSlotCountByClass(counts);
-                        },
-                        onError: () => {},
-                        onFullfilled: markDone,
-                    });
                 },
                 onError: () => {
                     if (mounted) setLoading(false);
                 },
             },
-            { params: { limit: 20 } }
+            { params: { limit: 50 } }
         );
+        return () => {
+            mounted = false;
+        };
+    }, [schoolService]);
+
+    useEffect(() => {
+        if (!selectedSchoolInfoId) return;
+        let mounted = true;
+        setLoading(true);
+
+        let doneCount = 0;
+        const markDone = () => {
+            doneCount += 1;
+            if (doneCount >= 3 && mounted) setLoading(false);
+        };
+
+        classService.getAll(
+            {
+                onSuccess: (cRes: any) => {
+                    if (mounted) setClasses(Array.isArray(cRes?.data) ? cRes.data : []);
+                },
+                onError: () => {},
+                onFullfilled: markDone,
+            },
+            { params: { limit: 200, id_school_information: selectedSchoolInfoId } } as any
+        );
+
+        subjectService.getAll(
+            {
+                onSuccess: (sRes: any) => {
+                    const total = sRes?.pagination?.total_data ?? (Array.isArray(sRes?.data) ? sRes.data.length : 0);
+                    if (mounted) setSubjectCount(Number(total || 0));
+                },
+                onError: () => {},
+                onFullfilled: markDone,
+            },
+            { params: { limit: 200 } } as any
+        );
+
+        matrixService.getBySchoolInformation(selectedSchoolInfoId, {
+            onSuccess: (mData: any) => {
+                if (!mounted) return;
+                const teachers = Array.isArray(mData?.teachers_data) ? mData.teachers_data : [];
+                setTeacherCount(teachers.length);
+
+                const approval = mData?.approval_data;
+                setIsApproved(Boolean(approval?.is_approved || approval?.approved_at || mData?.is_synced));
+
+                const counts: Record<string, number> = {};
+                const matrix = mData?.matrix_data || {};
+                Object.values(matrix).forEach((dayObj: any) => {
+                    if (!dayObj || typeof dayObj !== "object") return;
+                    Object.values(dayObj).forEach((jpObj: any) => {
+                        if (!jpObj || typeof jpObj !== "object") return;
+                        Object.entries(jpObj).forEach(([classKey, cell]: [string, any]) => {
+                            if (cell && (cell.subject_name || cell.teacher_code || cell.teacher_name)) {
+                                counts[classKey] = (counts[classKey] || 0) + 1;
+                            }
+                        });
+                    });
+                });
+                setSlotCountByClass(counts);
+            },
+            onError: () => {},
+            onFullfilled: markDone,
+        });
 
         return () => {
             mounted = false;
         };
-    }, [schoolService, classService, subjectService, matrixService]);
+    }, [selectedSchoolInfoId, classService, subjectService, matrixService]);
+
+    const selectedSchool = schoolInfos.find(
+        (s) => (s.id_school_information || (s as any).id) === selectedSchoolInfoId
+    );
+    const periodeLabel = selectedSchool?.periode || selectedSchool?.name_school || "-";
 
     const kpiCards = [
         {
@@ -174,49 +197,64 @@ const KurikulumDashboard: React.FC = () => {
             }}
         >
             <Stack
-                direction={{ xs: "column", md: "row" }}
+                direction={{ xs: "column", lg: "row" }}
                 justifyContent="space-between"
-                alignItems={{ xs: "flex-start", md: "center" }}
+                alignItems={{ xs: "flex-start", lg: "center" }}
                 spacing={2}
-                sx={{ mb: 2.5 }}
+                sx={{ mb: 3 }}
             >
-                <Box>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                            Dashboard Bidang Kurikulum
-                        </Typography>
-                        <Chip label={`Periode ${periodeLabel}`} size="small" color="primary" variant="outlined" />
-                    </Stack>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                        Dashboard Bidang Kurikulum
+                    </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
                         Monitoring kelengkapan jadwal pelajaran, distribusi mata pelajaran, dan kesiapan KBM.
                     </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ flexShrink: 0 }}>
+                    <TextField
+                        select
+                        size="small"
+                        label="Periode"
+                        value={selectedSchoolInfoId}
+                        onChange={(e) => setSelectedSchoolInfoId(e.target.value)}
+                        sx={{ minWidth: 185 }}
+                    >
+                        {schoolInfos.map((info) => {
+                            const id = info.id_school_information || (info as any).id;
+                            return (
+                                <MenuItem key={id} value={id}>
+                                    {info.periode || info.name_school}
+                                    {info.status ? " (Aktif)" : ""}
+                                </MenuItem>
+                            );
+                        })}
+                    </TextField>
                     <Button
                         variant="contained"
-                        size="small"
+                        size="medium"
                         startIcon={<TableChartIcon />}
                         onClick={() => navigate("/jadwal-pelajaran")}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
-                        Atur Jadwal Pelajaran
+                        Atur Jadwal
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<AccessTimeIcon />}
                         onClick={() => navigate("/roster-jam")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Roster Jam
                     </Button>
                     <Button
                         variant="outlined"
-                        size="small"
+                        size="medium"
                         startIcon={<MenuBookIcon />}
                         onClick={() => navigate("/subjects")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
                     >
                         Mata Pelajaran
                     </Button>
@@ -242,11 +280,11 @@ const KurikulumDashboard: React.FC = () => {
                                         height: "100%",
                                     }}
                                 >
-                                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.5} sx={{ mb: 1.25 }}>
+                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, lineHeight: 1.35 }}>
                                             {c.label}
                                         </Typography>
-                                        <Box sx={{ p: 0.75, borderRadius: 1.5, bgcolor: c.bg, display: "flex" }}>
+                                        <Box sx={{ p: 0.85, borderRadius: 1.75, bgcolor: c.bg, display: "flex", flexShrink: 0 }}>
                                             {c.icon}
                                         </Box>
                                     </Stack>
@@ -286,12 +324,15 @@ const KurikulumDashboard: React.FC = () => {
                                 {classes.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
-                                            Belum ada kelas terdaftar pada periode aktif.
+                                            Belum ada kelas terdaftar pada periode ini.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
                                     classes.map((cls) => {
-                                        const count = slotCountByClass[cls.name || ""] || 0;
+                                        const count =
+                                            slotCountByClass[cls.id] ||
+                                            slotCountByClass[cls.name || ""] ||
+                                            0;
                                         return (
                                             <TableRow key={cls.id} hover>
                                                 <TableCell sx={{ fontWeight: 600 }}>{cls.name}</TableCell>

@@ -5,10 +5,13 @@ import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import { BaseCard } from '@components/Card';
-import { useRosterJam } from '../hook/useRosterJam';
+import { useRosterJamStore, type DayName } from '../store';
 
 const RosterSummary: React.FC = () => {
-    const { activeDays, state } = useRosterJam();
+    const { state } = useRosterJamStore();
+    const activeDays: DayName[] = state.showSabtu
+        ? ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+        : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
     let weeklyJp = 0;
     let totalNonKbmMinutes = 0;

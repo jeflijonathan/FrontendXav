@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import { useSnackbar } from 'notistack';
 import JenisJamService from '@api/jenisJam/service';
 import SchoolInformationService from '@api/schoolinformation/service';
@@ -9,9 +9,9 @@ import { snackbar } from '@utils/snackbar';
 export const useRosterJam = () => {
     const { enqueueSnackbar } = useSnackbar();
     const { state, setState, setSchoolInfoList, selectPeriod } = useRosterJamStore();
-    const jenisJamService = new JenisJamService();
-    const schoolInfoService = new SchoolInformationService();
-    const rosterScheduleService = new RosterScheduleService();
+    const jenisJamService = useMemo(() => new JenisJamService(), []);
+    const schoolInfoService = useMemo(() => new SchoolInformationService(), []);
+    const rosterScheduleService = useMemo(() => new RosterScheduleService(), []);
 
     const activeDays: DayName[] = state.showSabtu
         ? ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
@@ -40,9 +40,15 @@ export const useRosterJam = () => {
                 onSuccess: (res) => {
                     const list = res?.data || [];
                     if (list.length > 0) {
+                        const prevSelectedId = useRosterJamStore.getState().state.selectedSchoolInfoId;
                         setSchoolInfoList(list);
+                        const nextSelectedId = useRosterJamStore.getState().state.selectedSchoolInfoId;
+                        if (prevSelectedId && prevSelectedId === nextSelectedId) {
+                            fetchRosterForSelectedSchool(nextSelectedId);
+                        }
+                    } else {
+                        setState((prev) => ({ ...prev, isLoading: false }));
                     }
-                    setState((prev) => ({ ...prev, isLoading: false }));
                 },
                 onError: (err) => {
                     console.warn('Failed to load school information:', err.message);
@@ -52,7 +58,7 @@ export const useRosterJam = () => {
         } catch {
             setState((prev) => ({ ...prev, isLoading: false }));
         }
-    }, [setState, setSchoolInfoList]);
+    }, [schoolInfoService, setState, setSchoolInfoList]);
 
     // 3. Fetch Roster from Backend for current selectedSchoolInfoId
     const fetchRosterForSelectedSchool = useCallback(
@@ -99,8 +105,7 @@ export const useRosterJam = () => {
     );
 
     useEffect(() => {
-        fetchJenisJam();
-        fetchSchoolInformations();
+        Promise.all([fetchJenisJam(), fetchSchoolInformations()]);
     }, []);
 
     // When selectedSchoolInfoId changes, fetch roster from backend
