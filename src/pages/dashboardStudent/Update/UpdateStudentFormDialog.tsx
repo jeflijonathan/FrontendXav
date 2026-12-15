@@ -182,7 +182,7 @@ const UpdateStudentFormDialog = () => {
                                 fullWidth
                                 variant="outlined"
                                 size="small"
-                                inputProps={{ maxLength: 16 }}
+                                slotProps={{ htmlInput: { maxLength: 16 } }}
                                 onChange={(e) => {
                                     const val = e.target.value.replace(/\D/g, "").slice(0, 16);
                                     field.onChange(val);

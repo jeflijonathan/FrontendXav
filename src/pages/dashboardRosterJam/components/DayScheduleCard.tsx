@@ -295,7 +295,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                             size="small"
                                             value={slot.durasiMenit || 45}
                                             onChange={(e) => updateSlotDuration(day, slot.id, Number(e.target.value))}
-                                            inputProps={{ min: 5, max: 240, step: 5 }}
+                                            slotProps={{ htmlInput: { min: 5, max: 240, step: 5 } }}
                                             sx={{
                                                 width: 48,
                                                 '& .MuiInputBase-root': {

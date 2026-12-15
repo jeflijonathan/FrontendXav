@@ -16,7 +16,7 @@ import { BaseCard } from '@components/Card';
 export const RosterConfigSkeleton: React.FC = () => {
     return (
         <BaseCard sx={{ mb: 3 }}>
-            <Grid container spacing={2.5} alignItems="flex-start">
+            <Grid container spacing={2.5} sx={{ alignItems: 'flex-start' }}>
                 {/* 1. Periode / Tahun Ajaran */}
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
