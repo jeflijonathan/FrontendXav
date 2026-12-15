@@ -127,6 +127,7 @@ const DashboardPklRegistrasi: React.FC = () => {
         id_school_information: string;
         start_date: string;
         end_date: string;
+        pembimbing_iduka: string;
         status: string;
         notes?: string;
     }) => {
@@ -136,6 +137,7 @@ const DashboardPklRegistrasi: React.FC = () => {
                     id_internship_supervisor: payload.id_internship_supervisor,
                     start_date: payload.start_date,
                     end_date: payload.end_date,
+                    pembimbing_iduka: payload.pembimbing_iduka,
                     status: payload.status,
                     notes: payload.notes,
                 });
@@ -271,7 +273,7 @@ const DashboardPklRegistrasi: React.FC = () => {
                             </TableCell>
                             <TableCell sx={{ py: 1.5 }}>
                                 <Typography variant="body2">
-                                    IDUKA: {row.supervisor?.pembimbing_iduka || "-"}
+                                    IDUKA: {row.pembimbing_iduka || row.supervisor?.pembimbing_iduka || "-"}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                                     Guru: {row.supervisor?.guru_pembimbing_name || "-"}
@@ -314,6 +316,12 @@ const DashboardPklRegistrasi: React.FC = () => {
                 supervisors={supervisors}
                 schoolInfos={schoolInfos}
                 defaultSchoolInfoId={selectedSchoolInfoId}
+                onStudentUpdated={(updated) => {
+                    setStudents((prev) =>
+                        prev.map((s) => (s.id === updated.id ? { ...s, ...updated } : s))
+                    );
+                    loadRegistrations();
+                }}
                 onSubmit={handleSubmitForm}
             />
 

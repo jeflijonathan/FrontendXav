@@ -20,7 +20,6 @@ const DetailSupervisorDialog: React.FC<DetailSupervisorDialogProps> = ({ item, o
                 {item && (
                     <Stack spacing={1.25}>
                         <Typography variant="body2"><strong>Nama IDUKA:</strong> {item.nama_iduka}</Typography>
-                        <Typography variant="body2"><strong>Pembimbing IDUKA:</strong> {item.pembimbing_iduka || item.nama_pembimbing_1 || "-"}</Typography>
                         <Typography variant="body2"><strong>Bidang Usaha:</strong> {item.bidang_usaha}</Typography>
                         <Typography variant="body2"><strong>Alamat:</strong> {item.alamat}</Typography>
                         <Typography variant="body2"><strong>Nomor Telepon / Fax:</strong> {item.nomor_telepon}</Typography>

@@ -22,7 +22,7 @@ export interface CreateInternshipSupervisorRequest {
     email?: string;
     password: string;
     nama_iduka: string;
-    pembimbing_iduka: string;
+    pembimbing_iduka?: string;
     bidang_usaha: string;
     alamat: string;
     nomor_telepon: string;
@@ -57,6 +57,7 @@ export interface InternshipRegistrationModel {
     periode: string;
     start_date: string;
     end_date: string;
+    pembimbing_iduka?: string | null;
     status: string;
     notes?: string;
     student?: {
@@ -92,6 +93,7 @@ export interface CreateInternshipRegistrationRequest {
     id_school_information: string;
     start_date: string;
     end_date: string;
+    pembimbing_iduka?: string;
     status?: string;
     notes?: string;
 }
@@ -100,6 +102,7 @@ export interface UpdateInternshipRegistrationRequest {
     id_internship_supervisor?: string;
     start_date?: string;
     end_date?: string;
+    pembimbing_iduka?: string;
     status?: string;
     notes?: string;
 }

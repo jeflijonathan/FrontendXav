@@ -92,9 +92,6 @@ const SupervisorTable: React.FC = () => {
                                     Pimpinan: {row.nama_pimpinan}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                                    Pembimbing IDUKA: {row.pembimbing_iduka || row.nama_pembimbing_1 || "-"}
-                                </Typography>
-                                <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                                     Guru Pembimbing: {row.guru_pembimbing_name || "-"}
                                 </Typography>
                             </TableCell>

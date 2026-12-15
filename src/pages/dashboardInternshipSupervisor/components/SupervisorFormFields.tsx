@@ -32,22 +32,13 @@ const SupervisorFormFields: React.FC<SupervisorFormFieldsProps> = ({
 
     return (
         <Grid container spacing={2} sx={{ pt: 0.5 }}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12 }}>
                 <TextField
                     fullWidth
                     size="small"
                     label="Nama IDUKA *"
                     value={form.nama_iduka}
                     onChange={(e) => setForm((p) => ({ ...p, nama_iduka: e.target.value }))}
-                />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                    fullWidth
-                    size="small"
-                    label="Pembimbing IDUKA *"
-                    value={form.pembimbing_iduka}
-                    onChange={(e) => setForm((p) => ({ ...p, pembimbing_iduka: e.target.value }))}
                 />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>

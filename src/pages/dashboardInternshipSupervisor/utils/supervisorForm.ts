@@ -49,7 +49,6 @@ export const mapSupervisorToFormState = (item: InternshipSupervisorModel): Super
 export const validateSupervisorForm = (form: SupervisorFormState, isEdit: boolean): string | null => {
     if (
         !form.nama_iduka.trim() ||
-        !form.pembimbing_iduka.trim() ||
         !form.bidang_usaha.trim() ||
         !form.alamat.trim() ||
         !form.nomor_telepon.trim() ||
@@ -71,7 +70,6 @@ export const buildCreateSupervisorPayload = (
     form: SupervisorFormState
 ): CreateInternshipSupervisorRequest => ({
     nama_iduka: form.nama_iduka.trim(),
-    pembimbing_iduka: form.pembimbing_iduka.trim(),
     bidang_usaha: form.bidang_usaha.trim(),
     alamat: form.alamat.trim(),
     nomor_telepon: form.nomor_telepon.trim(),
@@ -87,7 +85,6 @@ export const buildUpdateSupervisorPayload = (
     form: SupervisorFormState
 ): UpdateInternshipSupervisorRequest => ({
     nama_iduka: form.nama_iduka.trim(),
-    pembimbing_iduka: form.pembimbing_iduka.trim(),
     bidang_usaha: form.bidang_usaha.trim(),
     alamat: form.alamat.trim(),
     nomor_telepon: form.nomor_telepon.trim(),
