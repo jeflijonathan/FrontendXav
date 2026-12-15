@@ -70,40 +70,49 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
     const headerBg = isDark ? "#1f2937" : "#f8fafc";
     const stickyBg = isDark ? "#18181b" : "#ffffff";
 
-    const renderCell = (entry: DailyOverallRecapDayEntry | undefined, dateLabel: string, pKe: number) => {
-        if (!entry) {
+    const recordedDates = new Set<string>(
+        recap.meetings
+            .filter((mt) => recap.rows.some((r) => Boolean(r.days[mt.date])))
+            .map((mt) => mt.date)
+    );
+
+    const renderCell = (entry: DailyOverallRecapDayEntry | undefined, dateIso: string, dateLabel: string, pKe: number) => {
+        const effectiveEntry: DailyOverallRecapDayEntry | undefined =
+            entry ?? (recordedDates.has(dateIso) ? { status: "ALPA", notes: "Belum tercatat / siswa baru" } : undefined);
+
+        if (!effectiveEntry) {
             return (
                 <Typography variant="caption" sx={{ color: isDark ? "#52525b" : "#cbd5e1", fontSize: "10px" }}>
                     –
                 </Typography>
             );
         }
-        if (entry.status === "HADIR") {
+        if (effectiveEntry.status === "HADIR") {
             return (
                 <Tooltip arrow title={`P${pKe} (${dateLabel}): Hadir`}>
                     <Typography
                         component="span"
                         sx={{
                             fontWeight: 900,
-                            fontSize: "14px",
+                            fontSize: "11px",
                             lineHeight: 1,
                             color: isDark ? "#86efac" : "#15803d",
                             cursor: "default",
                         }}
                     >
-                        •
+                        H
                     </Typography>
                 </Tooltip>
             );
         }
 
-        const codeChar = entry.status === "SAKIT" ? "S" : entry.status === "IZIN" ? "I" : "A";
+        const codeChar = effectiveEntry.status === "SAKIT" ? "S" : effectiveEntry.status === "IZIN" ? "I" : "A";
         const color =
-            entry.status === "SAKIT"
+            effectiveEntry.status === "SAKIT"
                 ? isDark
                     ? "#fde047"
                     : "#a16207"
-                : entry.status === "IZIN"
+                : effectiveEntry.status === "IZIN"
                 ? isDark
                     ? "#93c5fd"
                     : "#1d4ed8"
@@ -111,9 +120,9 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                 ? "#fca5a5"
                 : "#dc2626";
 
-        const tooltipText = entry.notes
-            ? `P${pKe} (${dateLabel}) — ${statusLabelMap[entry.status]}: ${entry.notes}`
-            : `P${pKe} (${dateLabel}) — ${statusLabelMap[entry.status]}`;
+        const tooltipText = effectiveEntry.notes
+            ? `P${pKe} (${dateLabel}) — ${statusLabelMap[effectiveEntry.status]}: ${effectiveEntry.notes}`
+            : `P${pKe} (${dateLabel}) — ${statusLabelMap[effectiveEntry.status]}`;
 
         return (
             <Tooltip arrow title={tooltipText}>
@@ -124,7 +133,7 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                         fontSize: "11px",
                         color,
                         cursor: "help",
-                        textDecoration: entry.notes ? "underline dotted" : "none",
+                        textDecoration: effectiveEntry.notes ? "underline dotted" : "none",
                     }}
                 >
                     {codeChar}
@@ -174,7 +183,11 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                     />
                 </Stack>
                 <Typography variant="caption" sx={{ color: isDark ? "#a1a1aa" : "#64748b" }}>
-                    Arahkan kursor ke P1..P{recap.meetings.length} untuk tanggal, dan ke S/I/A untuk alasan ketidakhadiran
+                    <strong style={{ color: isDark ? "#86efac" : "#15803d" }}>H = Hadir</strong> •{" "}
+                    <strong style={{ color: isDark ? "#fde047" : "#a16207" }}>S = Sakit</strong> •{" "}
+                    <strong style={{ color: isDark ? "#93c5fd" : "#1d4ed8" }}>I = Izin</strong> •{" "}
+                    <strong style={{ color: isDark ? "#fca5a5" : "#dc2626" }}>A = Alpa</strong>{" "}
+                    (Arahkan kursor ke P1..P{recap.meetings.length} untuk tanggal, dan ke S/I/A untuk alasan)
                 </Typography>
             </Box>
 
@@ -375,7 +388,7 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                                             textAlign: "center",
                                         }}
                                     >
-                                        {renderCell(row.days[mt.date], mt.date_label, mt.pertemuan_ke)}
+                                        {renderCell(row.days[mt.date], mt.date, mt.date_label, mt.pertemuan_ke)}
                                     </td>
                                 ))}
                                 <td style={{ position: "sticky", right: 192, zIndex: 2, backgroundColor: stickyBg, borderLeft: `2px solid ${borderColor}`, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" }}>

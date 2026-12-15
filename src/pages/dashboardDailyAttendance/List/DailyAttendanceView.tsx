@@ -323,16 +323,16 @@ export const DailyAttendanceView: React.FC = () => {
                                 />
                             )}
                             <Tab
-                                value="cards"
-                                icon={<ViewAgendaIcon sx={{ fontSize: 17 }} />}
-                                iconPosition="start"
-                                label="Daftar Absensi Harian (S / I / Alpa)"
-                            />
-                            <Tab
                                 value="ledger"
                                 icon={<TableChartIcon sx={{ fontSize: 17 }} />}
                                 iconPosition="start"
                                 label="Buku Induk Kehadiran (Tgl 1–31)"
+                            />
+                            <Tab
+                                value="cards"
+                                icon={<ViewAgendaIcon sx={{ fontSize: 17 }} />}
+                                iconPosition="start"
+                                label="Daftar Absensi Harian (S / I / Alpa)"
                             />
                         </Tabs>
                     </Box>
