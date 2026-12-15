@@ -973,7 +973,15 @@ const NavbarApp = () => {
                 {user.full_name}
               </span>
               <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                {user.identifier} ({user.user_type === "employee" ? "Pegawai" : "Siswa"})
+                {user.identifier} (
+                {user.user_type === "employee"
+                  ? "Pegawai"
+                  : user.user_type === "pkl"
+                  ? "Pembimbing IDUKA"
+                  : user.user_type === "parent"
+                  ? "Orang Tua"
+                  : "Siswa"}
+                )
               </span>
             </div>
 

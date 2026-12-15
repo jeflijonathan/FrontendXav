@@ -2,6 +2,7 @@ import useAuthStore from "@common/store/useAuthStore";
 import { getCookie } from "@utils/cookie";
 import EmployeeProfile from "./EmployeeProfile/EmployeeProfile";
 import StudentProfile from "./StudentProfile/StudentProfile";
+import PklProfile from "./PklProfile/PklProfile";
 
 const DashboardProfile = () => {
     const { activeRole, user } = useAuthStore();
@@ -11,11 +12,19 @@ const DashboardProfile = () => {
         activeRole ||
         cookieRole ||
         user?.active_role ||
-        (user?.user_type === "employee" ? "guru" : "student") ||
+        (user?.user_type === "employee"
+            ? "guru"
+            : user?.user_type === "pkl"
+            ? "pembimbing_iduka"
+            : "student") ||
         ""
     ).toLowerCase().trim();
 
     const listProfileComponents = [
+        {
+            role: ["pembimbing_iduka", "pkl"],
+            component: <PklProfile />
+        },
         {
             role: ["student", "pengurus kelas"],
             component: <StudentProfile />
@@ -30,7 +39,9 @@ const DashboardProfile = () => {
         item.role.some((r) => r.toLowerCase() === currentRole)
     );
 
-    return matched ? matched.component : (user?.user_type === "employee" ? <EmployeeProfile /> : <StudentProfile />);
+    if (matched) return matched.component;
+    if (user?.user_type === "pkl") return <PklProfile />;
+    return user?.user_type === "employee" ? <EmployeeProfile /> : <StudentProfile />;
 };
 
 export default DashboardProfile;

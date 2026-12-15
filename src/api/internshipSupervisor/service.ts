@@ -121,4 +121,19 @@ export default class InternshipSupervisorService {
     async deleteRegistration(id: string): Promise<void> {
         await this.service.DELETE(`${this.basePath}/registrations/${id}`);
     }
+
+    async getMyProfile(): Promise<InternshipSupervisorModel> {
+        const res = await this.service.GET<InternshipSupervisorModel>(`${this.basePath}/me`);
+        return res.data;
+    }
+
+    async updateMyProfile(
+        payload: UpdateInternshipSupervisorRequest
+    ): Promise<InternshipSupervisorModel> {
+        const res = await this.service.PUT<InternshipSupervisorModel>(
+            `${this.basePath}/me`,
+            payload
+        );
+        return res.data;
+    }
 }
