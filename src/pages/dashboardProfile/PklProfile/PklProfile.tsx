@@ -161,7 +161,11 @@ const PklProfile: React.FC = () => {
                             <Chip
                                 label={profile?.status ? "Aktif" : "Nonaktif"}
                                 size="small"
-                                color={profile?.status ? "success" : "default"}
+                                sx={{
+                                    bgcolor: profile?.status ? "#16a34a" : "rgba(255,255,255,0.22)",
+                                    color: "#ffffff",
+                                    fontWeight: 700,
+                                }}
                             />
                         </Stack>
                         <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.85)", mt: 0.5 }}>
