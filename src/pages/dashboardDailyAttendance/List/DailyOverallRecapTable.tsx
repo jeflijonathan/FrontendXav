@@ -144,13 +144,21 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
 
     const recordedMeetingDates = recap.meetings.filter((mt) => recordedDates.has(mt.date));
     const totalPossibleOverall = recap.rows.length * recordedMeetingDates.length;
-    const totalHadirOverall = recap.rows.reduce((acc, row) => {
-        const hCount = recordedMeetingDates.filter((mt) => row.days[mt.date]?.status === "HADIR").length;
-        return acc + hCount;
+    const totalPoinOverall = recap.rows.reduce((acc, row) => {
+        let h = 0;
+        let s = 0;
+        let i = 0;
+        recordedMeetingDates.forEach((mt) => {
+            const st = row.days[mt.date]?.status ?? "ALPA";
+            if (st === "HADIR") h += 1;
+            else if (st === "SAKIT") s += 1;
+            else if (st === "IZIN") i += 1;
+        });
+        return acc + h * 1 + s * 1 + i * 0.5;
     }, 0);
     const overallPct =
         totalPossibleOverall > 0
-            ? Math.round((totalHadirOverall / totalPossibleOverall) * 100)
+            ? Math.round((totalPoinOverall / totalPossibleOverall) * 1000) / 10
             : null;
 
     return (
@@ -362,9 +370,10 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                             });
                             const totalAbsentCount = sakitCount + izinCount + alpaCount;
                             const totalRecordedCount = hadirCount + totalAbsentCount;
+                            const totalPoin = hadirCount * 1 + sakitCount * 1 + izinCount * 0.5;
                             const attendancePct =
                                 totalRecordedCount > 0
-                                    ? Math.round((hadirCount / totalRecordedCount) * 1000) / 10
+                                    ? Math.round((totalPoin / totalRecordedCount) * 1000) / 10
                                     : null;
 
                             return (

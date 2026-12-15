@@ -170,12 +170,17 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
     // Hitung jumlah pertemuan yang sudah memiliki data absensi pada bulan ini
     const recordedDaysCount = meetingColumns.filter((col) => col.isRecorded).length;
 
-    const denomForPct = recordedDaysCount > 0 ? recordedDaysCount : meetingColumns.length;
-    const totalPossiblePresences = ledger.rows.length * denomForPct;
-    const totalAbsentAll = ledger.rows.reduce((acc, r) => acc + (r.total_absent || 0), 0);
+    const totalPossiblePresences = ledger.rows.length * recordedDaysCount;
+    const totalPoinAll = ledger.rows.reduce((acc, r) => {
+        const hadirCount = meetingColumns.filter((col) => {
+            const rawVal = r.days[String(col.day)];
+            return rawVal === "HADIR" || (!rawVal && col.isRecorded);
+        }).length;
+        return acc + hadirCount * 1 + (r.sakit || 0) * 1 + (r.izin || 0) * 0.5;
+    }, 0);
     const overallAttendancePct =
         totalPossiblePresences > 0
-            ? Math.max(0, Math.round(((totalPossiblePresences - totalAbsentAll) / totalPossiblePresences) * 100))
+            ? Math.round((totalPoinAll / totalPossiblePresences) * 1000) / 10
             : 100;
 
     // Ekstrak alasan/keterangan per tanggal dari row.ket (mis. "Tgl 4: [Surat Izin] ...")
@@ -451,9 +456,10 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                 const rawVal = row.days[String(col.day)];
                                 return rawVal === "HADIR" || (!rawVal && col.isRecorded);
                             }).length;
+                            const totalPoin = hadirCount * 1 + (row.sakit || 0) * 1 + (row.izin || 0) * 0.5;
                             const pct =
                                 recordedDaysCount > 0
-                                    ? Math.max(0, Math.round(((recordedDaysCount - (row.total_absent || 0)) / recordedDaysCount) * 1000) / 10)
+                                    ? Math.round((totalPoin / recordedDaysCount) * 1000) / 10
                                     : null;
 
                             return (
