@@ -212,14 +212,22 @@ const KurikulumDashboard: React.FC = () => {
                     </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ flexShrink: 0 }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 1.25,
+                        alignItems: "center",
+                        width: { xs: "100%", lg: "auto" },
+                    }}
+                >
                     <TextField
                         select
                         size="small"
                         label="Periode"
                         value={selectedSchoolInfoId}
                         onChange={(e) => setSelectedSchoolInfoId(e.target.value)}
-                        sx={{ minWidth: 185 }}
+                        sx={{ width: { xs: "100%", sm: 185 } }}
                     >
                         {schoolInfos.map((info) => {
                             const id = info.id_school_information || (info as any).id;
@@ -236,7 +244,15 @@ const KurikulumDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<TableChartIcon />}
                         onClick={() => navigate("/jadwal-pelajaran")}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Atur Jadwal
                     </Button>
@@ -245,7 +261,15 @@ const KurikulumDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<AccessTimeIcon />}
                         onClick={() => navigate("/roster-jam")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Roster Jam
                     </Button>
@@ -254,11 +278,19 @@ const KurikulumDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<MenuBookIcon />}
                         onClick={() => navigate("/subjects")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Mata Pelajaran
                     </Button>
-                </Stack>
+                </Box>
             </Stack>
 
             {loading ? (

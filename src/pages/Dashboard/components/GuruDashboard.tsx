@@ -182,14 +182,22 @@ const GuruDashboard: React.FC = () => {
                     </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center" sx={{ flexShrink: 0 }}>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        gap: 1.25,
+                        alignItems: "center",
+                        width: { xs: "100%", lg: "auto" },
+                    }}
+                >
                     <TextField
                         select
                         size="small"
                         label="Periode"
                         value={selectedSchoolInfoId}
                         onChange={(e) => setSelectedSchoolInfoId(e.target.value)}
-                        sx={{ minWidth: 185 }}
+                        sx={{ width: { xs: "100%", sm: 185 } }}
                     >
                         {schoolInfos.map((info) => {
                             const id = info.id_school_information || (info as any).id;
@@ -206,7 +214,15 @@ const GuruDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<QrCodeScannerIcon />}
                         onClick={() => navigate("/presensi-siswa")}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Catat Presensi
                     </Button>
@@ -215,7 +231,15 @@ const GuruDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<GradingIcon />}
                         onClick={() => navigate("/nilai-akademik")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Nilai Akademik
                     </Button>
@@ -224,11 +248,19 @@ const GuruDashboard: React.FC = () => {
                         size="medium"
                         startIcon={<ScheduleIcon />}
                         onClick={() => navigate("/jadwal-guru-mengajar")}
-                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap", height: 40 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            height: 40,
+                            flex: { xs: "1 1 auto", sm: "0 0 auto" },
+                            minWidth: "fit-content",
+                        }}
                     >
                         Jadwal Mengajar
                     </Button>
-                </Stack>
+                </Box>
             </Stack>
 
             {loading ? (
