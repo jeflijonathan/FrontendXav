@@ -160,15 +160,15 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                   month: "long",
                   year: "numeric",
               });
-        return { day: d, label: pLabel, dateStr, meeting: m };
+        const isRecorded = Boolean(
+            m?.is_recorded ||
+            ledger.rows.some((r) => Boolean(r.days[String(d)]))
+        );
+        return { day: d, label: pLabel, dateStr, meeting: m, isRecorded };
     });
 
     // Hitung jumlah pertemuan yang sudah memiliki data absensi pada bulan ini
-    const recordedDaysCount = meetingColumns.filter(
-        (col) =>
-            col.meeting?.is_recorded ||
-            ledger.rows.some((r) => Boolean(r.days[String(col.day)]))
-    ).length;
+    const recordedDaysCount = meetingColumns.filter((col) => col.isRecorded).length;
 
     const denomForPct = recordedDaysCount > 0 ? recordedDaysCount : meetingColumns.length;
     const totalPossiblePresences = ledger.rows.length * denomForPct;
@@ -432,7 +432,9 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                     </Box>
                                 ) : (
                                     meetingColumns.map((col) => {
-                                        const val = row.days[String(col.day)];
+                                        const rawVal = row.days[String(col.day)];
+                                        const val: DailyAttendanceStatus | null =
+                                            rawVal || (col.isRecorded ? "HADIR" : null);
                                         const isAbsent = val === "SAKIT" || val === "IZIN" || val === "ALPA";
                                         const reasonTitle = isAbsent
                                             ? getReasonForDay(row.ket, col.day, val)
