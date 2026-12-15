@@ -7,6 +7,7 @@ import {
 import { Controller, useFormContext } from "react-hook-form";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import UploadFileDropzone from "@components/Input/UploadFile";
+import EncryptedKtpUpload from "@components/Input/EncryptedKtpUpload";
 import RoleSelect from "@components/Input/Select";
 import { INDONESIAN_CITIES } from "@common/constants/indonesianCities";
 import type { RoleStudentModel } from "@api/student/model";
@@ -148,6 +149,17 @@ const TabDataSiswa = () => {
                         }}
                         error={!!errors.nik}
                         helperText={errors.nik?.message as string}
+                    />
+                )}
+            />
+
+            <Controller
+                name="ktp_photo_id"
+                control={control}
+                render={({ field }) => (
+                    <EncryptedKtpUpload
+                        value={field.value}
+                        onChange={(val) => field.onChange(val || "")}
                     />
                 )}
             />

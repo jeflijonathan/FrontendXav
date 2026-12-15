@@ -19,6 +19,7 @@ export const CreateStudentDefaultValues: CreateStudentRequestModel = {
     rt: "",
     rw: "",
     zip_code: "",
+    ktp_photo_id: "",
     status: true,
     role_ids: [],
 
@@ -66,6 +67,7 @@ export const CreateStudentValidations = zodResolver(
         rt: z.string().optional(),
         rw: z.string().optional(),
         zip_code: z.string().optional(),
+        ktp_photo_id: z.string().optional(),
         status: z.boolean().optional(),
         role_ids: z.array(z.string()).min(1, { message: "Minimal harus memilih 1 role (Siswa)" }),
 
@@ -107,6 +109,7 @@ export const CreateStudentDetailsFormatter = (data?: Partial<CreateStudentReques
     rt: data?.rt || "",
     rw: data?.rw || "",
     zip_code: data?.zip_code || "",
+    ktp_photo_id: data?.ktp_photo_id || "",
     status: data?.status ?? true,
     role_ids: data?.role_ids || [],
 

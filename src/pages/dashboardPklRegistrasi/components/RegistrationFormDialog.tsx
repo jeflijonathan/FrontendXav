@@ -14,6 +14,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import SaveIcon from "@mui/icons-material/Save";
 import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from "@components/Dialog";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
+import EncryptedKtpUpload from "@components/Input/EncryptedKtpUpload";
 import StudentService from "@api/student/service";
 import type { StudentResponseModel } from "@api/student/model";
 import type {
@@ -75,6 +76,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
     const [studentBirthPlace, setStudentBirthPlace] = useState("");
     const [studentBirthDate, setStudentBirthDate] = useState("");
     const [studentAddress, setStudentAddress] = useState("");
+    const [studentKtpPhotoId, setStudentKtpPhotoId] = useState<string | null>(null);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -113,6 +115,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
             setStudentBirthPlace(selectedStudent.birth_place || "");
             setStudentBirthDate(selectedStudent.birth_date || "");
             setStudentAddress(selectedStudent.address || "");
+            setStudentKtpPhotoId(selectedStudent.ktp_photo_id || null);
         }
     }, [selectedStudent?.id]);
 
@@ -133,6 +136,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                 birth_place: (studentBirthPlace.trim() || null) as any,
                 birth_date: (studentBirthDate || null) as any,
                 address: (studentAddress.trim() || null) as any,
+                ktp_photo_id: studentKtpPhotoId,
             },
             {
                 onSuccess: (updated) => {
@@ -379,6 +383,12 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                                                 label="Alamat"
                                                 value={studentAddress}
                                                 onChange={(e) => setStudentAddress(e.target.value)}
+                                            />
+                                        </Grid>
+                                        <Grid size={{ xs: 12 }}>
+                                            <EncryptedKtpUpload
+                                                value={studentKtpPhotoId}
+                                                onChange={setStudentKtpPhotoId}
                                             />
                                         </Grid>
                                         <Grid size={{ xs: 12 }}>
