@@ -45,6 +45,9 @@ import GoogleDrivePreview from "@components/GoogleDrivePreview/GoogleDrivePrevie
 import moment from "moment";
 import { parseDate } from "@utils/dateParse";
 import KesiswaanAttendanceDashboard from "./components/KesiswaanAttendanceDashboard";
+import GuruDashboard from "./components/GuruDashboard";
+import KurikulumDashboard from "./components/KurikulumDashboard";
+import GuruPiketDashboard from "./components/GuruPiketDashboard";
 
 const DashboardPage: React.FC = () => {
     const theme = useTheme();
@@ -140,6 +143,9 @@ const DashboardPage: React.FC = () => {
     const displayedAnnouncements = filteredAnnouncements.slice(0, visibleCount);
 
     const roleName = activeRole ? activeRole.toUpperCase() : "PENGGUNA";
+    const normalizedRole = String(activeRole || (user?.roles && user.roles[0]?.name) || "")
+        .trim()
+        .toLowerCase();
 
 
 
@@ -233,7 +239,13 @@ const DashboardPage: React.FC = () => {
                 </Box>
             </Card>
 
-            {/* Top Portal Search Header (Sesuai Screenshot User) */}
+            {/* Role-Specific Dashboards */}
+            {["guru", "teacher"].includes(normalizedRole) && <GuruDashboard />}
+
+            {normalizedRole === "kurikulum" && <KurikulumDashboard />}
+
+            {normalizedRole === "guru_piket" && <GuruPiketDashboard />}
+
             {[
                 "kesiswaan",
                 "wali_kelas",
@@ -244,17 +256,9 @@ const DashboardPage: React.FC = () => {
                 "tu",
                 "admin",
                 "superadmin",
-            ].includes(
-                String(activeRole || (user?.roles && user.roles[0]?.name) || "")
-                    .trim()
-                    .toLowerCase()
-            ) && <KesiswaanAttendanceDashboard />}
+            ].includes(normalizedRole) && <KesiswaanAttendanceDashboard />}
 
-            {["orang_tua", "parent"].includes(
-                String(activeRole || (user?.roles && user.roles[0]?.name) || "")
-                    .trim()
-                    .toLowerCase()
-            ) && (
+            {["orang_tua", "parent"].includes(normalizedRole) && (
                 <Card
                     variant="outlined"
                     sx={{

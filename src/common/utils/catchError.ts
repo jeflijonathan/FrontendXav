@@ -11,18 +11,26 @@ export async function catchError<T>(promise: Promise<any>): Promise<T> {
       const errorData = error.response.data;
       let message = error.message;
 
+      const detailArray = Array.isArray(errorData.detail)
+        ? errorData.detail
+        : Array.isArray(errorData.details)
+        ? errorData.details
+        : null;
+
       if (typeof errorData === "string") {
         message = errorData;
       } else if (typeof errorData.detail === "string") {
         message = errorData.detail;
-      } else if (Array.isArray(errorData.detail)) {
+      } else if (detailArray) {
         // Array validation errors (422)
-        const fieldErrors = errorData.detail
+        const fieldErrors = detailArray
           .map((d: any) => {
+            if (typeof d === "string") return d;
             const loc = Array.isArray(d.loc)
               ? d.loc.filter((l: any) => l !== "body").join(".")
-              : "";
-            return loc ? `${loc}: ${d.msg}` : d.msg;
+              : d.field || "";
+            const msg = d.msg || d.message || "";
+            return loc ? `${loc}: ${msg}` : msg;
           })
           .filter(Boolean)
           .join(", ");

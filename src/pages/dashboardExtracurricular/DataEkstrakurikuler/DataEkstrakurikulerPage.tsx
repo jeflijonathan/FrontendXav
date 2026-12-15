@@ -26,6 +26,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import SearchIcon from "@mui/icons-material/Search";
 import { DashboardHeader } from "@components/Headers";
+import { ScheduleDetailButton } from "../components/ScheduleDetailButton";
 import { useExtracurricularList } from "../hook/useExtracurricularList";
 import { useExtracurricularForm } from "../hook/useExtracurricularForm";
 import { ExtracurricularFormDialog } from "./ExtracurricularFormDialog";
@@ -164,7 +165,12 @@ const DataEkstrakurikulerPage: React.FC = () => {
                                     <TableCell sx={{ fontWeight: 600 }}>{item.nama_ekstra}</TableCell>
                                     <TableCell>{item.category_extra_name}</TableCell>
                                     <TableCell sx={{ textTransform: "capitalize" }}>{item.semester}</TableCell>
-                                    <TableCell>{item.jadwal}</TableCell>
+                                    <TableCell>
+                                        <ScheduleDetailButton
+                                            jadwal={item.jadwal}
+                                            namaEkstra={item.nama_ekstra}
+                                        />
+                                    </TableCell>
                                     <TableCell>
                                         {item.coaches.length > 0
                                             ? item.coaches.map((c) => c.name).join(", ")

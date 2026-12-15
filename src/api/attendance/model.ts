@@ -68,6 +68,7 @@ export interface AcademicYearMeetingItem extends TeachingSlot {
     pertemuan_ke: number;
     date: string;
     semester: string;
+    session_status?: AttendanceSessionOpenStatus;
 }
 
 export interface AcademicYearMeetingsResponse {

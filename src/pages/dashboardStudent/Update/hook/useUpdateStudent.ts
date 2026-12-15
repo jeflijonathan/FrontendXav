@@ -58,56 +58,68 @@ const useUpdateStudent = (onClose?: () => void) => {
         return handleSubmit(async (payload) => {
             setState((prev) => ({ ...prev, isUpdateLoading: true }));
 
-            let uploadedProfileUrl: string | undefined = undefined;
-            if (state.profileFile) {
-                const uploadResult = await validateAndUploadFile(state.profileFile, service.service);
-                if (!uploadResult.success) {
-                    setState((prev) => ({ ...prev, isUpdateLoading: false }));
-                    snackbar.error(uploadResult.message || "Gagal mengunggah foto profil");
-                    return;
+            try {
+                let uploadedProfileUrl: string | undefined = undefined;
+                if (state.profileFile) {
+                    const uploadResult = await validateAndUploadFile(state.profileFile, service.service);
+                    if (!uploadResult.success) {
+                        setState((prev) => ({ ...prev, isUpdateLoading: false }));
+                        snackbar.error(uploadResult.message || "Gagal mengunggah foto profil");
+                        return;
+                    }
+                    uploadedProfileUrl = uploadResult.id;
                 }
-                uploadedProfileUrl = uploadResult.id;
+
+                const cleanPayload: any = { ...payload };
+
+                if (uploadedProfileUrl) {
+                    cleanPayload.profile_url = uploadedProfileUrl;
+                }
+
+                // Pertahankan field opsional yang sengaja dikosongkan agar nilai di database dapat dibersihkan
+                const clearableFields = new Set([
+                    "phone_number",
+                    "parent_phone_number",
+                    "mother_phone_number",
+                    "nik",
+                ]);
+
+                // Hapus field string kosong yang tidak perlu dikirim agar tidak memicu validation error
+                Object.keys(cleanPayload).forEach((key) => {
+                    if (cleanPayload[key] === "" && clearableFields.has(key)) {
+                        cleanPayload[key] = null;
+                    } else if (cleanPayload[key] === "" || cleanPayload[key] === undefined) {
+                        delete cleanPayload[key];
+                    }
+                });
+
+                await service.update(id, cleanPayload, {
+                    onSuccess: () => {
+                        setState((prev) => ({
+                            ...prev,
+                            isUpdateLoading: false,
+                            profileFile: null,
+                        }));
+                        fetchStudentList(filterStudentMapper(state));
+                        snackbar.success("Data siswa berhasil diperbarui");
+                        if (onClose) onClose();
+                    },
+                    onError: (err: any) => {
+                        setState((prev) => ({ ...prev, isUpdateLoading: false }));
+                        const errorMsg =
+                            typeof err === "string"
+                                ? err
+                                : err?.message ||
+                                  err?.detail?.message ||
+                                  (typeof err?.detail === "string" ? err.detail : null) ||
+                                  "Failed to update student";
+                        snackbar.error(errorMsg);
+                    },
+                });
+            } catch (err: any) {
+                setState((prev) => ({ ...prev, isUpdateLoading: false }));
+                snackbar.error(err?.message || "Gagal memperbarui data siswa");
             }
-
-            const cleanPayload: any = { ...payload };
-
-            if (uploadedProfileUrl) {
-                cleanPayload.profile_url = uploadedProfileUrl;
-            }
-
-            // Hapus field kosong yang tidak perlu dikirim
-            if (!cleanPayload.password) delete cleanPayload.password;
-            if (!cleanPayload.phone_number) delete cleanPayload.phone_number;
-            if (!cleanPayload.parent_email) delete cleanPayload.parent_email;
-            if (!cleanPayload.mother_email) delete cleanPayload.mother_email;
-            if (!cleanPayload.parent_phone_number) delete cleanPayload.parent_phone_number;
-            if (!cleanPayload.mother_phone_number) delete cleanPayload.mother_phone_number;
-            if (!cleanPayload.parent_nik) delete cleanPayload.parent_nik;
-            if (!cleanPayload.mother_nik) delete cleanPayload.mother_nik;
-
-            service.update(id, cleanPayload, {
-                onSuccess: () => {
-                    setState((prev) => ({
-                        ...prev,
-                        isUpdateLoading: false,
-                        profileFile: null,
-                    }));
-                    fetchStudentList(filterStudentMapper(state));
-                    snackbar.success("Data siswa berhasil diperbarui");
-                    if (onClose) onClose();
-                },
-                onError: (err: any) => {
-                    setState((prev) => ({ ...prev, isUpdateLoading: false }));
-                    const errorMsg =
-                        typeof err === "string"
-                            ? err
-                            : err?.message ||
-                              err?.detail?.message ||
-                              (typeof err?.detail === "string" ? err.detail : null) ||
-                              "Failed to update student";
-                    snackbar.error(errorMsg);
-                },
-            });
         })();
     };
 

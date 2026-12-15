@@ -10,11 +10,10 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    MenuItem,
     Paper,
     Stack,
-    Step,
-    StepLabel,
-    Stepper,
+    TextField,
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -82,6 +81,8 @@ export const StudentStepScanDialog: React.FC<Props> = ({
     const [gpsLoading, setGpsLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [result, setResult] = useState<StudentStepScanResult | null>(null);
+    const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
+    const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
 
     const qrVideoRef = useRef<HTMLVideoElement | null>(null);
     const qrStreamRef = useRef<MediaStream | null>(null);
@@ -164,13 +165,24 @@ export const StudentStepScanDialog: React.FC<Props> = ({
                     return;
                 }
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment' },
+                    video: selectedDeviceId
+                        ? { deviceId: { exact: selectedDeviceId } }
+                        : { facingMode: 'environment' },
                 });
                 if (cancelled) {
                     stream.getTracks().forEach((t) => t.stop());
                     return;
                 }
                 qrStreamRef.current = stream;
+                if (navigator.mediaDevices.enumerateDevices) {
+                    const devs = await navigator.mediaDevices.enumerateDevices();
+                    const cams = devs.filter((d) => d.kind === 'videoinput');
+                    setVideoDevices(cams);
+                    if (!selectedDeviceId && cams.length > 0) {
+                        const trackDevId = stream.getVideoTracks()[0]?.getSettings()?.deviceId;
+                        setSelectedDeviceId(trackDevId || cams[0].deviceId);
+                    }
+                }
                 if (qrVideoRef.current) {
                     qrVideoRef.current.srcObject = stream;
                     await qrVideoRef.current.play();
@@ -202,7 +214,7 @@ export const StudentStepScanDialog: React.FC<Props> = ({
             cancelled = true;
             stopQrCamera();
         };
-    }, [open, activeStep]);
+    }, [open, activeStep, selectedDeviceId]);
 
     // Step 1: Start front camera + GPS
     useEffect(() => {
@@ -221,13 +233,24 @@ export const StudentStepScanDialog: React.FC<Props> = ({
             try {
                 if (!navigator.mediaDevices?.getUserMedia) return;
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                    video: selectedDeviceId
+                        ? { deviceId: { exact: selectedDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
+                        : { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
                 });
                 if (cancelled) {
                     stream.getTracks().forEach((t) => t.stop());
                     return;
                 }
                 faceStreamRef.current = stream;
+                if (navigator.mediaDevices.enumerateDevices) {
+                    const devs = await navigator.mediaDevices.enumerateDevices();
+                    const cams = devs.filter((d) => d.kind === 'videoinput');
+                    setVideoDevices(cams);
+                    if (!selectedDeviceId && cams.length > 0) {
+                        const trackDevId = stream.getVideoTracks()[0]?.getSettings()?.deviceId;
+                        setSelectedDeviceId(trackDevId || cams[0].deviceId);
+                    }
+                }
                 if (faceVideoRef.current) {
                     faceVideoRef.current.srcObject = stream;
                     await faceVideoRef.current.play();
@@ -242,7 +265,7 @@ export const StudentStepScanDialog: React.FC<Props> = ({
             cancelled = true;
             stopFaceCamera();
         };
-    }, [open, activeStep, requireFace, requireGeo]);
+    }, [open, activeStep, requireFace, requireGeo, selectedDeviceId]);
 
     const handleUploadQrImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -316,28 +339,62 @@ export const StudentStepScanDialog: React.FC<Props> = ({
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-                <Box>
-                    <Typography variant="h6" fontWeight={700}>
-                        {title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        {subtitle}
-                    </Typography>
-                </Box>
+            <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1.5 }}>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Box
+                        sx={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: 2.5,
+                            bgcolor: '#2563eb',
+                            color: '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                        }}
+                    >
+                        <FaceRetouchingNaturalIcon />
+                    </Box>
+                    <Box>
+                        <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.2 }}>
+                            {title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                            {subtitle}
+                        </Typography>
+                    </Box>
+                </Stack>
                 <IconButton onClick={onClose} size="small">
                     <CloseIcon />
                 </IconButton>
             </DialogTitle>
 
-            <DialogContent dividers>
-                <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 2.5 }}>
-                    {STEPS.map((label) => (
-                        <Step key={label}>
-                            <StepLabel>{label}</StepLabel>
-                        </Step>
-                    ))}
-                </Stepper>
+            <DialogContent dividers sx={{ py: 2 }}>
+                {/* Pill Stepper ala StudentAttendanceScanView */}
+                <Stack direction="row" spacing={1} flexWrap="wrap" justifyContent="center" sx={{ mb: 2.5, gap: 1 }}>
+                    <Chip
+                        icon={<QrCodeScannerIcon sx={{ fontSize: '15px !important' }} />}
+                        label="1. Scan Barcode Guru"
+                        color={activeStep === 0 ? 'primary' : 'success'}
+                        variant="filled"
+                        sx={{ fontWeight: 700, borderRadius: 999 }}
+                    />
+                    <Chip
+                        icon={<FaceRetouchingNaturalIcon sx={{ fontSize: '15px !important' }} />}
+                        label="2. Verifikasi Wajah Asli"
+                        color={activeStep === 1 ? 'primary' : activeStep > 1 ? 'success' : 'default'}
+                        variant={activeStep >= 1 ? 'filled' : 'outlined'}
+                        sx={{ fontWeight: 700, borderRadius: 999 }}
+                    />
+                    <Chip
+                        icon={<CheckCircleIcon sx={{ fontSize: '15px !important' }} />}
+                        label="3. Presensi Tercatat"
+                        color={activeStep === 2 ? 'success' : 'default'}
+                        variant={activeStep === 2 ? 'filled' : 'outlined'}
+                        sx={{ fontWeight: 700, borderRadius: 999 }}
+                    />
+                </Stack>
 
                 {errorMsg && (
                     <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErrorMsg(null)}>
@@ -346,34 +403,83 @@ export const StudentStepScanDialog: React.FC<Props> = ({
                 )}
 
                 {activeStep === 0 && (
-                    <Stack spacing={2} alignItems="center">
+                    <Box
+                        sx={{
+                            width: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: 1.5,
+                        }}
+                    >
+                        {videoDevices.length > 0 && (
+                            <TextField
+                                select
+                                size="small"
+                                label="Pilih Kamera"
+                                value={selectedDeviceId}
+                                onChange={(e) => setSelectedDeviceId(e.target.value)}
+                                sx={{ width: 440, maxWidth: '100%' }}
+                            >
+                                {videoDevices.map((dev, idx) => (
+                                    <MenuItem key={dev.deviceId} value={dev.deviceId}>
+                                        {dev.label || `Kamera ${idx + 1}`}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        )}
                         <Box
                             sx={{
-                                width: '100%',
-                                maxWidth: 420,
-                                aspectRatio: '4 / 3',
+                                width: 440,
+                                maxWidth: '100%',
+                                aspectRatio: '16 / 10',
                                 borderRadius: 2.5,
                                 overflow: 'hidden',
                                 bgcolor: '#0f172a',
                                 position: 'relative',
-                                border: '2px solid',
-                                borderColor: 'primary.main',
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
                             }}
                         >
                             <video
                                 ref={qrVideoRef}
                                 playsInline
                                 muted
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
                             />
+                            {/* Kotak biru panduan scan QR */}
                             <Box
                                 sx={{
                                     position: 'absolute',
-                                    bottom: 8,
+                                    inset: 0,
+                                    pointerEvents: 'none',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Box
+                                    sx={{
+                                        width: 190,
+                                        height: 190,
+                                        borderRadius: 1.5,
+                                        border: '2px solid #3b82f6',
+                                        boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.28)',
+                                    }}
+                                />
+                            </Box>
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    bottom: 10,
                                     left: 0,
                                     right: 0,
                                     display: 'flex',
                                     justifyContent: 'center',
+                                    px: 1,
                                 }}
                             >
                                 <Chip
@@ -396,10 +502,11 @@ export const StudentStepScanDialog: React.FC<Props> = ({
                             variant="outlined"
                             startIcon={<UploadFileIcon />}
                             onClick={() => fileInputRef.current?.click()}
+                            sx={{ width: 440, maxWidth: '100%', textTransform: 'none', fontWeight: 700, borderRadius: 2 }}
                         >
                             Upload Gambar QR Code
                         </Button>
-                    </Stack>
+                    </Box>
                 )}
 
                 {activeStep === 1 && (
@@ -439,27 +546,74 @@ export const StudentStepScanDialog: React.FC<Props> = ({
                         )}
 
                         {requireFace && (
-                            <Box sx={{ textAlign: 'center' }}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    gap: 1.5,
+                                    width: '100%',
+                                }}
+                            >
+                                {videoDevices.length > 0 && (
+                                    <TextField
+                                        select
+                                        size="small"
+                                        label="Pilih Kamera"
+                                        value={selectedDeviceId}
+                                        onChange={(e) => setSelectedDeviceId(e.target.value)}
+                                        sx={{ width: 440, maxWidth: '100%' }}
+                                    >
+                                        {videoDevices.map((dev, idx) => (
+                                            <MenuItem key={dev.deviceId} value={dev.deviceId}>
+                                                {dev.label || `Kamera ${idx + 1}`}
+                                            </MenuItem>
+                                        ))}
+                                    </TextField>
+                                )}
                                 <Box
                                     sx={{
-                                        width: '100%',
-                                        maxWidth: 420,
-                                        mx: 'auto',
+                                        width: 440,
+                                        maxWidth: '100%',
                                         aspectRatio: '4 / 3',
                                         borderRadius: 2.5,
                                         overflow: 'hidden',
                                         bgcolor: '#0f172a',
-                                        border: '2px solid',
-                                        borderColor: 'success.main',
+                                        border: '1px solid',
+                                        borderColor: 'divider',
                                         position: 'relative',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
                                     }}
                                 >
                                     <video
                                         ref={faceVideoRef}
                                         playsInline
                                         muted
-                                        style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
+                                        style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
                                     />
+                                    {/* Lingkaran panduan posisi wajah */}
+                                    <Box
+                                        sx={{
+                                            position: 'absolute',
+                                            inset: 0,
+                                            pointerEvents: 'none',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        <Box
+                                            sx={{
+                                                width: 170,
+                                                height: 215,
+                                                borderRadius: '50%',
+                                                border: '2.5px dashed #3b82f6',
+                                                boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.30)',
+                                            }}
+                                        />
+                                    </Box>
                                     <Box
                                         sx={{
                                             position: 'absolute',

@@ -24,6 +24,7 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import LockPersonIcon from '@mui/icons-material/LockPerson';
 import TodayIcon from '@mui/icons-material/Today';
 import { useTheme } from '@mui/material/styles';
+import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from '@components/Dialog';
 import type { AcademicYearMeetingItem, AccessibleClassItem, AttendanceSessionOpenStatus } from '@api/attendance/model';
 
 interface AttendanceSessionFilterProps {
@@ -75,6 +76,7 @@ export const AttendanceSessionFilter: React.FC<AttendanceSessionFilterProps> = (
 
     const [semesterFilter, setSemesterFilter] = useState<string>('ALL');
     const [statusFilter, setStatusFilter] = useState<'ALL' | 'RECORDED' | 'UNRECORDED'>('ALL');
+    const [isMeetingPickerOpen, setIsMeetingPickerOpen] = useState(false);
 
     const todayStr = useMemo(() => {
         const t = new Date();
@@ -197,9 +199,9 @@ export const AttendanceSessionFilter: React.FC<AttendanceSessionFilterProps> = (
                 </Stack>
             </Stack>
 
-            {/* Step 2: Pilih Kelas + Pilih Mata Pelajaran + Status */}
-            <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid size={{ xs: 12, md: 4 }}>
+            {/* Step 1 & 2: Pilih Kelas + Pilih Mata Pelajaran + Tombol Pilih Pertemuan */}
+            <Grid container spacing={2} sx={{ alignItems: 'flex-start' }}>
+                <Grid size={{ xs: 12, md: 5 }}>
                     <TextField
                         select
                         fullWidth
@@ -307,35 +309,34 @@ export const AttendanceSessionFilter: React.FC<AttendanceSessionFilterProps> = (
                     </TextField>
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <TextField
-                        select
+                <Grid size={{ xs: 12, sm: 5, md: 3 }}>
+                    <Button
                         fullWidth
-                        size="small"
-                        disabled={disabled || !selectedSubject}
-                        label="Filter Status Presensi"
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value as any)}
+                        variant="contained"
+                        color="primary"
+                        startIcon={<CalendarMonthIcon />}
+                        disabled={disabled || !selectedClassId || !selectedSubject}
+                        onClick={() => setIsMeetingPickerOpen(true)}
                         sx={{
-                            '& .MuiInputBase-root': {
-                                bgcolor: isDark ? '#27272a' : '#ffffff',
-                                borderRadius: 2,
-                            },
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            height: 40,
+                            whiteSpace: 'nowrap',
                         }}
                     >
-                        <MenuItem value="ALL">Semua Pertemuan ({subjectMeetings.length})</MenuItem>
-                        <MenuItem value="UNRECORDED">Belum Diabsen</MenuItem>
-                        <MenuItem value="RECORDED">Sudah Diabsen</MenuItem>
-                    </TextField>
+                        Pilih Pertemuan
+                    </Button>
                 </Grid>
             </Grid>
 
-            {/* Jika Mata Pelajaran belum dipilih -> Kosongkan data pertemuan */}
-            {!selectedSubject ? (
+            {/* Jika Mata Pelajaran belum dipilih */}
+            {!selectedSubject && (
                 <Alert
                     severity="info"
                     icon={<MenuBookIcon />}
                     sx={{
+                        mt: 2,
                         borderRadius: 2.5,
                         bgcolor: isDark ? 'rgba(37, 99, 235, 0.08)' : '#f8fafc',
                         border: isDark ? '1px solid #27272a' : '1px dashed #cbd5e1',
@@ -344,29 +345,73 @@ export const AttendanceSessionFilter: React.FC<AttendanceSessionFilterProps> = (
                 >
                     <AlertTitle sx={{ fontWeight: 800 }}>Pilih Mata Pelajaran Terlebih Dahulu</AlertTitle>
                     <Typography variant="body2">
-                        Silakan pilih <strong>Mata Pelajaran</strong> pada dropdown di atas untuk menampilkan daftar pertemuan sepanjang Tahun Pelajaran dan membuka lembar presensi siswa.
+                        Silakan pilih <strong>Mata Pelajaran</strong> pada dropdown di atas, lalu klik tombol <strong>Pilih Pertemuan</strong> untuk memilih sesi KBM.
                     </Typography>
                 </Alert>
-            ) : (
-                <>
-                    {/* Semester Tabs & Jump to Nearest */}
-                    <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        spacing={1}
-                        sx={{
-                            alignItems: { sm: 'center' },
-                            justifyContent: 'space-between',
-                            mb: 1.5,
-                            borderBottom: isDark ? '1px solid #27272a' : '1px solid #e2e8f0',
-                            pb: 1,
-                        }}
-                    >
+            )}
+
+            {/* POP-UP PILIH PERTEMUAN (MINIMALIS ALA KEHADIRAN EKSTRA) */}
+            <BaseDialog
+                isOpen={isMeetingPickerOpen}
+                onClose={() => setIsMeetingPickerOpen(false)}
+                maxWidth="md"
+                fullWidth
+            >
+                <DialogHeader
+                    title="Pilih Pertemuan Pembelajaran"
+                    description={`${selectedClassObj?.name || '-'} • ${selectedSubject || '-'} (${filteredMeetings.length} Pertemuan Efektif)`}
+                    onClose={() => setIsMeetingPickerOpen(false)}
+                />
+                <DialogBody>
+                    <Stack spacing={1.5}>
+                        <Stack
+                            direction={{ xs: 'column', sm: 'row' }}
+                            spacing={1.5}
+                            sx={{
+                                alignItems: { sm: 'center' },
+                                justifyContent: 'space-between',
+                            }}
+                        >
+                            <TextField
+                                select
+                                size="small"
+                                label="Filter Status Presensi"
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value as any)}
+                                sx={{ minWidth: 220 }}
+                            >
+                                <MenuItem value="ALL">Semua Pertemuan ({subjectMeetings.length})</MenuItem>
+                                <MenuItem value="UNRECORDED">Belum Diabsen</MenuItem>
+                                <MenuItem value="RECORDED">Sudah Diabsen</MenuItem>
+                            </TextField>
+
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                startIcon={<TodayIcon sx={{ fontSize: 16 }} />}
+                                onClick={handleJumpToNearest}
+                                disabled={subjectMeetings.length === 0}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    borderRadius: 2,
+                                    fontSize: '12px',
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                Pertemuan Terdekat
+                            </Button>
+                        </Stack>
+
                         <Tabs
                             value={semesterFilter}
                             onChange={(_, val) => setSemesterFilter(val)}
                             variant="scrollable"
                             scrollButtons="auto"
-                            sx={{ minHeight: 36 }}
+                            sx={{
+                                minHeight: 36,
+                                borderBottom: isDark ? '1px solid #27272a' : '1px solid #e2e8f0',
+                            }}
                         >
                             <Tab
                                 label={`Semua (${subjectMeetings.length})`}
@@ -383,211 +428,158 @@ export const AttendanceSessionFilter: React.FC<AttendanceSessionFilterProps> = (
                             ))}
                         </Tabs>
 
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<TodayIcon sx={{ fontSize: 16 }} />}
-                            onClick={handleJumpToNearest}
-                            disabled={subjectMeetings.length === 0}
-                            sx={{
-                                textTransform: 'none',
-                                fontWeight: 700,
-                                borderRadius: 2,
-                                fontSize: '12px',
-                                whiteSpace: 'nowrap',
-                                alignSelf: { xs: 'flex-start', sm: 'center' },
-                            }}
-                        >
-                            Pertemuan Terdekat
-                        </Button>
-                    </Stack>
+                        {filteredMeetings.length === 0 ? (
+                            <Alert
+                                severity="info"
+                                sx={{
+                                    borderRadius: 2.5,
+                                    bgcolor: isDark ? 'rgba(37, 99, 235, 0.1)' : '#eff6ff',
+                                    border: isDark ? '1px solid #1d4ed8' : '1px solid #bfdbfe',
+                                }}
+                            >
+                                <AlertTitle sx={{ fontWeight: 800 }}>Tidak Ada Pertemuan</AlertTitle>
+                                <Typography variant="body2">
+                                    Tidak ditemukan pertemuan untuk mata pelajaran <strong>{selectedSubject}</strong> di kelas{' '}
+                                    <strong>{selectedClassObj?.name}</strong> dengan filter status ini.
+                                </Typography>
+                            </Alert>
+                        ) : (
+                            <Box sx={{ maxHeight: 380, overflowY: 'auto', pr: 0.5 }}>
+                                <Grid container spacing={1.25}>
+                                    {filteredMeetings.map((m) => {
+                                        const isSelected =
+                                            selectedMeeting?.date === m.date &&
+                                            String(selectedMeeting?.jp) === String(m.jp) &&
+                                            selectedMeeting?.subject_name === m.subject_name;
+                                        const isToday = m.date === todayStr;
+                                        const cardSessionStatus =
+                                            isSelected && sessionOpenStatus
+                                                ? sessionOpenStatus
+                                                : m.session_status || 'BELUM_DIBUKA';
 
-                    {/* Step 3: Seluruh Pertemuan dari Tahun Ajaran */}
-                    <Typography
-                        variant="caption"
-                        sx={{
-                            fontWeight: 800,
-                            color: isDark ? '#a1a1aa' : '#64748b',
-                            display: 'block',
-                            mb: 1,
-                            textTransform: 'uppercase',
-                            letterSpacing: 0.4,
-                        }}
-                    >
-                        3. Pilih Pertemuan ({filteredMeetings.length} Pertemuan Efektif — Hari Libur Otomatis Dikecualikan)
-                    </Typography>
-
-                    {filteredMeetings.length === 0 ? (
-                        <Alert
-                            severity="info"
-                            sx={{
-                                borderRadius: 2.5,
-                                bgcolor: isDark ? 'rgba(37, 99, 235, 0.1)' : '#eff6ff',
-                                border: isDark ? '1px solid #1d4ed8' : '1px solid #bfdbfe',
-                            }}
-                        >
-                            <AlertTitle sx={{ fontWeight: 800 }}>Tidak Ada Pertemuan</AlertTitle>
-                            <Typography variant="body2">
-                                Tidak ditemukan pertemuan untuk mata pelajaran <strong>{selectedSubject}</strong> di kelas{' '}
-                                <strong>{selectedClassObj?.name}</strong> dengan filter status ini.
-                            </Typography>
-                        </Alert>
-                    ) : (
-                        <Box
-                            sx={{
-                                maxHeight: 340,
-                                overflowY: 'auto',
-                                pr: 0.5,
-                            }}
-                        >
-                            <Grid container spacing={1.25}>
-                                {filteredMeetings.map((m) => {
-                                    const isSelected =
-                                        selectedMeeting?.date === m.date &&
-                                        String(selectedMeeting?.jp) === String(m.jp) &&
-                                        selectedMeeting?.subject_name === m.subject_name;
-                                    const isToday = m.date === todayStr;
-
-                                    return (
-                                        <Grid
-                                            size={{ xs: 12, sm: 6, md: 4, lg: 3 }}
-                                            key={`${m.date}-${m.jp}-${m.subject_name}`}
-                                        >
-                                            <Box
-                                                onClick={() => !disabled && onSelectMeeting(m)}
-                                                sx={{
-                                                    p: 1.5,
-                                                    borderRadius: 2.5,
-                                                    cursor: disabled ? 'not-allowed' : 'pointer',
-                                                    transition: 'all 0.15s ease',
-                                                    border: isSelected
-                                                        ? '2px solid #2563eb'
-                                                        : isToday
-                                                        ? '1.5px solid #16a34a'
-                                                        : isDark
-                                                        ? '1px solid #27272a'
-                                                        : '1px solid #e2e8f0',
-                                                    bgcolor: isSelected
-                                                        ? isDark
-                                                            ? 'rgba(37, 99, 235, 0.18)'
-                                                            : '#eff6ff'
-                                                        : isDark
-                                                        ? '#27272a'
-                                                        : '#ffffff',
-                                                    '&:hover': disabled
-                                                        ? {}
-                                                        : {
-                                                              borderColor: '#2563eb',
-                                                              boxShadow: isDark
-                                                                  ? '0 4px 12px rgba(0,0,0,0.35)'
-                                                                  : '0 4px 12px rgba(37, 99, 235, 0.1)',
-                                                          },
-                                                }}
+                                        return (
+                                            <Grid
+                                                size={{ xs: 12, sm: 6, md: 4 }}
+                                                key={`${m.date}-${m.jp}-${m.subject_name}`}
                                             >
-                                                <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
-                                                    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                                                        <Chip
-                                                            label={`Pertemuan ${m.pertemuan_ke}`}
-                                                            size="small"
-                                                            color={isSelected ? 'primary' : 'default'}
-                                                            sx={{ fontWeight: 800, fontSize: '10.5px', height: 20 }}
-                                                        />
-                                                        {isToday && (
-                                                            <Chip
-                                                                label="Hari Ini"
-                                                                size="small"
-                                                                color="success"
-                                                                sx={{ fontWeight: 800, fontSize: '10px', height: 20 }}
-                                                            />
-                                                        )}
-                                                    </Stack>
-
-                                                    {isSelected ? (
-                                                        <CheckCircleIcon sx={{ fontSize: 17, color: '#2563eb' }} />
-                                                    ) : (
-                                                        <RadioButtonUncheckedIcon sx={{ fontSize: 17, color: isDark ? '#52525b' : '#cbd5e1' }} />
-                                                    )}
-                                                </Stack>
-
-                                                <Typography
-                                                    variant="body2"
+                                                <Box
+                                                    onClick={() => {
+                                                        if (disabled) return;
+                                                        onSelectMeeting(m);
+                                                        setIsMeetingPickerOpen(false);
+                                                    }}
                                                     sx={{
-                                                        fontWeight: 800,
-                                                        fontSize: '12.5px',
-                                                        color: isDark ? '#f4f4f5' : '#0f172a',
+                                                        p: 1.75,
+                                                        borderRadius: 2.5,
+                                                        cursor: disabled ? 'not-allowed' : 'pointer',
+                                                        transition: 'all 0.15s ease',
+                                                        border: isSelected
+                                                            ? '2px solid #2563eb'
+                                                            : isToday
+                                                            ? '1.5px solid #16a34a'
+                                                            : isDark
+                                                            ? '1px solid #27272a'
+                                                            : '1px solid #e2e8f0',
+                                                        bgcolor: isSelected
+                                                            ? isDark
+                                                                ? 'rgba(37, 99, 235, 0.18)'
+                                                                : '#eff6ff'
+                                                            : isDark
+                                                            ? '#27272a'
+                                                            : '#ffffff',
+                                                        '&:hover': disabled
+                                                            ? {}
+                                                            : {
+                                                                  borderColor: '#2563eb',
+                                                                  transform: 'translateY(-1px)',
+                                                              },
                                                     }}
                                                 >
-                                                    {m.day}, {formatDisplayDate(m.date)}
-                                                </Typography>
-
-                                                <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.3 }}>
-                                                    <AccessTimeIcon sx={{ fontSize: 13, color: isDark ? '#a1a1aa' : '#64748b' }} />
-                                                    <Typography variant="caption" sx={{ color: isDark ? '#d4d4d8' : '#475569', fontWeight: 600 }}>
-                                                        JP {m.jp} ({m.time_range || '-'})
-                                                    </Typography>
-                                                </Stack>
-
-                                                <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', mt: 0.4 }}>
-                                                    <MenuBookIcon sx={{ fontSize: 13, color: '#2563eb', flexShrink: 0 }} />
-                                                    <Typography
-                                                        variant="caption"
-                                                        sx={{
-                                                            fontWeight: 700,
-                                                            color: isDark ? '#93c5fd' : '#1d4ed8',
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            whiteSpace: 'nowrap',
-                                                        }}
-                                                    >
-                                                        {m.subject_name}
-                                                    </Typography>
-                                                </Stack>
-
-                                                <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mt: 0.75 }}>
-                                                    <Typography variant="caption" sx={{ fontSize: '10px', color: isDark ? '#a1a1aa' : '#64748b' }}>
-                                                        {m.semester}
-                                                    </Typography>
-                                                    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
-                                                        {/* Status sesi: hanya tampil di kartu yang dipilih */}
-                                                        {selectedMeeting?.id === m.id && sessionOpenStatus && (
+                                                    <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 0.75 }}>
+                                                        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                                                             <Chip
-                                                                label={
-                                                                    sessionOpenStatus === 'DIBUKA'
-                                                                        ? 'Dibuka'
-                                                                        : sessionOpenStatus === 'DITUTUP'
-                                                                        ? 'Ditutup'
-                                                                        : 'Belum Dibuka'
-                                                                }
+                                                                label={`Pertemuan ${m.pertemuan_ke}`}
                                                                 size="small"
-                                                                color={
-                                                                    sessionOpenStatus === 'DIBUKA'
-                                                                        ? 'success'
-                                                                        : sessionOpenStatus === 'DITUTUP'
-                                                                        ? 'error'
-                                                                        : 'default'
-                                                                }
-                                                                variant="filled"
-                                                                sx={{ height: 18, fontSize: '9.5px', fontWeight: 700 }}
+                                                                color={isSelected ? 'primary' : 'default'}
+                                                                sx={{ fontWeight: 800, fontSize: '11px', height: 22 }}
                                                             />
-                                                        )}
+                                                            {isToday && (
+                                                                <Chip
+                                                                    label="Hari Ini"
+                                                                    size="small"
+                                                                    color="success"
+                                                                    sx={{ fontWeight: 800, fontSize: '10px', height: 20 }}
+                                                                />
+                                                            )}
+                                                        </Stack>
+
                                                         <Chip
                                                             label={m.is_recorded ? 'Sudah Diabsen' : 'Belum Diabsen'}
                                                             size="small"
-                                                            color={m.is_recorded ? 'success' : 'warning'}
-                                                            variant={m.is_recorded ? 'filled' : 'outlined'}
-                                                            sx={{ height: 18, fontSize: '9.5px', fontWeight: 700 }}
+                                                            color={m.is_recorded ? 'success' : 'default'}
+                                                            variant="outlined"
+                                                            sx={{ fontSize: '10.5px', height: 22 }}
                                                         />
                                                     </Stack>
-                                                </Stack>
-                                            </Box>
-                                        </Grid>
-                                    );
-                                })}
-                            </Grid>
-                        </Box>
-                    )}
-                </>
-            )}
+
+                                                    <Typography
+                                                        variant="body2"
+                                                        sx={{
+                                                            fontWeight: 700,
+                                                            mt: 0.5,
+                                                            color: isDark ? '#f4f4f5' : '#0f172a',
+                                                        }}
+                                                    >
+                                                        {m.day}, {formatDisplayDate(m.date)}
+                                                    </Typography>
+
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{ color: isDark ? '#a1a1aa' : '#64748b', display: 'block', mt: 0.25 }}
+                                                    >
+                                                        JP {m.jp} ({m.time_range || '-'}) • {m.semester}
+                                                    </Typography>
+
+                                                    <Stack direction="row" spacing={0.5} sx={{ mt: 0.75, flexWrap: 'wrap', gap: 0.5 }}>
+                                                        <Chip
+                                                            size="small"
+                                                            label={
+                                                                cardSessionStatus === 'DIBUKA'
+                                                                    ? 'Dibuka'
+                                                                    : cardSessionStatus === 'DITUTUP'
+                                                                    ? 'Ditutup'
+                                                                    : 'Belum Dibuka'
+                                                            }
+                                                            color={
+                                                                cardSessionStatus === 'DIBUKA'
+                                                                    ? 'success'
+                                                                    : cardSessionStatus === 'DITUTUP'
+                                                                    ? 'error'
+                                                                    : 'default'
+                                                            }
+                                                            variant="outlined"
+                                                            sx={{ height: 20, fontSize: '10px', fontWeight: 700 }}
+                                                        />
+                                                    </Stack>
+                                                </Box>
+                                            </Grid>
+                                        );
+                                    })}
+                                </Grid>
+                            </Box>
+                        )}
+                    </Stack>
+                </DialogBody>
+                <DialogFooter>
+                    <Button
+                        onClick={() => setIsMeetingPickerOpen(false)}
+                        variant="outlined"
+                        sx={{ textTransform: 'none', borderRadius: 2 }}
+                    >
+                        Tutup
+                    </Button>
+                </DialogFooter>
+            </BaseDialog>
         </Card>
     );
 };

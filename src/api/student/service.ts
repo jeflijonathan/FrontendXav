@@ -45,11 +45,18 @@ export default class StudentService {
     }
 
     async update(id: string, data: UpdateStudentRequestModel, callback: FetchCallback<StudentResponseModel>) {
-        const res = await this.service.PUT<StudentResponseModel>(`${this.basePath}${id}`, data);
-        if (res.status === "SUCCESS") {
-            callback.onSuccess(res.data);
-        } else {
-            callback.onError({ detail: res.details, message: res.message || "Failed to update student" });
+        try {
+            const res = await this.service.PUT<StudentResponseModel>(`${this.basePath}${id}`, data);
+            if (res.status === "SUCCESS") {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ detail: res.details, message: res.message || "Failed to update student" });
+            }
+        } catch (err: any) {
+            callback.onError({
+                detail: err?.detail || err?.details,
+                message: err?.message || "Gagal memperbarui data siswa",
+            });
         }
 
         if (callback.onFullfilled) callback.onFullfilled();

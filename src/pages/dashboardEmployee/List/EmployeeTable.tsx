@@ -5,14 +5,13 @@ import TableRow from "@components/Table/TableRow";
 import TableFooter from "@components/Table/TableFooter";
 import TablePagination from "@components/Table/TablePagination";
 import { TableCell, Chip, IconButton, Typography, type IconButtonProps } from "@mui/material";
-import { Edit, Visibility, Delete } from "@mui/icons-material";
+import { Edit, Visibility } from "@mui/icons-material";
 import useEmployeeList from "./hook/useEmployeeList";
 import useEmployeeFilters from "./hook/useEmployeeFilters";
 import useDashboardEmployeeStore from "../store";
 import { filterEmployeeMapper } from "./utils/FilterEmployeeMapper";
 import type { EmployeeResponseModel } from "@api/employee/model";
 import DetailEmployeeCardDialog from "../Detail/DetailEmployeeCardDialog";
-import EmployeeService from "@api/employee/service";
 import UpdateEmployeeCardDialog from "../Update/UpdateEmployeeCardDialog";
 
 const EmployeeTable = () => {
@@ -69,19 +68,6 @@ const EmployeeTable = () => {
                     }));
                     setUpdateId(item.id);
                     setDialogOpen((prev) => ({ ...prev, update: true }));
-                },
-            },
-            {
-                label: "Delete",
-                icon: <Delete fontSize="small" />,
-                color: "error",
-                onClick: (item) => {
-                    if (!window.confirm(`Yakin ingin menghapus ${item.first_name} ${item.last_name}?`)) return;
-                    const service = new EmployeeService();
-                    service.delete(item.id, {
-                        onSuccess: () => refresh(),
-                        onError: (err) => console.error(err),
-                    });
                 },
             },
         ];

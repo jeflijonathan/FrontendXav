@@ -12,6 +12,7 @@ import type {
     LeaveFormContextResponse,
     LeaveLetterItem,
     LetterTypeItem,
+    PublicAttendanceCheckResponse,
     UpdateLeaveLetterPayload,
 } from "./model";
 
@@ -237,6 +238,14 @@ export class DailyAttendanceService {
         const res = await this.service.PUT<LeaveLetterItem>(
             `${this.basePath}/leave-letters/${idLeaveLetter}`,
             payload
+        );
+        return res.data;
+    }
+
+    async publicCheckAttendance(query: string): Promise<PublicAttendanceCheckResponse> {
+        const res = await this.service.GET<PublicAttendanceCheckResponse>(
+            `${this.basePath}/public-check`,
+            { query }
         );
         return res.data;
     }

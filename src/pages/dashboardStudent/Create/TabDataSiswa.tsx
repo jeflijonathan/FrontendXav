@@ -130,6 +130,28 @@ const TabDataSiswa = () => {
                 />
             </div>
 
+            <Controller
+                name="nik"
+                control={control}
+                render={({ field }) => (
+                    <TextField
+                        {...field}
+                        value={field.value ?? ""}
+                        label="NIK (Opsional)"
+                        placeholder="Masukkan 16 digit NIK siswa"
+                        fullWidth
+                        size="small"
+                        inputProps={{ maxLength: 16 }}
+                        onChange={(e) => {
+                            const val = e.target.value.replace(/\D/g, "").slice(0, 16);
+                            field.onChange(val);
+                        }}
+                        error={!!errors.nik}
+                        helperText={errors.nik?.message as string}
+                    />
+                )}
+            />
+
             <div className="grid grid-cols-2 gap-4">
                 <Controller
                     name="email"

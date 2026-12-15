@@ -8,6 +8,7 @@ const UpdateStudentValidations = zodResolver(
     z.object({
         nis: z.string().optional(),
         nisn: z.string().optional(),
+        nik: z.string().optional().nullable(),
         first_name: z.string().optional(),
         last_name: z.string().optional(),
         email: z.string().optional().refine(val => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
@@ -60,6 +61,7 @@ const useUpdateStudentForm = (): { updateStudentForm: UseFormReturn<UpdateStuden
         values: {
             nis: d?.nis || "",
             nisn: d?.nisn || "",
+            nik: d?.nik || "",
             first_name: d?.first_name || "",
             last_name: d?.last_name || "",
             email: (d as any)?.email || "",

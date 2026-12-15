@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import EmployeeService from "@api/employee/service";
 import useDashboardProfileStore from "@pages/dashboardProfile/store";
 import { snackbar } from "@utils/snackbar";
+import useAuthStore from "@common/store/useAuthStore";
 import type { EmployeeProfileFormValues } from "../utils/form";
 import type { UpdateEmployeeRequestModel } from "@api/employee/model";
 
@@ -25,6 +26,9 @@ export const useEmployeeProfile = () => {
                     employeeProfileData: data,
                     error: [],
                 }));
+                if (data?.profile_url !== undefined) {
+                    useAuthStore.getState().updateUser({ profile_url: data.profile_url || undefined });
+                }
             },
             onError: (err) => {
                 const message = err.message || "Gagal memuat data profil pegawai";

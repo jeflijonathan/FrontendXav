@@ -171,6 +171,29 @@ const UpdateStudentFormDialog = () => {
                     </div>
 
                     <Controller
+                        name="nik"
+                        control={control}
+                        render={({ field }) => (
+                            <TextField
+                                {...field}
+                                value={field.value ?? ""}
+                                label="NIK (Nomor Induk Kependudukan)"
+                                placeholder="Masukkan 16 digit NIK siswa (opsional)"
+                                fullWidth
+                                variant="outlined"
+                                size="small"
+                                inputProps={{ maxLength: 16 }}
+                                onChange={(e) => {
+                                    const val = e.target.value.replace(/\D/g, "").slice(0, 16);
+                                    field.onChange(val);
+                                }}
+                                error={!!errors.nik}
+                                helperText={errors.nik?.message as string}
+                            />
+                        )}
+                    />
+
+                    <Controller
                         name="password"
                         control={control}
                         render={({ field }) => (

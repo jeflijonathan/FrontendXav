@@ -5,14 +5,13 @@ import TableRow from "@components/Table/TableRow";
 import TableFooter from "@components/Table/TableFooter";
 import TablePagination from "@components/Table/TablePagination";
 import { TableCell, Chip, IconButton, type IconButtonProps } from "@mui/material";
-import { Edit, Visibility, Delete } from "@mui/icons-material";
+import { Edit, Visibility } from "@mui/icons-material";
 import useStudentList from "./hook/useStudentList";
 import useStudentFilters from "./hook/useStudentFilters";
 import useDashboardStudentStore from "../store";
 import { filterStudentMapper } from "./utils/FilterStudentMapper";
 import type { StudentResponseModel } from "@api/student/model";
 import DetailStudentCardDialog from "../Detail/DetailStudentCardDialog";
-import StudentService from "@api/student/service";
 import UpdateStudentCardDialog from "../Update/UpdateStudentCardDialog";
 
 const StudentTable = () => {
@@ -52,19 +51,6 @@ const StudentTable = () => {
             onClick: (item) => {
                 setUpdateId(item.id);
                 setDialogOpen((prev) => ({ ...prev, update: true }));
-            },
-        },
-        {
-            label: "Delete",
-            icon: <Delete fontSize="small" />,
-            color: "error",
-            onClick: (item) => {
-                if (!window.confirm(`Yakin ingin menghapus ${item.first_name} ${item.last_name}?`)) return;
-                const service = new StudentService();
-                service.delete(item.id, {
-                    onSuccess: () => refresh(),
-                    onError: (err) => console.error(err),
-                });
             },
         },
     ];

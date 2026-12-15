@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import StudentService from "@api/student/service";
 import useDashboardProfileStore from "@pages/dashboardProfile/store";
 import { snackbar } from "@utils/snackbar";
+import useAuthStore from "@common/store/useAuthStore";
 import type { UpdateStudentProfileRequestType } from "@api/student/model";
 import type { UpdateStudentRequestModel } from "@api/student/model";
 
@@ -25,6 +26,9 @@ export const useStudentProfile = () => {
                     studentProfileData: data,
                     error: [],
                 }));
+                if (data?.profile_url !== undefined) {
+                    useAuthStore.getState().updateUser({ profile_url: data.profile_url || undefined });
+                }
             },
             onError: (err) => {
                 const message = err.message || "Gagal memuat profil siswa";

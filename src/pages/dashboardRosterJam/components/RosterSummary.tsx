@@ -5,15 +5,10 @@ import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
 import { BaseCard } from '@components/Card';
-import { useRosterJamStore, type DayName } from '../store';
+import { useRosterJam } from '../hook/useRosterJam';
 
 const RosterSummary: React.FC = () => {
-    const { state } = useRosterJamStore();
-
-    // Calculate effective JP and non-KBM reduction based on active days
-    const activeDays: DayName[] = state.showSabtu
-        ? ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
-        : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+    const { activeDays, state } = useRosterJam();
 
     let weeklyJp = 0;
     let totalNonKbmMinutes = 0;
@@ -37,7 +32,7 @@ const RosterSummary: React.FC = () => {
     const totalReductionAndOther = totalNonKbmMinutes + compressedReduction;
 
     const monthlyJp = Math.round(weeklyJp * 4);
-    const yearlyJp = weeklyJp * 36; // 36 Pekan Efektif standar Kurikulum Merdeka
+    const yearlyJp = weeklyJp * 36;
 
     const cards = [
         {
@@ -85,17 +80,16 @@ const RosterSummary: React.FC = () => {
                     <BaseCard padding={2}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                             <Box>
-                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
                                     {item.title}
                                 </Typography>
                                 <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8, mt: 0.5 }}>
-                                    <Typography variant="h5" fontWeight={800}>
+                                    <Typography variant="h5" sx={{ fontWeight: 600 }}>
                                         {item.value}
                                     </Typography>
                                     <Typography
                                         variant="caption"
-                                        fontWeight={700}
-                                        sx={{ color: item.unitColor, fontSize: '0.72rem' }}
+                                        sx={{ color: item.unitColor, fontSize: '0.72rem', fontWeight: 700 }}
                                     >
                                         {item.unit}
                                     </Typography>

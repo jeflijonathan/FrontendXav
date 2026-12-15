@@ -25,6 +25,7 @@ import {
 import {
     CalendarMonth,
     CheckCircleOutlined,
+    Download,
     EventAvailable,
     Lock,
     LockOpen,
@@ -52,6 +53,7 @@ import type {
 } from "@api/extracurricular/model";
 import attendanceService from "@api/attendance/service";
 import { snackbar } from "@utils/snackbar";
+import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 
 const KehadiranEkstraPage: React.FC = () => {
     const [schoolInfos, setSchoolInfos] = useState<SchoolInformationResponseModel[]>([]);
@@ -89,11 +91,13 @@ const KehadiranEkstraPage: React.FC = () => {
         raw_is_open: boolean;
         close_at: string | null;
         closed_reason: string | null;
-    }>({ is_open: true, raw_is_open: true, close_at: null, closed_reason: null });
+    }>({ is_open: false, raw_is_open: false, close_at: null, closed_reason: null });
     const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
     const [draftIsOpen, setDraftIsOpen] = useState(true);
     const [draftCloseAt, setDraftCloseAt] = useState("");
     const [savingSessionStatus, setSavingSessionStatus] = useState(false);
+    const [agenda, setAgenda] = useState("");
+    const [exportingBuku, setExportingBuku] = useState(false);
 
     const ekstraService = useMemo(() => new ExtracurricularService(), []);
 
@@ -191,9 +195,10 @@ const KehadiranEkstraPage: React.FC = () => {
         try {
             const res = await ekstraService.getAttendanceSheet(selectedExtraId, selectedMeeting.date);
             setStudents(res?.students || []);
+            setAgenda(res?.agenda || "");
             setSessionStatus({
-                is_open: res?.is_open !== false,
-                raw_is_open: res?.raw_is_open !== false,
+                is_open: res?.is_open === true,
+                raw_is_open: res?.raw_is_open === true,
                 close_at: res?.close_at || null,
                 closed_reason: res?.closed_reason || null,
             });
@@ -237,6 +242,7 @@ const KehadiranEkstraPage: React.FC = () => {
                 meeting_number: selectedMeeting.pertemuan_ke,
                 day: selectedMeeting.day,
                 time_range: selectedMeeting.time_range,
+                agenda,
                 attendances: students.map((s) => ({
                     id_student: s.id_student,
                     status: s.status === "BELUM_DICATAT" ? "HADIR" : s.status,
@@ -306,8 +312,8 @@ const KehadiranEkstraPage: React.FC = () => {
                 close_at: draftCloseAt ? draftCloseAt : null,
             });
             setSessionStatus({
-                is_open: res?.is_open !== false,
-                raw_is_open: res?.raw_is_open !== false,
+                is_open: res?.is_open === true,
+                raw_is_open: res?.raw_is_open === true,
                 close_at: res?.close_at || null,
                 closed_reason: res?.closed_reason || null,
             });
@@ -318,6 +324,19 @@ const KehadiranEkstraPage: React.FC = () => {
             snackbar.error(err?.message || "Gagal memperbarui status form kehadiran");
         } finally {
             setSavingSessionStatus(false);
+        }
+    };
+
+    const handleExportBukuKemajuan = async () => {
+        if (!selectedExtraId) return;
+        setExportingBuku(true);
+        try {
+            await ekstraService.exportBukuKemajuan(selectedExtraId);
+            snackbar.success("Buku Kemajuan Ekstra berhasil diexport.");
+        } catch (err: any) {
+            snackbar.error(err?.message || "Gagal mengexport Buku Kemajuan Ekstra");
+        } finally {
+            setExportingBuku(false);
         }
     };
 
@@ -343,7 +362,18 @@ const KehadiranEkstraPage: React.FC = () => {
             <DashboardHeader
                 title="Kehadiran Ekstrakurikuler"
                 description="Catat kehadiran peserta ekstrakurikuler per pertemuan sesuai jadwal kategori ekstra dengan verifikasi Barcode, Anti-Fake Face, dan Lokasi."
-            />
+            >
+                <Button
+                    variant="outlined"
+                    color="success"
+                    startIcon={<Download />}
+                    disabled={!selectedExtraId || exportingBuku}
+                    onClick={handleExportBukuKemajuan}
+                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                >
+                    {exportingBuku ? "Mengexport..." : "Export Buku Kemajuan"}
+                </Button>
+            </DashboardHeader>
 
             <Card variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3, mb: 2.5 }}>
                 <Grid container spacing={2} sx={{ alignItems: "center" }}>
@@ -428,95 +458,123 @@ const KehadiranEkstraPage: React.FC = () => {
             {/* Selected Meeting Action Bar */}
             {selectedMeeting && (
                 <Card variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3, mb: 2.5 }}>
-                    <Stack
-                        direction={{ xs: "column", lg: "row" }}
-                        spacing={1.5}
-                        sx={{ alignItems: { lg: "center" }, justifyContent: "space-between" }}
-                    >
-                        <Box>
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                                <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                                    Pertemuan Ke-{selectedMeeting.pertemuan_ke} • {selectedMeeting.day}, {selectedMeeting.date}
-                                </Typography>
-                                <Chip
-                                    size="small"
-                                    icon={sessionStatus.is_open ? <LockOpen sx={{ fontSize: "14px !important" }} /> : <Lock sx={{ fontSize: "14px !important" }} />}
-                                    label={sessionStatus.is_open ? "Form Dibuka" : "Form Ditutup"}
-                                    color={sessionStatus.is_open ? "success" : "error"}
-                                    sx={{ fontWeight: 700 }}
-                                />
-                                {sessionStatus.close_at && (
+                    <Stack spacing={1.75}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-start",
+                                gap: 1.5,
+                            }}
+                        >
+                            <Box>
+                                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ gap: 0.75 }}>
+                                    <Typography variant="subtitle1" sx={{ fontWeight: 800, whiteSpace: "nowrap" }}>
+                                        Pertemuan Ke-{selectedMeeting.pertemuan_ke} • {selectedMeeting.day}, {selectedMeeting.date}
+                                    </Typography>
                                     <Chip
                                         size="small"
-                                        variant="outlined"
-                                        color="warning"
-                                        label={`Tutup: ${sessionStatus.close_at.replace("T", " ")}`}
-                                        sx={{ fontWeight: 600 }}
+                                        icon={sessionStatus.is_open ? <LockOpen sx={{ fontSize: "14px !important" }} /> : <Lock sx={{ fontSize: "14px !important" }} />}
+                                        label={sessionStatus.is_open ? "Form Dibuka" : "Form Ditutup"}
+                                        color={sessionStatus.is_open ? "success" : "error"}
+                                        sx={{ fontWeight: 700 }}
                                     />
-                                )}
-                            </Stack>
-                            <Typography variant="caption" color="text.secondary">
-                                Jam: {selectedMeeting.time_range} • Semester {selectedMeeting.semester} • Hadir: {hadirCount} / {students.length} Peserta
-                            </Typography>
-                        </Box>
+                                    {sessionStatus.close_at && (
+                                        <Chip
+                                            size="small"
+                                            variant="outlined"
+                                            color="warning"
+                                            label={`Tutup: ${sessionStatus.close_at.replace("T", " ")}`}
+                                            sx={{ fontWeight: 600 }}
+                                        />
+                                    )}
+                                </Stack>
+                                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+                                    Jam: {selectedMeeting.time_range} • Semester {selectedMeeting.semester} • Hadir: {hadirCount} / {students.length} Peserta
+                                </Typography>
+                            </Box>
 
-                        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color={sessionStatus.is_open ? "warning" : "success"}
-                                startIcon={sessionStatus.is_open ? <Lock /> : <LockOpen />}
-                                onClick={handleOpenSessionModal}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Buka / Tutup Form
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<Settings />}
-                                onClick={() => {
-                                    setDraftSettings(settings);
-                                    setIsSettingsOpen(true);
-                                }}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Atur Verifikasi
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="secondary"
-                                startIcon={<QrCode2 />}
-                                onClick={() => setIsBarcodeOpen(true)}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Tampilkan Barcode
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="success"
-                                startIcon={<CheckCircleOutlined />}
-                                onClick={handleMarkAllHadir}
-                                disabled={students.length === 0}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Semua Hadir
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="contained"
-                                color="primary"
-                                startIcon={<Save />}
-                                onClick={handleSaveBatch}
-                                disabled={savingBatch || students.length === 0}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                {savingBatch ? "Menyimpan..." : "Simpan Kehadiran"}
-                            </Button>
-                        </Stack>
+                            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1, flexShrink: 0 }}>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color={sessionStatus.is_open ? "warning" : "success"}
+                                    startIcon={sessionStatus.is_open ? <Lock /> : <LockOpen />}
+                                    onClick={handleOpenSessionModal}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                                >
+                                    Buka / Tutup Form
+                                </Button>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<Settings />}
+                                    onClick={() => {
+                                        setDraftSettings(settings);
+                                        setIsSettingsOpen(true);
+                                    }}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                                >
+                                    Atur Verifikasi
+                                </Button>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="secondary"
+                                    startIcon={<QrCode2 />}
+                                    onClick={() => setIsBarcodeOpen(true)}
+                                    disabled={!sessionStatus.is_open}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                                >
+                                    Tampilkan Barcode
+                                </Button>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="success"
+                                    startIcon={<CheckCircleOutlined />}
+                                    onClick={handleMarkAllHadir}
+                                    disabled={!sessionStatus.is_open || students.length === 0}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                                >
+                                    Semua Hadir
+                                </Button>
+                                <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    startIcon={<Save />}
+                                    onClick={handleSaveBatch}
+                                    disabled={!sessionStatus.is_open || savingBatch || students.length === 0}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                                >
+                                    {savingBatch ? "Menyimpan..." : "Simpan Kehadiran"}
+                                </Button>
+                            </Stack>
+                        </Box>
                     </Stack>
+
+                    {!sessionStatus.is_open && (
+                        <Alert severity="warning" sx={{ mt: 2, borderRadius: 2 }}>
+                            {sessionStatus.closed_reason ||
+                                "Form kehadiran pertemuan ini sedang ditutup. Klik tombol Buka / Tutup Form untuk membuka akses kehadiran dan barcode."}
+                        </Alert>
+                    )}
+
+                    <Box sx={{ mt: 2, pt: 2, borderTop: "1px dashed", borderColor: "divider" }}>
+                        <TextField
+                            fullWidth
+                            size="small"
+                            label="Agenda / Materi Yang Diberikan (Buku Kemajuan Ekstra)"
+                            placeholder="Contoh: Teknik dasar passing bawah & servis bola voli..."
+                            value={agenda}
+                            onChange={(e) => setAgenda(e.target.value)}
+                            disabled={!sessionStatus.is_open}
+                            multiline
+                            minRows={1}
+                            maxRows={3}
+                        />
+                    </Box>
                 </Card>
             )}
 
@@ -560,7 +618,7 @@ const KehadiranEkstraPage: React.FC = () => {
                                         <TableCell>
                                             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                                                 <Avatar
-                                                    src={st.profile_url || undefined}
+                                                    src={getProfilePhotoUrl(st.profile_url)}
                                                     sx={{ width: 28, height: 28, fontSize: 12 }}
                                                 >
                                                     {st.name.charAt(0)}
@@ -575,6 +633,7 @@ const KehadiranEkstraPage: React.FC = () => {
                                             <ToggleButtonGroup
                                                 size="small"
                                                 exclusive
+                                                disabled={!sessionStatus.is_open}
                                                 value={st.status === "BELUM_DICATAT" ? null : st.status}
                                                 onChange={(_, val) => {
                                                     if (val) handleStatusChange(st.id_student, val);
@@ -599,6 +658,7 @@ const KehadiranEkstraPage: React.FC = () => {
                                                 size="small"
                                                 fullWidth
                                                 placeholder="Catatan..."
+                                                disabled={!sessionStatus.is_open}
                                                 value={st.notes || ""}
                                                 onChange={(e) => handleNotesChange(st.id_student, e.target.value)}
                                             />
@@ -686,8 +746,8 @@ const KehadiranEkstraPage: React.FC = () => {
                                             <Stack direction="row" spacing={0.5} sx={{ mt: 0.75, flexWrap: "wrap", gap: 0.5 }}>
                                                 <Chip
                                                     size="small"
-                                                    label={m.is_open === false ? "Ditutup" : "Dibuka"}
-                                                    color={m.is_open === false ? "error" : "success"}
+                                                    label={m.is_open === true ? "Dibuka" : "Ditutup"}
+                                                    color={m.is_open === true ? "success" : "error"}
                                                     variant="outlined"
                                                     sx={{ height: 20, fontSize: "10px", fontWeight: 700 }}
                                                 />
@@ -754,10 +814,10 @@ const KehadiranEkstraPage: React.FC = () => {
             />
 
             {/* DIALOG BUKA / TUTUP FORM KEHADIRAN & TANGGAL TUTUP */}
-            <BaseDialog open={isSessionModalOpen} onClose={() => setIsSessionModalOpen(false)} maxWidth="xs" fullWidth>
+            <BaseDialog isOpen={isSessionModalOpen} onClose={() => setIsSessionModalOpen(false)} maxWidth="xs" fullWidth>
                 <DialogHeader
                     title="Buka / Tutup Form Kehadiran"
-                    subtitle={
+                    description={
                         selectedMeeting
                             ? `Pertemuan Ke-${selectedMeeting.pertemuan_ke} (${selectedMeeting.day}, ${selectedMeeting.date})`
                             : undefined
@@ -788,16 +848,19 @@ const KehadiranEkstraPage: React.FC = () => {
                             }
                         />
 
-                        <TextField
-                            label="Tanggal & Jam Tutup Form (Opsional)"
-                            type="datetime-local"
-                            size="small"
-                            fullWidth
-                            value={draftCloseAt}
-                            onChange={(e) => setDraftCloseAt(e.target.value)}
-                            InputLabelProps={{ shrink: true }}
-                            helperText="Jika diisi, form otomatis tertutup setelah melewati tanggal & jam tersebut."
-                        />
+                        <Box>
+                            <Typography variant="caption" fontWeight={700} color="text.secondary" sx={{ display: "block", mb: 0.75 }}>
+                                Tanggal & Jam Tutup Form (Opsional)
+                            </Typography>
+                            <TextField
+                                type="datetime-local"
+                                size="small"
+                                fullWidth
+                                value={draftCloseAt}
+                                onChange={(e) => setDraftCloseAt(e.target.value)}
+                                helperText="Jika diisi, form otomatis tertutup setelah melewati tanggal & jam tersebut."
+                            />
+                        </Box>
 
                         {draftCloseAt && (
                             <Button

@@ -11,6 +11,7 @@ import LoginPkl from "./pages/Auth/LoginPkl";
 import DashboardEmployee from "@pages/dashboardEmployee";
 import DashboardStudent from "@pages/dashboardStudent";
 import DashboardParent from "@pages/dashboardParent";
+import DashboardInternshipSupervisor from "@pages/dashboardInternshipSupervisor";
 import DashboardAnnouncement from "@pages/dashboardAnnouncement";
 import DashboardUploadFile from "@pages/dashboardUploadFile";
 import DashboardRosterJam from "@pages/dashboardRosterJam";
@@ -32,6 +33,8 @@ import KehadiranEkstraPage from "@pages/dashboardExtracurricular/Kehadiran/Kehad
 import InputNilaiPage from "@pages/dashboardExtracurricular/InputNilai/InputNilaiPage";
 import RegistrasiEkstraPage from "@pages/dashboardExtracurricular/Registrasi/RegistrasiEkstraPage";
 import EkstrakurikulerSayaPage from "@pages/dashboardExtracurricular/EkstrakurikulerSaya/EkstrakurikulerSayaPage";
+import ScanKehadiranEkstraPage from "@pages/dashboardExtracurricular/ScanKehadiran/ScanKehadiranEkstraPage";
+import JadwalEkstraPage from "@pages/dashboardExtracurricular/JadwalEkstra/JadwalEkstraPage";
 import RaporPage from "@pages/dashboardRapor/RaporPage";
 import DashboardAttendance from "@pages/dashboardAttendance";
 import DashboardDailyAttendance from "@pages/dashboardDailyAttendance";
@@ -98,6 +101,14 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["TU", "kurikulum", "admin", "superadmin"]}>
             <DashboardParent />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pembimbing-pkl",
+        element: (
+          <ProtectedRoute allowedRoles={["TU", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
+            <DashboardInternshipSupervisor />
           </ProtectedRoute>
         ),
       },
@@ -213,10 +224,18 @@ const routes = createBrowserRouter([
         ),
       },
       {
+        path: "/ekstrakurikuler/jadwal",
+        element: (
+          <ProtectedRoute allowedRoles={["siswa", "student"]}>
+            <JadwalEkstraPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "/ekstrakurikuler/scan",
         element: (
           <ProtectedRoute allowedRoles={["siswa", "student"]}>
-            <EkstrakurikulerSayaPage />
+            <ScanKehadiranEkstraPage />
           </ProtectedRoute>
         ),
       },

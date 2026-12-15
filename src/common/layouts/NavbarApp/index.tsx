@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import MenuIcon from "@mui/icons-material/Menu";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import SwitchAccountIcon from "@mui/icons-material/SwitchAccount";
@@ -34,12 +34,29 @@ import useNotificationStore from "../../store/useNotificationStore";
 import { ThemeToggle } from "../../components/Theme";
 import RoleSelectionDialog from "@components/Auth/RoleSelectionDialog";
 import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
+import AuthService from "@api/auth/service";
 
 const NavbarApp = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const { handleSidebarToggle } = useSidebarStore();
-  const { user, activeRole, setIsRoleModalOpen, logout } = useAuthStore();
+  const { user, activeRole, setIsRoleModalOpen, logout, updateUser } = useAuthStore();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const authSvc = new AuthService();
+    authSvc.getMe({
+      onSuccess: (me) => {
+        if (me && (me.profile_url !== user.profile_url || me.full_name !== user.full_name)) {
+          updateUser({
+            profile_url: me.profile_url,
+            full_name: me.full_name,
+          });
+        }
+      },
+      onError: () => {},
+    });
+  }, [user?.id]);
   const {
     systemNotifications,
     markSystemNotificationAsRead,

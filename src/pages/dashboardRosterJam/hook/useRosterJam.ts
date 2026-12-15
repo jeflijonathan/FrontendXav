@@ -3,7 +3,7 @@ import { useSnackbar } from 'notistack';
 import JenisJamService from '@api/jenisJam/service';
 import SchoolInformationService from '@api/schoolinformation/service';
 import { RosterScheduleService } from '@api/schedule/service';
-import { useRosterJamStore, createEmptySchedule } from '../store';
+import { useRosterJamStore, createEmptySchedule, type DayName } from '../store';
 import { snackbar } from '@utils/snackbar';
 
 export const useRosterJam = () => {
@@ -12,6 +12,10 @@ export const useRosterJam = () => {
     const jenisJamService = new JenisJamService();
     const schoolInfoService = new SchoolInformationService();
     const rosterScheduleService = new RosterScheduleService();
+
+    const activeDays: DayName[] = state.showSabtu
+        ? ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+        : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
     // 1. Fetch jenis jam list from API
     const fetchJenisJam = async () => {
@@ -171,5 +175,6 @@ export const useRosterJam = () => {
         handleSaveAll,
         handleExport,
         selectPeriod,
+        activeDays
     };
 };

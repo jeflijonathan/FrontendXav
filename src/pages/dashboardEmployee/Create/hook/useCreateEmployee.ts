@@ -95,10 +95,14 @@ const useCreateEmployee = () => {
     };
 
     const FetchUserRole = (params?: FilterParams) => {
+        const excludedRoles = new Set(["siswa", "student", "pengurus_kelas", "pembimbing_iduka"]);
         return roleService.getAll(
             {
                 onSuccess: (data) => {
-                    setState((prev) => ({ ...prev, roleUser: data }));
+                    const filtered = (data || []).filter(
+                        (r: any) => !excludedRoles.has(String(r?.name || "").trim().toLowerCase())
+                    );
+                    setState((prev) => ({ ...prev, roleUser: filtered }));
                 },
                 onError: (err: any) => {
                     console.log(err);

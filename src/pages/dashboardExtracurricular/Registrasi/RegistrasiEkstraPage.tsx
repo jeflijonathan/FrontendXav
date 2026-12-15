@@ -30,6 +30,7 @@ import ExtracurricularService from "@api/extracurricular/service";
 import { useExtracurricularList } from "../hook/useExtracurricularList";
 import type { ExtracurricularResponseModel, ExtracurricularSemester } from "@api/extracurricular/model";
 import { snackbar } from "@utils/snackbar";
+import { ScheduleDetailButton } from "../components/ScheduleDetailButton";
 
 const extraService = new ExtracurricularService();
 
@@ -154,7 +155,10 @@ const RegistrasiEkstraPage: React.FC = () => {
                                         <Stack spacing={0.8} sx={{ fontSize: "0.85rem" }}>
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <EventNoteIcon fontSize="small" color="action" />
-                                                <Typography variant="body2">{ek.jadwal}</Typography>
+                                                <ScheduleDetailButton
+                                                    jadwal={ek.jadwal}
+                                                    namaEkstra={ek.nama_ekstra}
+                                                />
                                             </Stack>
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <PersonIcon fontSize="small" color="action" />

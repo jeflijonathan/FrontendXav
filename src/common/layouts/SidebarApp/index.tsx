@@ -82,6 +82,7 @@ const SidebarApp = () => {
       ? [
           { label: "Registrasi Ekstrakurikuler", href: "/ekstrakurikuler/registrasi" },
           { label: "Ekstrakurikuler Saya", href: "/ekstrakurikuler/saya" },
+          { label: "Jadwal Ekstrakurikuler", href: "/ekstrakurikuler/jadwal" },
           { label: "Scan Kehadiran Ekstra", href: "/ekstrakurikuler/scan" },
         ]
       : []),
@@ -227,6 +228,7 @@ const SidebarApp = () => {
               { label: "Pegawai", href: "/employees" },
               { label: "Siswa", href: "/students" },
               { label: "Orang Tua", href: "/parents" },
+              { label: "Pembimbing Kerja Praktik", href: "/pembimbing-pkl" },
             ],
           },
         ]

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { TextField, type TextFieldProps } from "@mui/material";
+import { IconButton, InputAdornment, TextField, type TextFieldProps } from "@mui/material";
+import ClearIcon from "@mui/icons-material/Clear";
 
 /**
  * Normalisasi nomor telepon ke format E.164 (+62xxxxxxxx).
@@ -49,8 +50,18 @@ const PhoneNumberInput = ({ value, onChange, showNormalized = true, ...rest }: P
     }, [value]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setDisplayValue(e.target.value);
+        const next = e.target.value;
+        setDisplayValue(next);
         setError("");
+        if (!next.trim()) {
+            onChange("");
+        }
+    };
+
+    const handleClear = () => {
+        setDisplayValue("");
+        setError("");
+        onChange("");
     };
 
     const handleBlur = () => {
@@ -85,7 +96,22 @@ const PhoneNumberInput = ({ value, onChange, showNormalized = true, ...rest }: P
             helperText={error || (rest.helperText as string)}
             placeholder="Contoh: 081234567890"
             slotProps={{
-                htmlInput: { maxLength: 20 }
+                htmlInput: { maxLength: 20 },
+                input: {
+                    endAdornment: displayValue && !rest.disabled ? (
+                        <InputAdornment position="end">
+                            <IconButton
+                                size="small"
+                                aria-label="Bersihkan nomor telepon"
+                                title="Bersihkan nomor telepon"
+                                onClick={handleClear}
+                                edge="end"
+                            >
+                                <ClearIcon fontSize="small" />
+                            </IconButton>
+                        </InputAdornment>
+                    ) : undefined,
+                },
             }}
         />
     );

@@ -17,7 +17,6 @@ import FactCheckIcon from '@mui/icons-material/FactCheck';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import TuneIcon from '@mui/icons-material/Tune';
-import SaveIcon from '@mui/icons-material/Save';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import { useTheme } from '@mui/material/styles';
 import useDashboardAttendanceStore from './store';
@@ -120,7 +119,6 @@ const TeacherAttendanceView: React.FC = () => {
         sessionOpenStatus,
         isUpdatingSessionStatus,
         teachingAgenda,
-        isSavingAgenda,
     } = state;
 
     const [overallMatrixRefreshKey, setOverallMatrixRefreshKey] = useState(0);
@@ -182,24 +180,22 @@ const TeacherAttendanceView: React.FC = () => {
         }
     };
 
-    const handleSaveAgenda = async () => {
-        if (!selectedSchoolInfoId || !selectedClassId || !selectedMeeting) return;
-        setState({ isSavingAgenda: true });
-        try {
-            await attendanceService.updateSessionAgenda({
-                id_school_information: selectedSchoolInfoId,
-                id_class: selectedClassId,
-                date: selectedMeeting.date,
-                jp: String(selectedMeeting.jp),
-                subject_name: selectedSubject || selectedMeeting.subject_name || '',
-                teaching_agenda: teachingAgenda,
-            });
-            snackbar.success('Keterangan agenda mengajar berhasil disimpan.');
-        } catch (err: any) {
-            snackbar.error(err?.message || 'Gagal menyimpan keterangan agenda mengajar.');
-        } finally {
-            setState({ isSavingAgenda: false });
+    const handleSavePresensiAndAgenda = async () => {
+        if (selectedSchoolInfoId && selectedClassId && selectedMeeting) {
+            try {
+                await attendanceService.updateSessionAgenda({
+                    id_school_information: selectedSchoolInfoId,
+                    id_class: selectedClassId,
+                    date: selectedMeeting.date,
+                    jp: String(selectedMeeting.jp),
+                    subject_name: selectedSubject || selectedMeeting.subject_name || '',
+                    teaching_agenda: teachingAgenda,
+                });
+            } catch (err: any) {
+                snackbar.error(err?.message || 'Gagal menyimpan keterangan agenda mengajar.');
+            }
         }
+        await handleSaveBatch();
     };
 
     const canShowAttendanceTable =
@@ -387,7 +383,7 @@ const TeacherAttendanceView: React.FC = () => {
                                         onToggleSessionStatus={handleToggleSessionStatus}
                                         onMarkAllHadir={handleMarkAllHadir}
                                         onMarkAllAlpa={handleMarkAllAlpa}
-                                        onSave={handleSaveBatch}
+                                        onSave={handleSavePresensiAndAgenda}
                                         onOpenBarcode={() => setState({ isBarcodeDialogOpen: true })}
                                         onOpenScan={() => setState({ isScanDialogOpen: true })}
                                         onOpenSettings={() => setState({ isSettingsDialogOpen: true })}
@@ -433,33 +429,10 @@ const TeacherAttendanceView: React.FC = () => {
                                                         Keterangan Agenda Mengajar
                                                     </Typography>
                                                     <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>
-                                                        Catat pokok bahasan, materi yang disampaikan, atau catatan KBM pertemuan ini.
+                                                        Catat pokok bahasan atau materi KBM pertemuan ini (otomatis tersimpan saat klik Simpan Presensi).
                                                     </Typography>
                                                 </Box>
                                             </Stack>
-                                            <Button
-                                                variant="contained"
-                                                size="small"
-                                                startIcon={
-                                                    isSavingAgenda ? (
-                                                        <CircularProgress size={16} color="inherit" />
-                                                    ) : (
-                                                        <SaveIcon />
-                                                    )
-                                                }
-                                                disabled={isSavingAgenda || isLoadingSheet || sessionOpenStatus !== 'DIBUKA'}
-                                                onClick={handleSaveAgenda}
-                                                sx={{
-                                                    textTransform: 'none',
-                                                    fontWeight: 700,
-                                                    borderRadius: 2,
-                                                    bgcolor: '#2563eb',
-                                                    '&:hover': { bgcolor: '#1d4ed8' },
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                            >
-                                                {isSavingAgenda ? 'Menyimpan...' : 'Simpan Agenda'}
-                                            </Button>
                                         </Stack>
                                         <WordDescriptionEditor
                                             label="Agenda Mengajar / Materi Pertemuan"

@@ -66,7 +66,9 @@ const formatRoleLabel = (roleName: string) => {
     guru_piket: "Guru Piket",
     wali_kelas: "Wali Kelas",
     pengurus_kelas: "Pengurus Kelas",
-    pembimbing_pkl: "Pembimbing PKL",
+    guru_pembimbing: "Guru Pembimbing",
+    pembimbing_iduka: "Pembimbing IDUKA",
+    pembimbing_pkl: "Guru Pembimbing",
     bidang_keuangan: "Bidang Keuangan",
   };
 

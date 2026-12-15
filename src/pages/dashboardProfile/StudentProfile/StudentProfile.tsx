@@ -33,6 +33,7 @@ import {
     Badge as BadgeIcon,
 } from "@mui/icons-material";
 import useStudentProfileForm from "./hooks/useStudentProfileForm";
+import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 
 interface TabPanelProps {
     children?: React.ReactNode;
@@ -124,7 +125,7 @@ const StudentProfile: React.FC = () => {
                     }}
                 >
                     <Avatar
-                        src={studentProfileData?.profile_url || undefined}
+                        src={getProfilePhotoUrl(studentProfileData?.profile_url)}
                         sx={{
                             width: 88,
                             height: 88,

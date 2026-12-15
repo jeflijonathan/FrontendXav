@@ -29,6 +29,7 @@ import {
     Visibility,
     VisibilityOff,
 } from "@mui/icons-material";
+import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 import useEmployeeProfileForm from "./hooks/useEmployeeProfileForm";
 
 interface TabPanelProps {
@@ -127,7 +128,7 @@ const EmployeeProfile: React.FC = () => {
                     }}
                 >
                     <Avatar
-                        src={employeeProfileData?.profile_url || undefined}
+                        src={getProfilePhotoUrl(employeeProfileData?.profile_url)}
                         sx={{
                             width: 88,
                             height: 88,

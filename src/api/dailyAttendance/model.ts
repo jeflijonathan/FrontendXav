@@ -283,6 +283,41 @@ export interface CreateLeaveLetterPayload {
     proof_file_url?: string;
 }
 
+export interface PublicAttendanceCheckResponse {
+    student: {
+        name: string;
+        nisn: string;
+        nik_masked?: string | null;
+        class_name: string;
+        school_name: string;
+        periode: string;
+    };
+    summary: {
+        hadir: number;
+        izin: number;
+        sakit: number;
+        alpa: number;
+        total_absent: number;
+        total_recorded: number;
+        attendance_pct: number | null;
+    };
+    evaluation: {
+        status_category: "GOOD" | "WARNING" | "CRITICAL" | "NO_DATA";
+        status_label: string;
+        threshold_pct: number;
+        is_below_threshold: boolean;
+        recommendation_title: string;
+        recommendation_message: string;
+        action_items: string[];
+    };
+    recent_records: Array<{
+        date: string;
+        day: string;
+        status: string;
+        notes: string;
+    }>;
+}
+
 export interface UpdateLeaveLetterPayload {
     id_letter_type?: string;
     start_date?: string;
@@ -292,4 +327,39 @@ export interface UpdateLeaveLetterPayload {
     rejection_reason?: string;
     proof_file_id?: string;
     proof_file_url?: string;
+}
+
+export interface PublicAttendanceCheckResponse {
+    student: {
+        name: string;
+        nisn: string;
+        nik_masked?: string | null;
+        class_name: string;
+        school_name: string;
+        periode: string;
+    };
+    summary: {
+        hadir: number;
+        izin: number;
+        sakit: number;
+        alpa: number;
+        total_absent: number;
+        total_recorded: number;
+        attendance_pct: number | null;
+    };
+    evaluation: {
+        status_category: "GOOD" | "WARNING" | "CRITICAL" | "NO_DATA";
+        status_label: string;
+        threshold_pct: number;
+        is_below_threshold: boolean;
+        recommendation_title: string;
+        recommendation_message: string;
+        action_items: string[];
+    };
+    recent_records: Array<{
+        date: string;
+        day: string;
+        status: string;
+        notes: string;
+    }>;
 }

@@ -1,0 +1,300 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+    Box,
+    Button,
+    Card,
+    Chip,
+    CircularProgress,
+    Grid,
+    Stack,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { useNavigate } from "react-router-dom";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
+import EmailIcon from "@mui/icons-material/Email";
+import PendingActionsIcon from "@mui/icons-material/PendingActions";
+import TodayIcon from "@mui/icons-material/Today";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import SchoolInformationService from "@api/schoolinformation/service";
+import dailyAttendanceService from "@api/dailyAttendance/service";
+import type { LeaveLetterItem } from "@api/dailyAttendance/model";
+
+const GuruPiketDashboard: React.FC = () => {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
+    const navigate = useNavigate();
+
+    const schoolService = useMemo(() => new SchoolInformationService(), []);
+
+    const [loading, setLoading] = useState(true);
+    const [periodeLabel, setPeriodeLabel] = useState("-");
+    const [todayDate, setTodayDate] = useState("-");
+    const [totalClasses, setTotalClasses] = useState(0);
+    const [pendingLetters, setPendingLetters] = useState<LeaveLetterItem[]>([]);
+    const [activeTodayCount, setActiveTodayCount] = useState(0);
+
+    useEffect(() => {
+        let mounted = true;
+        setLoading(true);
+
+        schoolService.getAll(
+            {
+                onSuccess: async (res: any) => {
+                    const list = Array.isArray(res?.data) ? res.data : [];
+                    const active = list.find((s: any) => s.status) || list[0];
+                    if (!active?.id) {
+                        if (mounted) setLoading(false);
+                        return;
+                    }
+                    if (mounted) setPeriodeLabel(active.periode || active.name_school || "-");
+
+                    try {
+                        const [meetingsRes, pendingRes, allLettersRes] = await Promise.all([
+                            dailyAttendanceService.getMeetings(active.id),
+                            dailyAttendanceService.getLeaveLetters({
+                                id_school_information: active.id,
+                                status: "Menunggu",
+                            }),
+                            dailyAttendanceService.getLeaveLetters({
+                                id_school_information: active.id,
+                            }),
+                        ]);
+                        if (!mounted) return;
+                        setTodayDate(meetingsRes?.today || new Date().toISOString().slice(0, 10));
+                        setTotalClasses(Array.isArray(meetingsRes?.classes) ? meetingsRes.classes.length : 0);
+                        setPendingLetters(Array.isArray(pendingRes) ? pendingRes : []);
+                        setActiveTodayCount(
+                            Array.isArray(allLettersRes)
+                                ? allLettersRes.filter((l) => l.is_active_today).length
+                                : 0
+                        );
+                    } catch {
+                        // ignore partial failure
+                    } finally {
+                        if (mounted) setLoading(false);
+                    }
+                },
+                onError: () => {
+                    if (mounted) setLoading(false);
+                },
+            },
+            { params: { limit: 20 } }
+        );
+
+        return () => {
+            mounted = false;
+        };
+    }, [schoolService]);
+
+    const kpiCards = [
+        {
+            label: "Tanggal Piket Hari Ini",
+            value: todayDate,
+            sub: `Periode ${periodeLabel}`,
+            icon: <TodayIcon sx={{ color: "#2563eb" }} />,
+            bg: isDark ? "rgba(37,99,235,0.14)" : "#eff6ff",
+        },
+        {
+            label: "Kelas Dipantau",
+            value: totalClasses,
+            sub: "Buku Induk Kehadiran Harian",
+            icon: <FactCheckIcon sx={{ color: "#059669" }} />,
+            bg: isDark ? "rgba(5,150,105,0.14)" : "#ecfdf5",
+        },
+        {
+            label: "Surat Izin Menunggu",
+            value: pendingLetters.length,
+            sub: "Perlu verifikasi Guru Piket",
+            icon: <PendingActionsIcon sx={{ color: "#d97706" }} />,
+            bg: isDark ? "rgba(217,119,6,0.14)" : "#fffbeb",
+        },
+        {
+            label: "Izin Aktif Hari Ini",
+            value: activeTodayCount,
+            sub: "Siswa izin/sakit tanggal ini",
+            icon: <EmailIcon sx={{ color: "#7c3aed" }} />,
+            bg: isDark ? "rgba(124,58,237,0.14)" : "#f5f3ff",
+        },
+    ];
+
+    return (
+        <Card
+            variant="outlined"
+            sx={{
+                mb: 3.5,
+                p: { xs: 2, md: 3 },
+                borderRadius: 3.5,
+                bgcolor: isDark ? "#141416" : "#ffffff",
+                borderColor: isDark ? "#27272a" : "#e2e8f0",
+            }}
+        >
+            <Stack
+                direction={{ xs: "column", md: "row" }}
+                justifyContent="space-between"
+                alignItems={{ xs: "flex-start", md: "center" }}
+                spacing={2}
+                sx={{ mb: 2.5 }}
+            >
+                <Box>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                            Dashboard Guru Piket
+                        </Typography>
+                        <Chip label={`Periode ${periodeLabel}`} size="small" color="primary" variant="outlined" />
+                    </Stack>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                        Pantau buku induk kehadiran harian, antrean surat izin siswa, dan jadwal tugas piket.
+                    </Typography>
+                </Box>
+
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Button
+                        variant="contained"
+                        size="small"
+                        startIcon={<FactCheckIcon />}
+                        onClick={() => navigate("/buku-induk-kehadiran")}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                    >
+                        Buku Induk Harian
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        size="small"
+                        startIcon={<EmailIcon />}
+                        onClick={() => navigate("/surat-izin")}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                    >
+                        Verifikasi Surat Izin ({pendingLetters.length})
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        size="small"
+                        startIcon={<ScheduleIcon />}
+                        onClick={() => navigate("/jadwal-piket")}
+                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+                    >
+                        Jadwal Piket
+                    </Button>
+                </Stack>
+            </Stack>
+
+            {loading ? (
+                <Box sx={{ display: "flex", justifyContent: "center", py: 5 }}>
+                    <CircularProgress size={30} />
+                </Box>
+            ) : (
+                <>
+                    <Grid container spacing={2} sx={{ mb: 3 }}>
+                        {kpiCards.map((c, idx) => (
+                            <Grid key={idx} size={{ xs: 12, sm: 6, md: 3 }}>
+                                <Box
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: 2.5,
+                                        border: "1px solid",
+                                        borderColor: isDark ? "#27272a" : "#e2e8f0",
+                                        bgcolor: isDark ? "#18181b" : "#f8fafc",
+                                        height: "100%",
+                                    }}
+                                >
+                                    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+                                        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+                                            {c.label}
+                                        </Typography>
+                                        <Box sx={{ p: 0.75, borderRadius: 1.5, bgcolor: c.bg, display: "flex" }}>
+                                            {c.icon}
+                                        </Box>
+                                    </Stack>
+                                    <Typography
+                                        variant={typeof c.value === "string" && c.value.length > 6 ? "h6" : "h4"}
+                                        sx={{ fontWeight: 800 }}
+                                    >
+                                        {c.value}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">
+                                        {c.sub}
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                        ))}
+                    </Grid>
+
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.25 }}>
+                        Antrean Surat Izin Menunggu Verifikasi
+                    </Typography>
+
+                    {pendingLetters.length === 0 ? (
+                        <Box
+                            sx={{
+                                p: 2.5,
+                                borderRadius: 2,
+                                border: "1px dashed",
+                                borderColor: isDark ? "#3f3f46" : "#cbd5e1",
+                                textAlign: "center",
+                            }}
+                        >
+                            <Typography variant="body2" color="text.secondary">
+                                Tidak ada surat izin yang menunggu verifikasi saat ini.
+                            </Typography>
+                        </Box>
+                    ) : (
+                        <TableContainer
+                            sx={{
+                                borderRadius: 2,
+                                border: "1px solid",
+                                borderColor: isDark ? "#27272a" : "#e2e8f0",
+                            }}
+                        >
+                            <Table size="small">
+                                <TableHead>
+                                    <TableRow sx={{ bgcolor: isDark ? "#18181b" : "#f8fafc" }}>
+                                        <TableCell sx={{ fontWeight: 700 }}>Siswa</TableCell>
+                                        <TableCell sx={{ fontWeight: 700 }}>Kelas</TableCell>
+                                        <TableCell sx={{ fontWeight: 700 }}>Jenis Surat</TableCell>
+                                        <TableCell sx={{ fontWeight: 700 }}>Tanggal Izin</TableCell>
+                                        <TableCell align="right" sx={{ fontWeight: 700 }}>Aksi</TableCell>
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                    {pendingLetters.slice(0, 6).map((item) => (
+                                        <TableRow key={item.id_leave_letter} hover>
+                                            <TableCell sx={{ fontWeight: 600 }}>{item.student_name}</TableCell>
+                                            <TableCell>{item.class_name}</TableCell>
+                                            <TableCell>
+                                                <Chip label={item.letter_type_name} size="small" color="warning" variant="outlined" />
+                                            </TableCell>
+                                            <TableCell>
+                                                {item.start_date === item.end_date
+                                                    ? item.start_date
+                                                    : `${item.start_date} s/d ${item.end_date}`}
+                                            </TableCell>
+                                            <TableCell align="right">
+                                                <Button
+                                                    size="small"
+                                                    variant="text"
+                                                    onClick={() => navigate("/surat-izin")}
+                                                    sx={{ textTransform: "none", fontWeight: 700 }}
+                                                >
+                                                    Proses
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    )}
+                </>
+            )}
+        </Card>
+    );
+};
+
+export default GuruPiketDashboard;

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
     Box,
+    Button,
     Card,
     Chip,
     CircularProgress,
@@ -18,6 +19,8 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import CalendarViewWeekIcon from '@mui/icons-material/CalendarViewWeek';
+import GridOnIcon from '@mui/icons-material/GridOn';
+import DownloadIcon from '@mui/icons-material/Download';
 import TodayIcon from '@mui/icons-material/Today';
 import PersonIcon from '@mui/icons-material/Person';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
@@ -29,8 +32,12 @@ import type { ClassColumn, DayName, ScheduleRow } from '../types';
 import useAuthStore from '@common/store/useAuthStore';
 import ClassService from '@api/class/service';
 import attendanceService from '@api/attendance/service';
+import ExtracurricularService from '@api/extracurricular/service';
+import type { MyExtracurricularModel } from '@api/extracurricular/model';
+import { parseGoogleDriveUrl } from '@utils/googleDrive';
+import { snackbar } from '@utils/snackbar';
 
-type StudentViewMode = 'weekly' | 'daily';
+type StudentViewMode = 'matrix' | 'weekly' | 'daily';
 
 const ALL_DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -82,14 +89,33 @@ const StudentScheduleView: React.FC = () => {
         selectedSchoolInfoId,
         schoolInformations,
         isLoadingDatabase,
+        approvalData,
+        selectedSemester,
     } = useScheduleStore();
+
+    const currentApproval =
+        selectedSemester === 'Genap'
+            ? approvalData?.semesterApprovals?.Genap
+            : approvalData?.semesterApprovals?.Ganjil || approvalData;
+    const isApprovedForSemester = Boolean(currentApproval?.isApproved);
+    const savedDriveUrl = currentApproval?.googleDriveUrl || approvalData?.googleDriveUrl || '';
+    const driveParse = parseGoogleDriveUrl(savedDriveUrl);
 
     const [studentViewMode, setStudentViewMode] = useState<StudentViewMode>('weekly');
     const [selectedDay, setSelectedDay] = useState<DayName>(getTodayDayName);
     const [enrolledClassNames, setEnrolledClassNames] = useState<string[]>([]);
     const [isLoadingEnrollment, setIsLoadingEnrollment] = useState<boolean>(false);
+    const [myExtras, setMyExtras] = useState<MyExtracurricularModel[]>([]);
 
     const todayDayName = useMemo(() => getTodayDayName(), []);
+
+    useEffect(() => {
+        const extraSvc = new ExtracurricularService();
+        extraSvc.getMyExtracurriculars({
+            onSuccess: (data) => setMyExtras(data.filter((e) => e.status_peserta === 'aktif')),
+            onError: () => {},
+        });
+    }, []);
 
     // Cari kelas yang diikuti siswa pada Tahun Ajaran terpilih
     useEffect(() => {
@@ -415,44 +441,209 @@ const StudentScheduleView: React.FC = () => {
                         />
                     </Stack>
 
-                    <ToggleButtonGroup
-                        value={studentViewMode}
-                        exclusive
-                        size="small"
-                        onChange={(_, val) => {
-                            if (val) setStudentViewMode(val);
-                        }}
-                        sx={{
-                            bgcolor: isDark ? '#27272a' : '#f1f5f9',
-                            p: 0.5,
-                            borderRadius: 2,
-                            alignSelf: { xs: 'flex-start', md: 'auto' },
-                            '& .MuiToggleButton-root': {
-                                border: 'none',
-                                borderRadius: 1.5,
-                                textTransform: 'none',
-                                fontWeight: 700,
-                                px: 2,
-                                py: 0.75,
-                                '&.Mui-selected': {
-                                    bgcolor: isDark ? '#18181b' : '#ffffff',
-                                    color: '#2563eb',
-                                    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                    <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" sx={{ gap: 1 }}>
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={<DownloadIcon />}
+                            disabled={!isApprovedForSemester || !driveParse.isValid}
+                            onClick={() => {
+                                if (!isApprovedForSemester || !driveParse.isValid) {
+                                    snackbar.warning('Dokumen jadwal yang disahkan Kepala Sekolah belum tersedia.');
+                                    return;
+                                }
+                                const dlUrl =
+                                    driveParse.id && driveParse.type === 'file'
+                                        ? `https://drive.google.com/uc?export=download&id=${driveParse.id}`
+                                        : driveParse.originalUrl;
+                                if (dlUrl) window.open(dlUrl, '_blank');
+                            }}
+                            sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, whiteSpace: 'nowrap' }}
+                        >
+                            Download Jadwal Sah
+                        </Button>
+
+                        <ToggleButtonGroup
+                            value={studentViewMode}
+                            exclusive
+                            size="small"
+                            onChange={(_, val) => {
+                                if (val) setStudentViewMode(val);
+                            }}
+                            sx={{
+                                bgcolor: isDark ? '#27272a' : '#f1f5f9',
+                                p: 0.5,
+                                borderRadius: 2,
+                                alignSelf: { xs: 'flex-start', md: 'auto' },
+                                '& .MuiToggleButton-root': {
+                                    border: 'none',
+                                    borderRadius: 1.5,
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    px: 1.75,
+                                    py: 0.75,
+                                    '&.Mui-selected': {
+                                        bgcolor: isDark ? '#18181b' : '#ffffff',
+                                        color: '#2563eb',
+                                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                                    },
                                 },
-                            },
-                        }}
-                    >
-                        <ToggleButton value="weekly">
-                            <CalendarViewWeekIcon sx={{ fontSize: 18, mr: 0.75 }} />
-                            Jadwal Mingguan
-                        </ToggleButton>
-                        <ToggleButton value="daily">
-                            <TodayIcon sx={{ fontSize: 18, mr: 0.75 }} />
-                            Jadwal Harian
-                        </ToggleButton>
-                    </ToggleButtonGroup>
+                            }}
+                        >
+                            <ToggleButton value="matrix">
+                                <GridOnIcon sx={{ fontSize: 18, mr: 0.75 }} />
+                                Matrix
+                            </ToggleButton>
+                            <ToggleButton value="weekly">
+                                <CalendarViewWeekIcon sx={{ fontSize: 18, mr: 0.75 }} />
+                                Jadwal Mingguan
+                            </ToggleButton>
+                            <ToggleButton value="daily">
+                                <TodayIcon sx={{ fontSize: 18, mr: 0.75 }} />
+                                Jadwal Harian
+                            </ToggleButton>
+                        </ToggleButtonGroup>
+                    </Stack>
                 </Stack>
             </Card>
+
+            {/* VERSI 1: MATRIX ROSTER (Seperti Gambar 1) */}
+            {studentViewMode === 'matrix' && (
+                <TableContainer
+                    component={Paper}
+                    variant="outlined"
+                    sx={{
+                        borderRadius: 3,
+                        bgcolor: isDark ? '#18181b' : '#ffffff',
+                        borderColor: isDark ? '#27272a' : '#e2e8f0',
+                        overflowX: 'auto',
+                        maxHeight: 640,
+                    }}
+                >
+                    <Table size="small" stickyHeader sx={{ minWidth: 680 }}>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell sx={{ bgcolor: '#1e293b', color: '#fff', fontWeight: 800, textAlign: 'center', width: 110 }}>
+                                    HARI
+                                </TableCell>
+                                <TableCell sx={{ bgcolor: '#1e293b', color: '#fff', fontWeight: 800, textAlign: 'center', width: 90 }}>
+                                    JAM KE
+                                </TableCell>
+                                <TableCell sx={{ bgcolor: '#1e293b', color: '#fff', fontWeight: 800, textAlign: 'center', width: 140 }}>
+                                    WAKTU
+                                </TableCell>
+                                <TableCell sx={{ bgcolor: '#1e293b', color: '#fff', fontWeight: 800, textAlign: 'center' }}>
+                                    KELAS ({primaryClass.name})
+                                </TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {ALL_DAYS.map((day) => {
+                                const dayRows = rows.filter((r) => r.day === day);
+                                return dayRows.map((row, rIdx) => {
+                                    const cell = row.classCells?.[primaryClass.name];
+                                    const tInfo = cell?.teacherCode != null ? teacherMap.get(cell.teacherCode) : undefined;
+                                    const isEkstra =
+                                        Boolean(row.specialActivity) &&
+                                        (`${row.specialActivity?.title || ''} ${row.specialActivity?.activityType || ''}`)
+                                            .toUpperCase()
+                                            .includes('EKSTRA');
+                                    return (
+                                        <TableRow key={`${day}-${row.id}`}>
+                                            {rIdx === 0 && (
+                                                <TableCell
+                                                    rowSpan={dayRows.length}
+                                                    sx={{
+                                                        fontWeight: 800,
+                                                        textAlign: 'center',
+                                                        verticalAlign: 'middle',
+                                                        bgcolor: day === todayDayName ? (isDark ? 'rgba(37,99,235,0.12)' : '#eff6ff') : 'inherit',
+                                                        borderRight: '1px solid',
+                                                        borderColor: 'divider',
+                                                    }}
+                                                >
+                                                    <Chip
+                                                        size="small"
+                                                        label={day}
+                                                        color={day === todayDayName ? 'primary' : 'default'}
+                                                        variant={day === todayDayName ? 'filled' : 'outlined'}
+                                                        sx={{ fontWeight: 700 }}
+                                                    />
+                                                </TableCell>
+                                            )}
+                                            <TableCell align="center" sx={{ fontWeight: 700 }}>
+                                                {row.jp ?? '-'}
+                                            </TableCell>
+                                            <TableCell align="center" sx={{ whiteSpace: 'nowrap', color: 'text.secondary' }}>
+                                                {row.timeRange}
+                                            </TableCell>
+                                            <TableCell>
+                                                {row.specialActivity ? (
+                                                    <Box
+                                                        sx={{
+                                                            px: 1.5,
+                                                            py: 0.75,
+                                                            borderRadius: 1.5,
+                                                            bgcolor: row.specialActivity.colorScheme?.bg || '#fef3c7',
+                                                            color: row.specialActivity.colorScheme?.text || '#92400e',
+                                                            border: '1px solid',
+                                                            borderColor: row.specialActivity.colorScheme?.border || '#fde68a',
+                                                        }}
+                                                    >
+                                                        <Typography variant="body2" fontWeight={800}>
+                                                            {row.specialActivity.title}
+                                                        </Typography>
+                                                        {(row.specialActivity.subtitle || (isEkstra && myExtras.length > 0)) && (
+                                                            <Typography variant="caption" sx={{ display: 'block', opacity: 0.9 }}>
+                                                                {[
+                                                                    row.specialActivity.subtitle,
+                                                                    isEkstra && myExtras.length > 0
+                                                                        ? `Ekstra Diikuti: ${myExtras.map((e) => e.nama_ekstra).join(', ')}`
+                                                                        : null,
+                                                                ]
+                                                                    .filter(Boolean)
+                                                                    .join(' • ')}
+                                                            </Typography>
+                                                        )}
+                                                    </Box>
+                                                ) : cell && cell.teacherCode != null ? (
+                                                    <Box
+                                                        sx={{
+                                                            px: 1.5,
+                                                            py: 0.75,
+                                                            borderRadius: 1.5,
+                                                            bgcolor: isDark ? 'rgba(37,99,235,0.12)' : '#eff6ff',
+                                                            border: '1px solid',
+                                                            borderColor: isDark ? 'rgba(59,130,246,0.35)' : '#bfdbfe',
+                                                            display: 'flex',
+                                                            justifyContent: 'space-between',
+                                                            alignItems: 'center',
+                                                        }}
+                                                    >
+                                                        <Box>
+                                                            <Typography variant="body2" fontWeight={700} color="primary.main">
+                                                                {cell.subjectName || 'Mata Pelajaran'}
+                                                            </Typography>
+                                                            <Typography variant="caption" color="text.secondary">
+                                                                {cell.teacherName || tInfo?.name || '-'}
+                                                            </Typography>
+                                                        </Box>
+                                                        <Chip size="small" label={`#${cell.teacherCode}`} color="primary" sx={{ height: 20, fontSize: '10px', fontWeight: 800 }} />
+                                                    </Box>
+                                                ) : (
+                                                    <Typography variant="caption" color="text.disabled">
+                                                        —
+                                                    </Typography>
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                });
+                            })}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            )}
 
             {/* VERSI 1: JADWAL MINGGUAN (Seperti Gambar 2) */}
             {studentViewMode === 'weekly' && (
@@ -651,6 +842,23 @@ const StudentScheduleView: React.FC = () => {
                                                     <Typography variant="body2" sx={{ fontWeight: 800 }}>
                                                         {slot.lesson.subjectName}
                                                     </Typography>
+                                                    {(slot.lesson.teacherName ||
+                                                        (slot.lesson.subjectName.toUpperCase().includes('EKSTRA') &&
+                                                            myExtras.length > 0)) && (
+                                                        <Typography variant="caption" sx={{ display: 'block', mt: 0.25, opacity: 0.9 }}>
+                                                            {[
+                                                                slot.lesson.teacherName,
+                                                                slot.lesson.subjectName.toUpperCase().includes('EKSTRA') &&
+                                                                myExtras.length > 0
+                                                                    ? `Ekstra Diikuti: ${myExtras
+                                                                          .map((e) => `${e.nama_ekstra}${e.coaches.length ? ` (${e.coaches.join(', ')})` : ''}`)
+                                                                          .join(', ')}`
+                                                                    : null,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(' • ')}
+                                                        </Typography>
+                                                    )}
                                                 </Box>
                                             ) : (
                                                 <Box

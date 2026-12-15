@@ -5,12 +5,11 @@ import TableRow from "@components/Table/TableRow";
 import TableFooter from "@components/Table/TableFooter";
 import TablePagination from "@components/Table/TablePagination";
 import { TableCell, Chip, IconButton, Box, Typography, type IconButtonProps } from "@mui/material";
-import { Edit, Visibility, Delete } from "@mui/icons-material";
+import { Edit, Visibility } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import useParentList from "./hook/useParentList";
 import useDashboardParentStore from "../store";
 import type { ParentAccountResponseModel } from "@api/parent/model";
-import ParentService from "@api/parent/service";
 import DetailParentDialog from "../Detail/DetailParentDialog";
 import UpdateParentDialog from "../Update/UpdateParentDialog";
 
@@ -55,24 +54,6 @@ const ParentTable = () => {
             onClick: (item) => {
                 setSelectedParent(item);
                 setDialogOpen({ detail: false, update: true });
-            },
-        },
-        {
-            label: "Hapus",
-            icon: <Delete fontSize="small" />,
-            color: "error",
-            onClick: (item) => {
-                if (!window.confirm(`Yakin ingin menghapus akun orang tua "${item.name}"?`)) return;
-                const service = new ParentService();
-                service.delete(item.id, {
-                    onSuccess: () => {
-                        enqueueSnackbar("Akun orang tua berhasil dihapus", { variant: "success" });
-                        refresh();
-                    },
-                    onError: (err: any) => {
-                        enqueueSnackbar(err?.message || "Gagal menghapus akun orang tua", { variant: "error" });
-                    },
-                });
             },
         },
     ];

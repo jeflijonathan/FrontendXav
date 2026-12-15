@@ -349,17 +349,19 @@ export const DailyAttendanceView: React.FC = () => {
                                     >
                                         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
                                             <Button
-                                                variant="outlined"
+                                                variant="contained"
+                                                color="primary"
                                                 size="small"
                                                 startIcon={<CalendarMonthIcon />}
                                                 onClick={() => setIsMeetingPickerOpen(true)}
                                                 disabled={state.isLoadingMeetings || state.meetings.length === 0}
                                                 sx={{
                                                     textTransform: "none",
-                                                    fontWeight: 800,
+                                                    fontWeight: 700,
                                                     borderRadius: 2,
-                                                    px: 1.75,
-                                                    py: 0.75,
+                                                    px: 2,
+                                                    height: 40,
+                                                    whiteSpace: "nowrap",
                                                 }}
                                             >
                                                 Pilih Pertemuan
@@ -367,9 +369,9 @@ export const DailyAttendanceView: React.FC = () => {
 
                                             <Box>
                                                 <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", flexWrap: "wrap" }}>
-                                                    <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>
+                                                    <Typography variant="subtitle1" sx={{ fontWeight: 800, whiteSpace: "nowrap" }}>
                                                         {activeInputMeeting
-                                                            ? `Pertemuan ${activeInputMeeting.pertemuan_ke} — ${activeInputMeeting.day}, ${formatIndonesianShortDate(
+                                                            ? `Pertemuan Ke-${activeInputMeeting.pertemuan_ke} • ${activeInputMeeting.day}, ${formatIndonesianShortDate(
                                                                   activeInputMeeting.date
                                                               )}`
                                                             : "Pilih Pertemuan"}

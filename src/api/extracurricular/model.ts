@@ -114,6 +114,7 @@ export interface ExtraAttendanceMeetingItem {
     raw_is_open?: boolean;
     close_at?: string | null;
     closed_reason?: string | null;
+    agenda?: string | null;
 }
 
 export interface ExtraAttendanceMeetingsResponse {
@@ -149,5 +150,52 @@ export interface ExtraAttendanceSheetResponse {
     raw_is_open?: boolean;
     close_at?: string | null;
     closed_reason?: string | null;
+    agenda?: string | null;
     students: ExtraAttendanceStudentItem[];
+}
+
+export interface MyExtraAttendanceItem {
+    id_attendance: string;
+    id_extracurricular: string;
+    nama_ekstra: string;
+    periode: string;
+    semester: string;
+    meeting_number: number;
+    meeting_date: string;
+    day: string;
+    time_range: string;
+    status: "HADIR" | "SAKIT" | "IZIN" | "ALPA";
+    notes: string;
+    verification_method: string;
+    agenda: string;
+}
+
+export interface MyExtraAttendanceMeetingCell {
+    pertemuan_ke: number;
+    date: string;
+    day: string;
+    time_range: string;
+    status: "HADIR" | "SAKIT" | "IZIN" | "ALPA" | null;
+    agenda: string;
+    notes: string;
+    verification_method?: string | null;
+    is_open: boolean;
+}
+
+export interface MyExtraAttendanceMatrixItem {
+    id_extracurricular: string;
+    nama_ekstra: string;
+    coaches: string;
+    jp: string;
+    total_meetings: number;
+    recorded_count: number;
+    hadir_count: number;
+    tidak_hadir_count: number;
+    attendance_percentage: number;
+    meetings: MyExtraAttendanceMeetingCell[];
+}
+
+export interface MyExtraAttendanceResponse {
+    matrix: MyExtraAttendanceMatrixItem[];
+    records: MyExtraAttendanceItem[];
 }

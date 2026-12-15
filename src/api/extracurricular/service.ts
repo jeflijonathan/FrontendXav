@@ -297,6 +297,7 @@ export default class ExtracurricularService {
             meeting_number: number;
             day?: string;
             time_range?: string;
+            agenda?: string;
             attendances: Array<{ id_student: string; status: string; notes?: string }>;
         }
     ) {
@@ -315,6 +316,21 @@ export default class ExtracurricularService {
     ) {
         const res = await this.service.PUT<any>(`${this.basePath}/${id}/attendance/session-status`, payload);
         return res.data;
+    }
+
+    async getMyAttendance() {
+        const res = await this.service.GET<any>(`${this.basePath}/my-attendance`);
+        if (res.data && Array.isArray(res.data.matrix)) {
+            return res.data;
+        }
+        return {
+            matrix: [],
+            records: Array.isArray(res.data) ? res.data : [],
+        };
+    }
+
+    async exportBukuKemajuan(id: string) {
+        return await this.service.DOWNLOADBLOB(`${this.basePath}/${id}/attendance/export-buku-kemajuan`);
     }
 
     async scanAttendance(

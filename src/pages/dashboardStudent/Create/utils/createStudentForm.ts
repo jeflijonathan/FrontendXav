@@ -5,6 +5,7 @@ import * as z from "zod";
 export const CreateStudentDefaultValues: CreateStudentRequestModel = {
     nis: "",
     nisn: "",
+    nik: "",
     first_name: "",
     last_name: "",
     email: "",
@@ -44,6 +45,7 @@ export const CreateStudentValidations = zodResolver(
             .min(1, { message: "NISN wajib diisi" })
             .length(10, { message: "NISN harus tepat 10 digit" })
             .regex(/^\d{10}$/, { message: "NISN harus berupa 10 digit angka" }),
+        nik: z.string().optional(),
         first_name: z.string().min(1, { message: "Nama depan wajib diisi" }),
         last_name: z.string().min(1, { message: "Nama belakang wajib diisi" }),
         email: z.string()
@@ -86,6 +88,7 @@ export const CreateStudentValidations = zodResolver(
 export const CreateStudentDetailsFormatter = (data?: Partial<CreateStudentRequestModel>): CreateStudentRequestModel => ({
     nis: data?.nis || "",
     nisn: data?.nisn || "",
+    nik: data?.nik || "",
     first_name: data?.first_name || "",
     last_name: data?.last_name || "",
     email: data?.email || "",
