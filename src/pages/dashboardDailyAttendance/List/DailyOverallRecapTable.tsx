@@ -142,6 +142,17 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
         );
     };
 
+    const recordedMeetingDates = recap.meetings.filter((mt) => recordedDates.has(mt.date));
+    const totalPossibleOverall = recap.rows.length * recordedMeetingDates.length;
+    const totalHadirOverall = recap.rows.reduce((acc, row) => {
+        const hCount = recordedMeetingDates.filter((mt) => row.days[mt.date]?.status === "HADIR").length;
+        return acc + hCount;
+    }, 0);
+    const overallPct =
+        totalPossibleOverall > 0
+            ? Math.round((totalHadirOverall / totalPossibleOverall) * 100)
+            : null;
+
     return (
         <Card
             variant="outlined"
@@ -181,6 +192,20 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                         variant="outlined"
                         sx={{ fontWeight: 700 }}
                     />
+                    <Chip
+                        size="small"
+                        label={`Total Pertemuan: ${recap.meetings.length} (${recordedMeetingDates.length} Tercatat)`}
+                        variant="outlined"
+                        sx={{ fontWeight: 700, fontSize: "11px" }}
+                    />
+                    {overallPct !== null && (
+                        <Chip
+                            size="small"
+                            color={overallPct < 95 ? "error" : "success"}
+                            label={`Total Persentase Kehadiran Keseluruhan: ${overallPct}%`}
+                            sx={{ fontWeight: 800, fontSize: "11.5px" }}
+                        />
+                    )}
                 </Stack>
                 <Typography variant="caption" sx={{ color: isDark ? "#a1a1aa" : "#64748b" }}>
                     <strong style={{ color: isDark ? "#86efac" : "#15803d" }}>H = Hadir</strong> •{" "}
@@ -323,7 +348,26 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {recap.rows.map((row) => (
+                        {recap.rows.map((row) => {
+                            let hadirCount = 0;
+                            let sakitCount = 0;
+                            let izinCount = 0;
+                            let alpaCount = 0;
+                            recordedMeetingDates.forEach((mt) => {
+                                const st = row.days[mt.date]?.status ?? "ALPA";
+                                if (st === "HADIR") hadirCount += 1;
+                                else if (st === "SAKIT") sakitCount += 1;
+                                else if (st === "IZIN") izinCount += 1;
+                                else alpaCount += 1;
+                            });
+                            const totalAbsentCount = sakitCount + izinCount + alpaCount;
+                            const totalRecordedCount = hadirCount + totalAbsentCount;
+                            const attendancePct =
+                                totalRecordedCount > 0
+                                    ? Math.round((hadirCount / totalRecordedCount) * 1000) / 10
+                                    : null;
+
+                            return (
                             <tr key={row.id_student}>
                                 <td
                                     style={{
@@ -392,19 +436,19 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                                     </td>
                                 ))}
                                 <td style={{ position: "sticky", right: 192, zIndex: 2, backgroundColor: stickyBg, borderLeft: `2px solid ${borderColor}`, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" }}>
-                                    {row.hadir}
+                                    {hadirCount}
                                 </td>
                                 <td style={{ position: "sticky", right: 162, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fde047" : "#a16207" }}>
-                                    {row.sakit}
+                                    {sakitCount}
                                 </td>
                                 <td style={{ position: "sticky", right: 132, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#93c5fd" : "#1d4ed8" }}>
-                                    {row.izin}
+                                    {izinCount}
                                 </td>
                                 <td style={{ position: "sticky", right: 102, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fca5a5" : "#dc2626" }}>
-                                    {row.alpa}
+                                    {alpaCount}
                                 </td>
                                 <td style={{ position: "sticky", right: 64, zIndex: 2, backgroundColor: stickyBg, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, padding: "6px 0", width: 38, minWidth: 38, boxSizing: "border-box", textAlign: "center", fontWeight: 800 }}>
-                                    {row.total_absent}
+                                    {totalAbsentCount}
                                 </td>
                                 <td
                                     style={{
@@ -420,9 +464,9 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                                         textAlign: "center",
                                         fontWeight: 800,
                                         color:
-                                            row.attendance_pct === null
+                                            attendancePct === null
                                                 ? undefined
-                                                : row.attendance_pct < 95
+                                                : attendancePct < 95
                                                 ? isDark
                                                     ? "#fca5a5"
                                                     : "#dc2626"
@@ -431,10 +475,11 @@ export const DailyOverallRecapTable: React.FC<DailyOverallRecapTableProps> = ({
                                                 : "#15803d",
                                     }}
                                 >
-                                    {row.attendance_pct === null ? "-" : `${row.attendance_pct}%`}
+                                    {attendancePct === null ? "-" : `${attendancePct}%`}
                                 </td>
                             </tr>
-                        ))}
+                            );
+                        })}
                     </tbody>
                 </table>
             </Box>

@@ -194,7 +194,8 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
     };
 
     const borderClr = isDark ? "#27272a" : "#cbd5e1";
-    const headerBg = isDark ? "#18181b" : "#f8fafc";
+    const headerBg = isDark ? "#1f2937" : "#f8fafc";
+    const stickyBg = isDark ? "#09090b" : "#ffffff";
 
     return (
         <Card
@@ -251,9 +252,10 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                 <Box
                     component="table"
                     sx={{
-                        borderCollapse: "collapse",
-                        width: "100%",
-                        minWidth: 900,
+                        borderCollapse: "separate",
+                        borderSpacing: 0,
+                        width: "max-content",
+                        minWidth: "100%",
                         fontSize: "12px",
                     }}
                 >
@@ -263,30 +265,58 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                             <Box
                                 component="th"
                                 rowSpan={2}
-                                sx={{ px: 1, py: 1, border: `1px solid ${borderClr}`, textAlign: "center", width: 38 }}
+                                sx={{
+                                    position: "sticky",
+                                    left: 0,
+                                    zIndex: 3,
+                                    bgcolor: headerBg,
+                                    borderRight: `1px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
+                                    px: 0.75,
+                                    py: 1,
+                                    textAlign: "center",
+                                    width: 38,
+                                    minWidth: 38,
+                                    boxSizing: "border-box",
+                                }}
                             >
-                                No.
-                            </Box>
-                            <Box
-                                component="th"
-                                rowSpan={2}
-                                sx={{ px: 1.25, py: 1, border: `1px solid ${borderClr}`, textAlign: "center", width: 88 }}
-                            >
-                                No. Induk
+                                No
                             </Box>
                             <Box
                                 component="th"
                                 rowSpan={2}
                                 sx={{
-                                    px: 1.5,
-                                    py: 1,
-                                    border: `1px solid ${borderClr}`,
-                                    textAlign: "left",
-                                    minWidth: 185,
                                     position: "sticky",
-                                    left: 0,
-                                    zIndex: 2,
+                                    left: 38,
+                                    zIndex: 3,
                                     bgcolor: headerBg,
+                                    borderRight: `1px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
+                                    px: 1,
+                                    py: 1,
+                                    textAlign: "left",
+                                    width: 80,
+                                    minWidth: 80,
+                                    boxSizing: "border-box",
+                                }}
+                            >
+                                NIS
+                            </Box>
+                            <Box
+                                component="th"
+                                rowSpan={2}
+                                sx={{
+                                    position: "sticky",
+                                    left: 118,
+                                    zIndex: 3,
+                                    bgcolor: headerBg,
+                                    borderRight: `1px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
+                                    px: 1.25,
+                                    py: 1,
+                                    textAlign: "left",
+                                    minWidth: 170,
+                                    boxSizing: "border-box",
                                 }}
                             >
                                 Nama Murid
@@ -294,7 +324,16 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                             <Box
                                 component="th"
                                 rowSpan={2}
-                                sx={{ px: 0.75, py: 1, border: `1px solid ${borderClr}`, textAlign: "center", width: 38 }}
+                                sx={{
+                                    borderRight: `1px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
+                                    px: 0.75,
+                                    py: 1,
+                                    textAlign: "center",
+                                    width: 38,
+                                    minWidth: 38,
+                                    boxSizing: "border-box",
+                                }}
                             >
                                 L/P
                             </Box>
@@ -304,7 +343,8 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                 sx={{
                                     px: 1,
                                     py: 0.75,
-                                    border: `1px solid ${borderClr}`,
+                                    borderRight: `1px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
                                     textAlign: "center",
                                     fontWeight: 900,
                                     letterSpacing: "0.12em",
@@ -314,10 +354,21 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                             </Box>
                             <Box
                                 component="th"
-                                colSpan={5}
-                                sx={{ px: 1, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 900 }}
+                                colSpan={6}
+                                sx={{
+                                    position: "sticky",
+                                    right: 0,
+                                    zIndex: 3,
+                                    bgcolor: headerBg,
+                                    px: 1,
+                                    py: 0.75,
+                                    borderLeft: `2px solid ${borderClr}`,
+                                    borderBottom: `1px solid ${borderClr}`,
+                                    textAlign: "center",
+                                    fontWeight: 800,
+                                }}
                             >
-                                Absen &amp; Kehadiran
+                                Total
                             </Box>
                         </Box>
 
@@ -341,10 +392,11 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                             sx={{
                                                 px: 0.5,
                                                 py: 0.6,
-                                                border: `1px solid ${borderClr}`,
+                                                borderRight: `1px solid ${borderClr}`,
+                                                borderBottom: `1px solid ${borderClr}`,
                                                 textAlign: "center",
-                                                minWidth: 36,
-                                                fontSize: "11px",
+                                                minWidth: 34,
+                                                fontSize: "10.5px",
                                                 fontWeight: 800,
                                                 bgcolor: col.meeting?.is_recorded
                                                     ? isDark
@@ -372,26 +424,39 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                     );
                                 })
                             )}
-                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 28, color: "#ca8a04" }}>
+                            <Box component="th" sx={{ position: "sticky", right: 192, zIndex: 3, bgcolor: headerBg, borderLeft: `2px solid ${borderClr}`, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.5, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", color: isDark ? "#86efac" : "#15803d" }}>
+                                H
+                            </Box>
+                            <Box component="th" sx={{ position: "sticky", right: 162, zIndex: 3, bgcolor: headerBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.5, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", color: isDark ? "#fde047" : "#a16207" }}>
                                 S
                             </Box>
-                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 28, color: "#2563eb" }}>
+                            <Box component="th" sx={{ position: "sticky", right: 132, zIndex: 3, bgcolor: headerBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.5, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", color: isDark ? "#93c5fd" : "#1d4ed8" }}>
                                 I
                             </Box>
-                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 28, color: "#dc2626" }}>
+                            <Box component="th" sx={{ position: "sticky", right: 102, zIndex: 3, bgcolor: headerBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.5, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", color: isDark ? "#fca5a5" : "#dc2626" }}>
                                 A
                             </Box>
-                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 34 }}>
+                            <Box component="th" sx={{ position: "sticky", right: 64, zIndex: 3, bgcolor: headerBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.5, width: 38, minWidth: 38, boxSizing: "border-box", textAlign: "center" }}>
                                 Jml
                             </Box>
-                            <Box component="th" sx={{ px: 0.75, py: 0.6, border: `1px solid ${borderClr}`, textAlign: "center", width: 64 }}>
-                                Hadir %
+                            <Box component="th" sx={{ position: "sticky", right: 0, zIndex: 3, bgcolor: headerBg, borderBottom: `1px solid ${borderClr}`, px: 0.5, py: 0.5, width: 64, minWidth: 64, boxSizing: "border-box", textAlign: "center" }}>
+                                % Hadir
                             </Box>
                         </Box>
                     </Box>
 
                     <Box component="tbody">
-                        {ledger.rows.map((row) => (
+                        {ledger.rows.map((row) => {
+                            const hadirCount = meetingColumns.filter((col) => {
+                                const rawVal = row.days[String(col.day)];
+                                return rawVal === "HADIR" || (!rawVal && col.isRecorded);
+                            }).length;
+                            const pct =
+                                recordedDaysCount > 0
+                                    ? Math.max(0, Math.round(((recordedDaysCount - (row.total_absent || 0)) / recordedDaysCount) * 1000) / 10)
+                                    : null;
+
+                            return (
                             <Box
                                 key={row.id_student}
                                 component="tr"
@@ -401,33 +466,82 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                     },
                                 }}
                             >
-                                <Box component="td" sx={{ px: 1, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 700 }}>
+                                <Box
+                                    component="td"
+                                    sx={{
+                                        position: "sticky",
+                                        left: 0,
+                                        zIndex: 2,
+                                        bgcolor: stickyBg,
+                                        borderRight: `1px solid ${borderClr}`,
+                                        borderBottom: `1px solid ${borderClr}`,
+                                        px: 0.75,
+                                        py: 0.75,
+                                        textAlign: "center",
+                                        width: 38,
+                                        minWidth: 38,
+                                        boxSizing: "border-box",
+                                    }}
+                                >
                                     {row.no}
                                 </Box>
-                                <Box component="td" sx={{ px: 1, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontSize: "11px" }}>
+                                <Box
+                                    component="td"
+                                    sx={{
+                                        position: "sticky",
+                                        left: 38,
+                                        zIndex: 2,
+                                        bgcolor: stickyBg,
+                                        borderRight: `1px solid ${borderClr}`,
+                                        borderBottom: `1px solid ${borderClr}`,
+                                        px: 1,
+                                        py: 0.75,
+                                        fontFamily: "monospace",
+                                        fontSize: "11.5px",
+                                        width: 80,
+                                        minWidth: 80,
+                                        boxSizing: "border-box",
+                                    }}
+                                >
                                     {row.nis}
                                 </Box>
                                 <Box
                                     component="td"
                                     sx={{
-                                        px: 1.5,
-                                        py: 0.75,
-                                        border: `1px solid ${borderClr}`,
-                                        fontWeight: 700,
                                         position: "sticky",
-                                        left: 0,
-                                        zIndex: 1,
-                                        bgcolor: isDark ? "#09090b" : "#ffffff",
+                                        left: 118,
+                                        zIndex: 2,
+                                        bgcolor: stickyBg,
+                                        borderRight: `1px solid ${borderClr}`,
+                                        borderBottom: `1px solid ${borderClr}`,
+                                        px: 1.25,
+                                        py: 0.75,
+                                        fontWeight: 600,
+                                        whiteSpace: "nowrap",
+                                        minWidth: 170,
+                                        boxSizing: "border-box",
                                     }}
                                 >
                                     {row.name}
                                 </Box>
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 700 }}>
+                                <Box
+                                    component="td"
+                                    sx={{
+                                        borderRight: `1px solid ${borderClr}`,
+                                        borderBottom: `1px solid ${borderClr}`,
+                                        px: 0.75,
+                                        py: 0.75,
+                                        textAlign: "center",
+                                        width: 38,
+                                        minWidth: 38,
+                                        boxSizing: "border-box",
+                                    }}
+                                >
                                     {row.gender}
                                 </Box>
 
                                 {meetingColumns.length === 0 ? (
-                                    <Box component="td" sx={{ px: 1, py: 0.5, border: `1px solid ${borderClr}`, textAlign: "center" }}>
+                                    <Box component="td" sx={{ px: 1, py: 0.5, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, textAlign: "center" }}>
                                         -
                                     </Box>
                                 ) : (
@@ -448,7 +562,8 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                                 sx={{
                                                     px: 0.25,
                                                     py: 0.5,
-                                                    border: `1px solid ${borderClr}`,
+                                                    borderRight: `1px solid ${borderClr}`,
+                                                    borderBottom: `1px solid ${borderClr}`,
                                                     textAlign: "center",
                                                     cursor: isAbsent ? "help" : "default",
                                                 }}
@@ -467,37 +582,53 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                                     })
                                 )}
 
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 800, color: row.sakit > 0 ? "#ca8a04" : undefined }}>
-                                    {row.sakit || ""}
+                                <Box component="td" sx={{ position: "sticky", right: 192, zIndex: 2, bgcolor: stickyBg, borderLeft: `2px solid ${borderClr}`, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.75, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" }}>
+                                    {hadirCount}
                                 </Box>
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 800, color: row.izin > 0 ? "#2563eb" : undefined }}>
-                                    {row.izin || ""}
+                                <Box component="td" sx={{ position: "sticky", right: 162, zIndex: 2, bgcolor: stickyBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.75, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fde047" : "#a16207" }}>
+                                    {row.sakit || 0}
                                 </Box>
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 800, color: row.alpa > 0 ? "#dc2626" : undefined }}>
-                                    {row.alpa || ""}
+                                <Box component="td" sx={{ position: "sticky", right: 132, zIndex: 2, bgcolor: stickyBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.75, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#93c5fd" : "#1d4ed8" }}>
+                                    {row.izin || 0}
                                 </Box>
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center", fontWeight: 900 }}>
-                                    {row.total_absent || ""}
+                                <Box component="td" sx={{ position: "sticky", right: 102, zIndex: 2, bgcolor: stickyBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.75, width: 30, minWidth: 30, boxSizing: "border-box", textAlign: "center", fontWeight: 700, color: isDark ? "#fca5a5" : "#dc2626" }}>
+                                    {row.alpa || 0}
                                 </Box>
-                                <Box component="td" sx={{ px: 0.75, py: 0.75, border: `1px solid ${borderClr}`, textAlign: "center" }}>
-                                    {(() => {
-                                        const pct = denomForPct > 0 ? Math.max(0, Math.round(((denomForPct - row.total_absent) / denomForPct) * 100)) : 100;
-                                        return (
-                                            <Typography
-                                                component="span"
-                                                sx={{
-                                                    fontWeight: 800,
-                                                    fontSize: "11px",
-                                                    color: pct < 95 ? "#dc2626" : "#15803d",
-                                                }}
-                                            >
-                                                {pct}%
-                                            </Typography>
-                                        );
-                                    })()}
+                                <Box component="td" sx={{ position: "sticky", right: 64, zIndex: 2, bgcolor: stickyBg, borderRight: `1px solid ${borderClr}`, borderBottom: `1px solid ${borderClr}`, py: 0.75, width: 38, minWidth: 38, boxSizing: "border-box", textAlign: "center", fontWeight: 800 }}>
+                                    {row.total_absent || 0}
+                                </Box>
+                                <Box
+                                    component="td"
+                                    sx={{
+                                        position: "sticky",
+                                        right: 0,
+                                        zIndex: 2,
+                                        bgcolor: stickyBg,
+                                        borderBottom: `1px solid ${borderClr}`,
+                                        px: 0.5,
+                                        py: 0.75,
+                                        width: 64,
+                                        minWidth: 64,
+                                        boxSizing: "border-box",
+                                        textAlign: "center",
+                                        fontWeight: 800,
+                                        color:
+                                            pct === null
+                                                ? undefined
+                                                : pct < 95
+                                                ? isDark
+                                                    ? "#fca5a5"
+                                                    : "#dc2626"
+                                                : isDark
+                                                ? "#86efac"
+                                                : "#15803d",
+                                    }}
+                                >
+                                    {pct === null ? "-" : `${pct}%`}
                                 </Box>
                             </Box>
-                        ))}
+                            );
+                        })}
                     </Box>
                 </Box>
             </Box>
