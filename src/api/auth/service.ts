@@ -6,6 +6,7 @@ import type {
   EmployeeLoginRequestModel,
   StudentLoginRequestModel,
   ParentLoginRequestModel,
+  PklLoginRequestModel,
   SelectRoleRequestModel,
   AuthResponseModel,
   SelectRoleResponseModel,
@@ -99,6 +100,33 @@ export default class AuthService {
       }
     } catch (err: any) {
       callback.onError({ message: err?.message || "Gagal melakukan login orang tua" });
+    }
+    if (callback.onFullfilled) callback.onFullfilled();
+  }
+
+  async loginPkl(
+    data: PklLoginRequestModel,
+    callback: FetchCallback<AuthResponseModel>
+  ) {
+    try {
+      const res = await this.service.POST<AuthResponseModel>(
+        `${this.basePath}/pkl/login`,
+        data
+      );
+      if (res.status === "SUCCESS" || res.status_code === 200) {
+        this.saveTokensAndUser(res.data);
+        callback.onSuccess(res.data);
+      } else {
+        callback.onError({ message: res.message, detail: res.details });
+      }
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      callback.onError({
+        message:
+          (typeof detail === "string" ? detail : null) ||
+          err?.message ||
+          "Gagal melakukan login pembimbing PKL / IDUKA",
+      });
     }
     if (callback.onFullfilled) callback.onFullfilled();
   }

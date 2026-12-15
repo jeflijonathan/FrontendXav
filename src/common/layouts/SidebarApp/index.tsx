@@ -20,6 +20,7 @@ import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 import CoPresentIcon from "@mui/icons-material/CoPresent";
 import DescriptionIcon from "@mui/icons-material/Description";
 import SportsSoccerIcon from "@mui/icons-material/SportsSoccer";
+import WorkIcon from "@mui/icons-material/Work";
 const SidebarApp = () => {
   const { isSidebarOpen, handleSidebarToggle } = useSidebarStore();
   const { user, activeRole, logout } = useAuthStore();
@@ -33,6 +34,7 @@ const SidebarApp = () => {
         false));
 
   const isParent = hasSidebarRole(["orang_tua", "parent"]);
+  const isPembimbingIduka = hasSidebarRole(["pembimbing_iduka"]);
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
   const canAccessAcademicScore = hasSidebarRole(["guru"]);
   const canAccessRapor = hasSidebarRole([
@@ -76,6 +78,16 @@ const SidebarApp = () => {
   const isSiswaEkstra = hasSidebarRole(["siswa", "student"]);
   const isGuruEkstra = hasSidebarRole(["guru", "teacher"]);
   const isKurikulumEkstra = hasSidebarRole(["kurikulum", "waka_kurikulum", "admin", "superadmin"]);
+  const canAccessPklMenu = hasSidebarRole([
+    "tu",
+    "kurikulum",
+    "waka_kurikulum",
+    "guru_pembimbing",
+    "kesiswaan",
+    "kepala_sekolah",
+    "admin",
+    "superadmin",
+  ]);
 
   const ekstraSubItems = [
     ...(isSiswaEkstra
@@ -139,6 +151,19 @@ const SidebarApp = () => {
           subItems: [{ label: "Surat Izin Siswa", href: "/surat-izin" }],
         },
       ]
+    : isPembimbingIduka
+    ? [
+        {
+          icon: <DashboardIcon fontSize="small" />,
+          label: "Dashboard",
+          href: "/dashboard",
+        },
+        {
+          icon: <SettingsIcon fontSize="small" />,
+          label: "Pengaturan",
+          subItems: [{ label: "Profile", href: "/dashboard-profile" }],
+        },
+      ]
     : [
     {
       icon: <DashboardIcon fontSize="small" />,
@@ -200,6 +225,17 @@ const SidebarApp = () => {
             icon: <SportsSoccerIcon fontSize="small" />,
             label: "Ekstrakurikuler",
             subItems: ekstraSubItems,
+          },
+        ]
+      : []),
+    ...(canAccessPklMenu
+      ? [
+          {
+            icon: <WorkIcon fontSize="small" />,
+            label: "PKL",
+            subItems: [
+              { label: "Registrasi", href: "/pkl/registrasi" },
+            ],
           },
         ]
       : []),

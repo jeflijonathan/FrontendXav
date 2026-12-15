@@ -115,10 +115,15 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
     return (
         <BaseCard
             noPadding
-            headerSx={{ py: 1.25, px: 2, backgroundColor: '#fcfcfd' }}
+            headerSx={{
+                py: 1.25,
+                px: 2,
+                backgroundColor: (theme: any) =>
+                    theme.palette.mode === 'dark' ? '#18181b' : '#fcfcfd',
+            }}
             title={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, letterSpacing: '0.04em' }}>
+                    <Typography variant="subtitle2" color="text.primary" sx={{ fontWeight: 800, letterSpacing: '0.04em' }}>
                         {day.toUpperCase()}
                     </Typography>
                     <Chip

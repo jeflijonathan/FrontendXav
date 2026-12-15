@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { AnnouncementResponseModel } from "@api/announcement/model";
+import AnnouncementService from "@api/announcement";
 import moment from "moment";
 
 export type NotificationType = "success" | "error" | "warning" | "info";
@@ -29,6 +30,9 @@ interface NotificationStore {
 
     // Persistent Notification Menu / Dropdown Items
     systemNotifications: SystemNotificationItem[];
+    readNotificationKeys: string[];
+    hasLoadedReadKeys: boolean;
+    fetchReadNotificationKeys: () => Promise<void>;
     addSystemNotification: (item: Omit<SystemNotificationItem, "id" | "read">) => void;
     markSystemNotificationAsRead: (id: string) => void;
     markAllSystemNotificationsAsRead: () => void;
@@ -36,13 +40,7 @@ interface NotificationStore {
     clearSystemNotifications: () => void;
 }
 
-const getSavedNotifications = (): SystemNotificationItem[] => {
-    return [];
-};
-
-const saveNotifications = (_items: SystemNotificationItem[]) => {
-    // In-memory store; tidak disimpan ke LocalStorage
-};
+const announcementService = new AnnouncementService();
 
 const useNotificationStore = create<NotificationStore>((set, get) => ({
     notifications: [],
@@ -63,7 +61,21 @@ const useNotificationStore = create<NotificationStore>((set, get) => ({
         }));
     },
 
-    systemNotifications: getSavedNotifications(),
+    systemNotifications: [],
+    readNotificationKeys: [],
+    hasLoadedReadKeys: false,
+
+    fetchReadNotificationKeys: async () => {
+        const keys = await announcementService.getReadNotificationKeys();
+        const keySet = new Set(keys);
+        set((state) => ({
+            readNotificationKeys: keys,
+            hasLoadedReadKeys: true,
+            systemNotifications: state.systemNotifications.map((n) =>
+                keySet.has(n.id) ? { ...n, read: true } : n
+            ),
+        }));
+    },
 
     addSystemNotification: (item) => {
         const newItem: SystemNotificationItem = {
@@ -71,32 +83,42 @@ const useNotificationStore = create<NotificationStore>((set, get) => ({
             id: `custom-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
             read: false,
         };
-        const updated = [newItem, ...get().systemNotifications];
-        saveNotifications(updated);
-        set({ systemNotifications: updated });
+        set((state) => ({ systemNotifications: [newItem, ...state.systemNotifications] }));
     },
 
     markSystemNotificationAsRead: (id) => {
+        const readSet = new Set(get().readNotificationKeys);
+        readSet.add(id);
         const updated = get().systemNotifications.map((n) =>
             n.id === id ? { ...n, read: true } : n
         );
-        saveNotifications(updated);
-        set({ systemNotifications: updated });
+        set({
+            systemNotifications: updated,
+            readNotificationKeys: Array.from(readSet),
+        });
+        announcementService.markNotificationsAsRead([id]);
     },
 
     markAllSystemNotificationsAsRead: () => {
+        const allIds = get().systemNotifications.map((n) => n.id);
+        const readSet = new Set([...get().readNotificationKeys, ...allIds]);
         const updated = get().systemNotifications.map((n) => ({ ...n, read: true }));
-        saveNotifications(updated);
-        set({ systemNotifications: updated });
+        set({
+            systemNotifications: updated,
+            readNotificationKeys: Array.from(readSet),
+        });
+        if (allIds.length > 0) {
+            announcementService.markNotificationsAsRead(allIds);
+        }
     },
 
     clearSystemNotifications: () => {
-        saveNotifications([]);
-        set({ systemNotifications: [] });
+        set({ systemNotifications: [], readNotificationKeys: [], hasLoadedReadKeys: false });
     },
 
     syncAnnouncementsToNotifications: (announcements: AnnouncementResponseModel[]) => {
         const current = get().systemNotifications;
+        const readSet = new Set(get().readNotificationKeys);
         const currentIds = new Set(current.map((c) => c.id));
         const newItems: SystemNotificationItem[] = [];
 
@@ -120,7 +142,7 @@ const useNotificationStore = create<NotificationStore>((set, get) => ({
                         : "Pengumuman baru telah diterbitkan untuk seluruh civitas akademika.",
                     type: "announcement",
                     timestamp: dateStr,
-                    read: false,
+                    read: readSet.has(notifId),
                     announcementId: item.id_announcement,
                     url_drive: item.url_drive,
                 });
@@ -135,7 +157,7 @@ const useNotificationStore = create<NotificationStore>((set, get) => ({
                     message: `Email broadcast pengumuman "${item.title}" telah disiarkan ke seluruh email Siswa & Guru.`,
                     type: "email",
                     timestamp: dateStr,
-                    read: false,
+                    read: readSet.has(emailNotifId),
                     announcementId: item.id_announcement,
                     url_drive: item.url_drive,
                 });
@@ -144,7 +166,6 @@ const useNotificationStore = create<NotificationStore>((set, get) => ({
 
         if (newItems.length > 0) {
             const merged = [...newItems, ...current];
-            saveNotifications(merged);
             set({ systemNotifications: merged });
         }
     },

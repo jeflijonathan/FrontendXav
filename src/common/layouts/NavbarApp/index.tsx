@@ -25,16 +25,29 @@ import {
   Button,
   Divider,
   Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  CircularProgress,
+  TextField,
+  InputAdornment,
 } from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
 import useSidebarStore from "../../store/useSidebarStore";
 import useAuthStore from "../../store/useAuthStore";
-import useNotificationStore from "../../store/useNotificationStore";
+import useNotificationStore, { type SystemNotificationItem } from "../../store/useNotificationStore";
 import { ThemeToggle } from "../../components/Theme";
 import RoleSelectionDialog from "@components/Auth/RoleSelectionDialog";
 import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 import AuthService from "@api/auth/service";
+import AnnouncementService from "@api/announcement";
+import type { AnnouncementResponseModel } from "@api/announcement/model";
+import GoogleDrivePreview from "@components/GoogleDrivePreview/GoogleDrivePreview";
+import moment from "moment";
 
 const NavbarApp = () => {
   const theme = useTheme();
@@ -59,9 +72,16 @@ const NavbarApp = () => {
   }, [user?.id]);
   const {
     systemNotifications,
+    fetchReadNotificationKeys,
     markSystemNotificationAsRead,
     markAllSystemNotificationsAsRead,
   } = useNotificationStore();
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchReadNotificationKeys();
+    }
+  }, [user?.id, fetchReadNotificationKeys]);
   const navigate = useNavigate();
 
   // Mode Tampilan Notifikasi: 'drawer' (Versi 2 - Panel Samping Kanan) atau 'popover' (Versi 1 - Dropdown Menu)
@@ -69,6 +89,49 @@ const NavbarApp = () => {
 
   const [notifAnchorEl, setNotifAnchorEl] = useState<null | HTMLElement>(null);
   const [isNotifDrawerOpen, setIsNotifDrawerOpen] = useState(false);
+
+  const [selectedNotif, setSelectedNotif] = useState<SystemNotificationItem | null>(null);
+  const [selectedAnnouncementDetail, setSelectedAnnouncementDetail] = useState<AnnouncementResponseModel | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  const [allAnnouncementsOpen, setAllAnnouncementsOpen] = useState(false);
+  const [allAnnouncements, setAllAnnouncements] = useState<AnnouncementResponseModel[]>([]);
+  const [allAnnouncementsLoading, setAllAnnouncementsLoading] = useState(false);
+  const [announcementSearch, setAnnouncementSearch] = useState("");
+
+  const handleOpenNotifDetail = (notif: SystemNotificationItem) => {
+    markSystemNotificationAsRead(notif.id);
+    setSelectedNotif(notif);
+    setSelectedAnnouncementDetail(null);
+    if (notif.announcementId) {
+      setDetailLoading(true);
+      const svc = new AnnouncementService();
+      svc.getAnnouncementByIdRequest(notif.announcementId, {
+        onSuccess: (res: any) => {
+          setSelectedAnnouncementDetail(res || null);
+        },
+        onError: () => {},
+        onFullfilled: () => setDetailLoading(false),
+      });
+    }
+  };
+
+  const handleOpenAllAnnouncements = () => {
+    setAllAnnouncementsOpen(true);
+    setAllAnnouncementsLoading(true);
+    const svc = new AnnouncementService();
+    svc.fetchAnnouncementRequest(
+      {
+        onSuccess: (res: any) => {
+          const list = Array.isArray(res?.data) ? res.data : [];
+          setAllAnnouncements(list.filter((item: AnnouncementResponseModel) => item.status === 1));
+        },
+        onError: () => {},
+        onFullfilled: () => setAllAnnouncementsLoading(false),
+      },
+      { params: { limit: 50 } }
+    );
+  };
 
   const toggleNotifMode = (mode: "drawer" | "popover") => {
     setNotifMode(mode);
@@ -244,9 +307,7 @@ const NavbarApp = () => {
                 <Box
                   key={notif.id}
                   onClick={() => {
-                    markSystemNotificationAsRead(notif.id);
-                    navigate("/announcements");
-                    handleCloseNotif();
+                    handleOpenNotifDetail(notif);
                   }}
                   sx={{
                     p: 1.5,
@@ -371,8 +432,7 @@ const NavbarApp = () => {
               fullWidth
               size="small"
               onClick={() => {
-                navigate("/announcements");
-                handleCloseNotif();
+                handleOpenAllAnnouncements();
               }}
               endIcon={<ArrowForwardIcon sx={{ fontSize: 14 }} />}
               sx={{ textTransform: "none", fontWeight: 700, fontSize: "12px", color: isDark ? "#60a5fa" : undefined }}
@@ -510,9 +570,7 @@ const NavbarApp = () => {
                 <Box
                   key={notif.id}
                   onClick={() => {
-                    markSystemNotificationAsRead(notif.id);
-                    navigate("/announcements");
-                    handleCloseNotif();
+                    handleOpenNotifDetail(notif);
                   }}
                   sx={{
                     p: 2,
@@ -644,8 +702,7 @@ const NavbarApp = () => {
               variant="contained"
               size="medium"
               onClick={() => {
-                navigate("/announcements");
-                handleCloseNotif();
+                handleOpenAllAnnouncements();
               }}
               endIcon={<ArrowForwardIcon />}
               sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
@@ -654,6 +711,248 @@ const NavbarApp = () => {
             </Button>
           </Box>
         </Drawer>
+
+        {/* Dialog Detail Notifikasi / Pengumuman (Tanpa Pindah Halaman) */}
+        <Dialog
+          open={Boolean(selectedNotif)}
+          onClose={() => {
+            setSelectedNotif(null);
+            setSelectedAnnouncementDetail(null);
+          }}
+          maxWidth="sm"
+          fullWidth
+          PaperProps={{
+            sx: {
+              borderRadius: 3,
+              bgcolor: isDark ? "#18181b" : "#ffffff",
+              border: isDark ? "1px solid #27272a" : "1px solid #e2e8f0",
+            },
+          }}
+        >
+          <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pb: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              {selectedNotif?.type === "email" ? (
+                <EmailIcon color="warning" fontSize="small" />
+              ) : (
+                <CampaignIcon color="primary" fontSize="small" />
+              )}
+              <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
+                {selectedAnnouncementDetail?.title || selectedNotif?.title || "Detail Pengumuman"}
+              </Typography>
+            </Box>
+            <IconButton
+              size="small"
+              onClick={() => {
+                setSelectedNotif(null);
+                setSelectedAnnouncementDetail(null);
+              }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </DialogTitle>
+          <Divider />
+          <DialogContent sx={{ pt: 2 }}>
+            {detailLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                <CircularProgress size={26} />
+              </Box>
+            ) : (
+              <Stack spacing={2}>
+                <Typography variant="caption" color="text.secondary">
+                  {selectedAnnouncementDetail?.created_at
+                    ? moment(selectedAnnouncementDetail.created_at).format("D MMM YYYY, HH:mm")
+                    : selectedNotif?.timestamp}
+                </Typography>
+                {selectedAnnouncementDetail?.description ? (
+                  <Box
+                    sx={{
+                      fontSize: "14px",
+                      lineHeight: 1.65,
+                      color: isDark ? "#e4e4e7" : "#1e293b",
+                      "& p": { m: 0, mb: 1 },
+                    }}
+                    dangerouslySetInnerHTML={{ __html: selectedAnnouncementDetail.description }}
+                  />
+                ) : (
+                  <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", lineHeight: 1.65 }}>
+                    {selectedNotif?.message}
+                  </Typography>
+                )}
+                {(selectedAnnouncementDetail?.url_drive || selectedNotif?.url_drive) && (
+                  <Box sx={{ pt: 1 }}>
+                    <GoogleDrivePreview
+                      url={selectedAnnouncementDetail?.url_drive || selectedNotif?.url_drive || ""}
+                    />
+                  </Box>
+                )}
+              </Stack>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 2 }}>
+            {(selectedAnnouncementDetail?.url_drive || selectedNotif?.url_drive) && (
+              <Button
+                size="small"
+                variant="outlined"
+                endIcon={<OpenInNewIcon fontSize="small" />}
+                href={selectedAnnouncementDetail?.url_drive || selectedNotif?.url_drive || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+              >
+                Buka Lampiran
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              size="small"
+              onClick={() => {
+                setSelectedNotif(null);
+                setSelectedAnnouncementDetail(null);
+              }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+            >
+              Tutup
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Dialog Semua Pengumuman (Langsung di Pop-up Tanpa Pindah Halaman) */}
+        <Dialog
+          open={allAnnouncementsOpen}
+          onClose={() => setAllAnnouncementsOpen(false)}
+          maxWidth="md"
+          fullWidth
+          PaperProps={{
+            sx: {
+              borderRadius: 3,
+              bgcolor: isDark ? "#18181b" : "#ffffff",
+              border: isDark ? "1px solid #27272a" : "1px solid #e2e8f0",
+              maxHeight: "85vh",
+            },
+          }}
+        >
+          <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", pb: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <CampaignIcon color="primary" />
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                Semua Pengumuman
+              </Typography>
+            </Box>
+            <IconButton size="small" onClick={() => setAllAnnouncementsOpen(false)}>
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </DialogTitle>
+          <Divider />
+          <DialogContent sx={{ pt: 2 }}>
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Cari judul atau isi pengumuman..."
+              value={announcementSearch}
+              onChange={(e) => setAnnouncementSearch(e.target.value)}
+              sx={{ mb: 2 }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+
+            {allAnnouncementsLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+                <CircularProgress size={30} />
+              </Box>
+            ) : (
+              <Stack spacing={1.5}>
+                {allAnnouncements
+                  .filter((item) => {
+                    const q = announcementSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      item.title?.toLowerCase().includes(q) ||
+                      item.description?.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((item) => (
+                    <Box
+                      key={item.id_announcement}
+                      onClick={() => {
+                        const notifId = `announcement-${item.id_announcement}`;
+                        markSystemNotificationAsRead(notifId);
+                        setSelectedNotif({
+                          id: notifId,
+                          title: item.title,
+                          message: item.description || "",
+                          type: "announcement",
+                          timestamp: item.created_at
+                            ? moment(item.created_at).format("D MMM YYYY, HH:mm")
+                            : "Hari ini",
+                          read: true,
+                          announcementId: item.id_announcement,
+                          url_drive: item.url_drive,
+                        });
+                        setSelectedAnnouncementDetail(item);
+                      }}
+                      sx={{
+                        p: 2,
+                        borderRadius: 2.5,
+                        cursor: "pointer",
+                        border: "1px solid",
+                        borderColor: isDark ? "#27272a" : "#e2e8f0",
+                        bgcolor: isDark ? "#141416" : "#f8fafc",
+                        transition: "all 0.15s ease",
+                        "&:hover": { borderColor: "#3b82f6", bgcolor: isDark ? "#1f1f23" : "#eff6ff" },
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                          {item.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                          {item.created_at ? moment(item.created_at).format("D MMM YYYY") : "-"}
+                        </Typography>
+                      </Stack>
+                      {item.description && (
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{
+                            mt: 0.75,
+                            display: "-webkit-box",
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden",
+                            fontSize: "13px",
+                          }}
+                        >
+                          {item.description.replace(/<[^>]+>/g, "")}
+                        </Typography>
+                      )}
+                    </Box>
+                  ))}
+                {allAnnouncements.length === 0 && (
+                  <Typography variant="body2" color="text.secondary" align="center" sx={{ py: 4 }}>
+                    Belum ada pengumuman yang dipublikasikan.
+                  </Typography>
+                )}
+              </Stack>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, py: 1.5 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => setAllAnnouncementsOpen(false)}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+            >
+              Tutup
+            </Button>
+          </DialogActions>
+        </Dialog>
 
         {/* User Info & Avatar */}
         {user ? (

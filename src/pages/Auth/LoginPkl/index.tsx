@@ -1,21 +1,55 @@
 import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useSnackbar } from "notistack";
 import { StitchAuthShell } from "@components/Stitch/PortalChrome";
+import AuthService from "@api/auth/service";
+import useAuthStore from "@common/store/useAuthStore";
 import pklIllustration from "../../../assets/stitch/stitch_asset_5.png";
 
 export const LoginPkl: React.FC = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { enqueueSnackbar } = useSnackbar();
+  const { setUser, setActiveRole, setIsRoleModalOpen } = useAuthStore();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
-      setFeedback("Mohon lengkapi Username / Email dan Kata Sandi PKL Anda.");
+      setErrorMsg("Mohon lengkapi Username / Email dan Kata Sandi PKL Anda.");
       return;
     }
-    setFeedback(
-      "Portal PKL sedang dalam tahap integrasi. Hubungi koordinator PKL SMK Xaverius Palembang untuk aktivasi akun."
+
+    setIsLoading(true);
+    setErrorMsg(null);
+    const authService = new AuthService();
+
+    await authService.loginPkl(
+      { username: username.trim(), password },
+      {
+        onSuccess: (res) => {
+          setIsLoading(false);
+          setUser(res.user);
+          setActiveRole("pembimbing_iduka");
+          setIsRoleModalOpen(false);
+          enqueueSnackbar("Login Pembimbing PKL / IDUKA berhasil!", { variant: "success" });
+
+          const from = (location.state as any)?.from?.pathname || "/dashboard";
+          navigate(from, { replace: true });
+        },
+        onError: (err) => {
+          setIsLoading(false);
+          const msg =
+            err?.message || "Gagal masuk. Periksa kembali username/email dan kata sandi.";
+          setErrorMsg(msg);
+          enqueueSnackbar(msg, { variant: "error" });
+        },
+      }
     );
   };
 
@@ -88,18 +122,21 @@ export const LoginPkl: React.FC = () => {
           </div>
         </div>
 
-        {feedback && (
-          <div className="rounded-lg px-4 py-3 text-[14px] bg-[#eff4ff] border border-[#c4c6cf] text-[#0b1c30]">
-            {feedback}
+        {errorMsg && (
+          <div className="rounded-lg px-4 py-3 text-[14px] bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-300">
+            {errorMsg}
           </div>
         )}
 
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2b4e] dark:bg-[#fdba45] dark:text-[#001631] dark:hover:bg-[#ffdeae] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] active:scale-[0.99] transition-all duration-200 shadow-sm cursor-pointer"
+          disabled={isLoading}
+          className="w-full inline-flex items-center justify-center gap-2 bg-[#0d2b4e] dark:bg-[#fdba45] dark:text-[#001631] dark:hover:bg-[#ffdeae] text-white text-[14px] font-semibold py-3.5 px-6 rounded-lg hover:bg-[#001631] active:scale-[0.99] transition-all duration-200 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <span>Masuk</span>
-          <span className="material-symbols-outlined text-[20px]">login</span>
+          <span>{isLoading ? "Memproses..." : "Masuk"}</span>
+          <span className="material-symbols-outlined text-[18px]">
+            {isLoading ? "hourglass_top" : "login"}
+          </span>
         </button>
       </form>
     </StitchAuthShell>

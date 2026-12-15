@@ -67,5 +67,29 @@ class AnnouncementService {
         }
         callback.onFullfilled && callback.onFullfilled();
     }
+
+    async getReadNotificationKeys(): Promise<string[]> {
+        try {
+            const res = await this.baseAPI.GET<{ read_keys: string[] }>(
+                `${this.basePath}/notifications/read`
+            );
+            return Array.isArray(res?.data?.read_keys) ? res.data.read_keys : [];
+        } catch {
+            return [];
+        }
+    }
+
+    async markNotificationsAsRead(notificationKeys: string[]): Promise<string[]> {
+        try {
+            if (!notificationKeys.length) return [];
+            const res = await this.baseAPI.POST<{ read_keys: string[] }>(
+                `${this.basePath}/notifications/read`,
+                { notification_keys: notificationKeys }
+            );
+            return Array.isArray(res?.data?.read_keys) ? res.data.read_keys : notificationKeys;
+        } catch {
+            return [];
+        }
+    }
 }
 export default AnnouncementService

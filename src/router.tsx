@@ -12,6 +12,7 @@ import DashboardEmployee from "@pages/dashboardEmployee";
 import DashboardStudent from "@pages/dashboardStudent";
 import DashboardParent from "@pages/dashboardParent";
 import DashboardInternshipSupervisor from "@pages/dashboardInternshipSupervisor";
+import DashboardPklRegistrasi from "@pages/dashboardPklRegistrasi";
 import DashboardAnnouncement from "@pages/dashboardAnnouncement";
 import DashboardUploadFile from "@pages/dashboardUploadFile";
 import DashboardRosterJam from "@pages/dashboardRosterJam";
@@ -109,6 +110,25 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["TU", "kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
             <DashboardInternshipSupervisor />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/registrasi",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+            ]}
+          >
+            <DashboardPklRegistrasi />
           </ProtectedRoute>
         ),
       },

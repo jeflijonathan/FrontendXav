@@ -1,8 +1,11 @@
 import { API } from "../index";
 import type { FetchCallback } from "@common/types";
 import type {
+    CreateInternshipRegistrationRequest,
     CreateInternshipSupervisorRequest,
+    InternshipRegistrationModel,
     InternshipSupervisorModel,
+    UpdateInternshipRegistrationRequest,
     UpdateInternshipSupervisorRequest,
 } from "./model";
 
@@ -78,5 +81,44 @@ export default class InternshipSupervisorService {
             callback.onError({ message: err?.message || "Gagal menghapus data pembimbing PKL" });
         }
         callback.onFullfilled?.();
+    }
+
+    async getRegistrations(params?: {
+        id_school_information?: string;
+        search?: string;
+    }): Promise<InternshipRegistrationModel[]> {
+        const query: Record<string, string> = {};
+        if (params?.id_school_information) query.id_school_information = params.id_school_information;
+        if (params?.search) query.search = params.search;
+        const res = await this.service.GET<InternshipRegistrationModel[]>(
+            `${this.basePath}/registrations`,
+            query
+        );
+        return Array.isArray(res?.data) ? res.data : [];
+    }
+
+    async createRegistration(
+        payload: CreateInternshipRegistrationRequest
+    ): Promise<InternshipRegistrationModel> {
+        const res = await this.service.POST<InternshipRegistrationModel>(
+            `${this.basePath}/registrations`,
+            payload
+        );
+        return res.data;
+    }
+
+    async updateRegistration(
+        id: string,
+        payload: UpdateInternshipRegistrationRequest
+    ): Promise<InternshipRegistrationModel> {
+        const res = await this.service.PUT<InternshipRegistrationModel>(
+            `${this.basePath}/registrations/${id}`,
+            payload
+        );
+        return res.data;
+    }
+
+    async deleteRegistration(id: string): Promise<void> {
+        await this.service.DELETE(`${this.basePath}/registrations/${id}`);
     }
 }
