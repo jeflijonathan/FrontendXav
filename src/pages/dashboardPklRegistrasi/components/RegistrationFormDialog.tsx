@@ -118,11 +118,16 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
 
     const handleSaveStudentInline = async () => {
         if (!selectedStudent) return;
+        const cleanNik = studentNik.trim();
+        if (cleanNik && !/^\d{16}$/.test(cleanNik)) {
+            snackbar.error("NIK harus 16 digit angka.");
+            return;
+        }
         setSavingStudent(true);
         await studentService.update(
             selectedStudent.id,
             {
-                nik: (studentNik.trim() || null) as any,
+                nik: (cleanNik || null) as any,
                 blood_type: (studentBloodType || null) as any,
                 phone_number: (studentPhone.trim() || null) as any,
                 birth_place: (studentBirthPlace.trim() || null) as any,
@@ -311,6 +316,12 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                                                 label="NIK"
                                                 value={studentNik}
                                                 slotProps={{ htmlInput: { maxLength: 16 } }}
+                                                error={Boolean(studentNik.trim() && !/^\d{16}$/.test(studentNik.trim()))}
+                                                helperText={
+                                                    studentNik.trim() && !/^\d{16}$/.test(studentNik.trim())
+                                                        ? "NIK harus tepat 16 digit angka"
+                                                        : undefined
+                                                }
                                                 onChange={(e) =>
                                                     setStudentNik(e.target.value.replace(/\D/g, "").slice(0, 16))
                                                 }

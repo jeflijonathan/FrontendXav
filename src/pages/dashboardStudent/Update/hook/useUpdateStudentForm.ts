@@ -8,7 +8,13 @@ const UpdateStudentValidations = zodResolver(
     z.object({
         nis: z.string().optional(),
         nisn: z.string().optional(),
-        nik: z.string().optional().nullable(),
+        nik: z
+            .string()
+            .optional()
+            .nullable()
+            .refine((val) => !val || /^\d{16}$/.test(val), {
+                message: "NIK harus tepat 16 digit angka",
+            }),
         first_name: z.string().optional(),
         last_name: z.string().optional(),
         email: z.string().optional().refine(val => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {

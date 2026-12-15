@@ -45,7 +45,12 @@ export const CreateStudentValidations = zodResolver(
             .min(1, { message: "NISN wajib diisi" })
             .length(10, { message: "NISN harus tepat 10 digit" })
             .regex(/^\d{10}$/, { message: "NISN harus berupa 10 digit angka" }),
-        nik: z.string().optional(),
+        nik: z
+            .string()
+            .optional()
+            .refine((val) => !val || /^\d{16}$/.test(val), {
+                message: "NIK harus tepat 16 digit angka",
+            }),
         first_name: z.string().min(1, { message: "Nama depan wajib diisi" }),
         last_name: z.string().min(1, { message: "Nama belakang wajib diisi" }),
         email: z.string()
