@@ -45,12 +45,12 @@ const renderCellSymbol = (
                 component="span"
                 sx={{
                     fontWeight: 900,
-                    fontSize: "15px",
+                    fontSize: "11px",
                     lineHeight: 1,
                     color: isDark ? "#86efac" : "#15803d",
                 }}
             >
-                •
+                H
             </Typography>
         );
     }
@@ -220,9 +220,17 @@ export const DailyLedgerTable: React.FC<DailyLedgerTableProps> = ({
                     gap: 1.5,
                 }}
             >
-                <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? "#cbd5e1" : "#334155" }}>
-                    Arahkan kursor ke sel <strong>S / I / A</strong> untuk melihat keterangan alasan tidak masuk.
-                </Typography>
+                <Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center">
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: isDark ? "#cbd5e1" : "#334155" }}>
+                        Keterangan: <strong style={{ color: isDark ? "#86efac" : "#15803d" }}>H = Hadir</strong> •{" "}
+                        <strong style={{ color: isDark ? "#fde047" : "#a16207" }}>S = Sakit</strong> •{" "}
+                        <strong style={{ color: isDark ? "#93c5fd" : "#1d4ed8" }}>I = Izin</strong> •{" "}
+                        <strong style={{ color: isDark ? "#fca5a5" : "#b91c1c" }}>A = Alpa</strong>
+                    </Typography>
+                    <Typography variant="caption" sx={{ color: isDark ? "#94a3b8" : "#64748b" }}>
+                        (Arahkan kursor ke sel S / I / A untuk melihat alasan)
+                    </Typography>
+                </Stack>
                 <Stack direction="row" spacing={1} alignItems="center">
                     <Chip
                         size="small"

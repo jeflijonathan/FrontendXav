@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
     Box,
     Card,
@@ -83,6 +83,14 @@ export const DailyAttendanceView: React.FC = () => {
     );
 
     const canEdit = state.isPiketOrStaff || state.isPengurusKelas;
+    const effectiveTab: DailyAttendanceTab =
+        !canEdit && state.activeTab === "input" ? "ledger" : state.activeTab;
+
+    useEffect(() => {
+        if (!canEdit && !state.isLoadingMeetings && state.activeTab === "input") {
+            setState({ activeTab: "ledger" });
+        }
+    }, [canEdit, state.isLoadingMeetings, state.activeTab, setState]);
 
     const inputMeetingOptions = useMemo(
         () => (filteredMeetings.length > 0 ? filteredMeetings : state.meetings),
@@ -278,7 +286,7 @@ export const DailyAttendanceView: React.FC = () => {
                 <>
                     <Box sx={{ mb: 2 }}>
                         <Tabs
-                            value={state.activeTab}
+                            value={effectiveTab}
                             onChange={(_, val) =>
                                 setState({ activeTab: val as DailyAttendanceTab })
                             }
@@ -306,12 +314,14 @@ export const DailyAttendanceView: React.FC = () => {
                                 },
                             }}
                         >
-                            <Tab
-                                value="input"
-                                icon={<HowToRegIcon sx={{ fontSize: 17 }} />}
-                                iconPosition="start"
-                                label="Input Kehadiran Harian"
-                            />
+                            {canEdit && (
+                                <Tab
+                                    value="input"
+                                    icon={<HowToRegIcon sx={{ fontSize: 17 }} />}
+                                    iconPosition="start"
+                                    label="Input Kehadiran Harian"
+                                />
+                            )}
                             <Tab
                                 value="cards"
                                 icon={<ViewAgendaIcon sx={{ fontSize: 17 }} />}
@@ -327,7 +337,7 @@ export const DailyAttendanceView: React.FC = () => {
                         </Tabs>
                     </Box>
 
-                    {state.activeTab === "input" ? (
+                    {effectiveTab === "input" ? (
                         <Stack spacing={2}>
                             <Card
                                 variant="outlined"

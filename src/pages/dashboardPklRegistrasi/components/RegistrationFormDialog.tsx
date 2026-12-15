@@ -107,7 +107,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
             setStatus("Aktif");
             setNotes("");
         }
-    }, [isOpen, editingItem, defaultSchoolInfoId]);
+    }, [isOpen, editingItem?.id]);
 
     const selectedStudent = students.find((s) => s.id === idStudent) || null;
     const selectedSupervisor = supervisors.find((s) => s.id === idSupervisor) || null;

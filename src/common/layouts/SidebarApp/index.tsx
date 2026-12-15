@@ -50,7 +50,6 @@ const SidebarApp = () => {
   ]);
   const canAccessAttendance = hasSidebarRole(["guru", "siswa", "student"]);
   const hideBukuIndukMenu = hasSidebarRole([
-    "pengurus_kelas",
     "guru",
     "teacher",
   ]);
