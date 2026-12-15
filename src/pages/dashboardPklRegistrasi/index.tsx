@@ -128,6 +128,7 @@ const DashboardPklRegistrasi: React.FC = () => {
         start_date: string;
         end_date: string;
         pembimbing_iduka: string;
+        id_guru?: string;
         status: string;
         notes?: string;
     }) => {
@@ -138,6 +139,7 @@ const DashboardPklRegistrasi: React.FC = () => {
                     start_date: payload.start_date,
                     end_date: payload.end_date,
                     pembimbing_iduka: payload.pembimbing_iduka,
+                    id_guru: payload.id_guru || "",
                     status: payload.status,
                     notes: payload.notes,
                 });
@@ -276,7 +278,7 @@ const DashboardPklRegistrasi: React.FC = () => {
                                     IDUKA: {row.pembimbing_iduka || row.supervisor?.pembimbing_iduka || "-"}
                                 </Typography>
                                 <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                                    Guru: {row.supervisor?.guru_pembimbing_name || "-"}
+                                    Guru: {row.guru_pembimbing_name || row.supervisor?.guru_pembimbing_name || "-"}
                                 </Typography>
                             </TableCell>
                             <TableCell sx={{ py: 1.5 }}>

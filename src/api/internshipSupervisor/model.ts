@@ -58,6 +58,8 @@ export interface InternshipRegistrationModel {
     start_date: string;
     end_date: string;
     pembimbing_iduka?: string | null;
+    id_guru?: string | null;
+    guru_pembimbing_name?: string | null;
     status: string;
     notes?: string;
     student?: {
@@ -94,6 +96,7 @@ export interface CreateInternshipRegistrationRequest {
     start_date: string;
     end_date: string;
     pembimbing_iduka?: string;
+    id_guru?: string;
     status?: string;
     notes?: string;
 }
@@ -103,6 +106,7 @@ export interface UpdateInternshipRegistrationRequest {
     start_date?: string;
     end_date?: string;
     pembimbing_iduka?: string;
+    id_guru?: string | null;
     status?: string;
     notes?: string;
 }

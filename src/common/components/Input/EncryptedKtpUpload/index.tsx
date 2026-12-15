@@ -15,7 +15,7 @@ import {
 import LockIcon from "@mui/icons-material/Lock";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteIcon from "@mui/icons-material/Delete";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
 import { API } from "@api/index";
@@ -173,7 +173,7 @@ const EncryptedKtpUpload: React.FC<EncryptedKtpUploadProps> = ({
                                     onClick={() => onChange(null)}
                                     title="Hapus foto KTP"
                                 >
-                                    <DeleteOutlineIcon fontSize="small" />
+                                    <DeleteIcon fontSize="small" />
                                 </IconButton>
                             )}
                         </>

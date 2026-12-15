@@ -15,6 +15,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from "@components/Dialog";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import EncryptedKtpUpload from "@components/Input/EncryptedKtpUpload";
+import usePembimbingEmployees from "../../dashboardInternshipSupervisor/hook/usePembimbingEmployees";
 import StudentService from "@api/student/service";
 import type { StudentResponseModel } from "@api/student/model";
 import type {
@@ -40,6 +41,7 @@ interface RegistrationFormDialogProps {
         start_date: string;
         end_date: string;
         pembimbing_iduka: string;
+        id_guru?: string;
         status: string;
         notes?: string;
     }) => Promise<void>;
@@ -57,12 +59,14 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
     onSubmit,
 }) => {
     const studentService = useMemo(() => new StudentService(), []);
+    const { pembimbingEmployees } = usePembimbingEmployees();
     const [idStudent, setIdStudent] = useState("");
     const [idSupervisor, setIdSupervisor] = useState("");
     const [idSchoolInfo, setIdSchoolInfo] = useState(defaultSchoolInfoId);
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [pembimbingIduka, setPembimbingIduka] = useState("");
+    const [idGuru, setIdGuru] = useState("");
     const [status, setStatus] = useState("Aktif");
     const [notes, setNotes] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -89,6 +93,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
             setPembimbingIduka(
                 editingItem.pembimbing_iduka || editingItem.supervisor?.pembimbing_iduka || ""
             );
+            setIdGuru(editingItem.id_guru || "");
             setStatus(editingItem.status || "Aktif");
             setNotes(editingItem.notes || "");
         } else {
@@ -98,6 +103,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
             setStartDate("");
             setEndDate("");
             setPembimbingIduka("");
+            setIdGuru("");
             setStatus("Aktif");
             setNotes("");
         }
@@ -165,6 +171,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                 start_date: startDate,
                 end_date: endDate,
                 pembimbing_iduka: pembimbingIduka.trim(),
+                id_guru: idGuru.trim() || undefined,
                 status,
                 notes: notes.trim() || undefined,
             });
@@ -431,7 +438,12 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                                 `${opt.nama_iduka}${opt.bidang_usaha ? ` (${opt.bidang_usaha})` : ""}`
                             }
                             value={selectedSupervisor}
-                            onChange={(_, val) => setIdSupervisor(val?.id || "")}
+                            onChange={(_, val) => {
+                                setIdSupervisor(val?.id || "");
+                                if (!editingItem && val?.id_guru && !idGuru) {
+                                    setIdGuru(val.id_guru);
+                                }
+                            }}
                             noOptionsText="Belum ada data IDUKA / Pembimbing PKL"
                             renderInput={(params) => (
                                 <TextField
@@ -471,7 +483,7 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                         </Grid>
                     )}
 
-                    <Grid size={{ xs: 12 }}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                         <TextField
                             fullWidth
                             size="small"
@@ -479,6 +491,29 @@ const RegistrationFormDialog: React.FC<RegistrationFormDialogProps> = ({
                             placeholder="Masukkan nama pembimbing dari pihak IDUKA untuk siswa ini..."
                             value={pembimbingIduka}
                             onChange={(e) => setPembimbingIduka(e.target.value)}
+                        />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                        <Autocomplete
+                            options={pembimbingEmployees}
+                            getOptionLabel={(opt) =>
+                                opt.formatted_name ||
+                                `${opt.first_name || ""} ${opt.last_name || ""}`.trim() ||
+                                opt.niy ||
+                                ""
+                            }
+                            value={pembimbingEmployees.find((e) => e.id === idGuru) || null}
+                            onChange={(_, val) => setIdGuru(val?.id || "")}
+                            noOptionsText="Belum ada pegawai dengan role Guru Pembimbing"
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    fullWidth
+                                    size="small"
+                                    label="Guru Pembimbing Sekolah"
+                                    placeholder="Pilih 1 guru pembimbing..."
+                                />
+                            )}
                         />
                     </Grid>
 

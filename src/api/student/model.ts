@@ -34,6 +34,7 @@ export interface StudentResponseModel {
     zip_code?: string | null;
     phone_number?: string | null;
     profile_url?: string | null;
+    ktp_photo_id?: string | null;
     status: boolean;
     user?: {
         id: string;
@@ -69,6 +70,7 @@ export interface CreateStudentRequestModel {
     status?: boolean;
     role_ids?: string[];
     profile_url?: string;
+    ktp_photo_id?: string;
 
     // Data Orang Tua (Ayah / Wali)
     parent_name?: string;
@@ -107,6 +109,7 @@ export interface UpdateStudentRequestModel {
     status?: boolean;
     role_ids?: string[];
     profile_url?: string;
+    ktp_photo_id?: string | null;
 
     // Data Orang Tua
     parent_name?: string;
