@@ -318,6 +318,133 @@ export interface PublicAttendanceCheckResponse {
     }>;
 }
 
+export type CounselingFollowUpStatus =
+    | "Perlu Penanganan"
+    | "Dalam Konseling"
+    | "Pemanggilan Orang Tua"
+    | "Selesai";
+
+export interface CounselingFollowUpModel {
+    id: string;
+    id_student: string;
+    id_school_information: string;
+    attendance_pct?: number | null;
+    problem_note: string;
+    action_plan: string;
+    follow_up_status: CounselingFollowUpStatus | string;
+    counselor_id?: string | null;
+    counselor_name?: string;
+    created_at?: string | null;
+    updated_at?: string | null;
+}
+
+export interface CounselingAttendanceSourceSummary {
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+}
+
+export interface CounselingGuruSubjectItem extends CounselingAttendanceSourceSummary {
+    subject_name: string;
+    teacher_name: string;
+}
+
+export interface CounselingLeaveLetterItem {
+    id: string;
+    id_student: string;
+    student_name: string;
+    nis: string;
+    class_name: string;
+    letter_type_name: string;
+    attendance_status: string;
+    start_date: string;
+    end_date: string;
+    reason: string;
+    status: string;
+    rejection_reason: string;
+    proof_file_url: string;
+    submitted_by_name: string;
+    verified_by_name: string;
+    created_at?: string | null;
+}
+
+export interface CounselingStudentItem {
+    no: number;
+    id_student: string;
+    nis: string;
+    name: string;
+    class_name: string;
+    hadir: number;
+    izin: number;
+    sakit: number;
+    alpa: number;
+    total_absent: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+    effective_min_pct?: number;
+    buku_induk_summary?: CounselingAttendanceSourceSummary;
+    guru_summary?: CounselingAttendanceSourceSummary;
+    guru_subjects?: CounselingGuruSubjectItem[];
+    latest_status: string;
+    latest_problem_note: string;
+    latest_action_plan: string;
+    latest_updated_at?: string | null;
+    follow_ups: CounselingFollowUpModel[];
+    leave_letters?: CounselingLeaveLetterItem[];
+}
+
+export interface CounselingSubjectRecordItem {
+    id_student: string;
+    nis: string;
+    name: string;
+    class_name: string;
+    subject_name: string;
+    teacher_name: string;
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+    latest_status: string;
+    latest_problem_note: string;
+    latest_action_plan: string;
+    follow_ups: CounselingFollowUpModel[];
+    leave_letters?: CounselingLeaveLetterItem[];
+    student_ref: CounselingStudentItem;
+}
+
+export interface CounselingDashboardResponse {
+    periode: string;
+    semester: string;
+    classes: { id_class: string; name: string }[];
+    selected_class_id: string;
+    total_monitored: number;
+    status_counts: Record<string, number>;
+    students: CounselingStudentItem[];
+    buku_induk_students?: CounselingStudentItem[];
+    subject_records?: CounselingSubjectRecordItem[];
+    leave_letters?: CounselingLeaveLetterItem[];
+}
+
+export interface CreateCounselingFollowUpPayload {
+    id_student: string;
+    id_school_information: string;
+    attendance_pct?: number | null;
+    problem_note: string;
+    action_plan: string;
+    follow_up_status: string;
+}
+
+export interface UpdateCounselingFollowUpPayload {
+    problem_note?: string;
+    action_plan?: string;
+    follow_up_status?: string;
+}
+
 export interface UpdateLeaveLetterPayload {
     id_letter_type?: string;
     start_date?: string;
@@ -362,4 +489,131 @@ export interface PublicAttendanceCheckResponse {
         status: string;
         notes: string;
     }>;
+}
+
+export type CounselingFollowUpStatus =
+    | "Perlu Penanganan"
+    | "Dalam Konseling"
+    | "Pemanggilan Orang Tua"
+    | "Selesai";
+
+export interface CounselingFollowUpModel {
+    id: string;
+    id_student: string;
+    id_school_information: string;
+    attendance_pct?: number | null;
+    problem_note: string;
+    action_plan: string;
+    follow_up_status: CounselingFollowUpStatus | string;
+    counselor_id?: string | null;
+    counselor_name?: string;
+    created_at?: string | null;
+    updated_at?: string | null;
+}
+
+export interface CounselingAttendanceSourceSummary {
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+}
+
+export interface CounselingGuruSubjectItem extends CounselingAttendanceSourceSummary {
+    subject_name: string;
+    teacher_name: string;
+}
+
+export interface CounselingLeaveLetterItem {
+    id: string;
+    id_student: string;
+    student_name: string;
+    nis: string;
+    class_name: string;
+    letter_type_name: string;
+    attendance_status: string;
+    start_date: string;
+    end_date: string;
+    reason: string;
+    status: string;
+    rejection_reason: string;
+    proof_file_url: string;
+    submitted_by_name: string;
+    verified_by_name: string;
+    created_at?: string | null;
+}
+
+export interface CounselingStudentItem {
+    no: number;
+    id_student: string;
+    nis: string;
+    name: string;
+    class_name: string;
+    hadir: number;
+    izin: number;
+    sakit: number;
+    alpa: number;
+    total_absent: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+    effective_min_pct?: number;
+    buku_induk_summary?: CounselingAttendanceSourceSummary;
+    guru_summary?: CounselingAttendanceSourceSummary;
+    guru_subjects?: CounselingGuruSubjectItem[];
+    latest_status: string;
+    latest_problem_note: string;
+    latest_action_plan: string;
+    latest_updated_at?: string | null;
+    follow_ups: CounselingFollowUpModel[];
+    leave_letters?: CounselingLeaveLetterItem[];
+}
+
+export interface CounselingSubjectRecordItem {
+    id_student: string;
+    nis: string;
+    name: string;
+    class_name: string;
+    subject_name: string;
+    teacher_name: string;
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total_recorded: number;
+    attendance_pct: number | null;
+    latest_status: string;
+    latest_problem_note: string;
+    latest_action_plan: string;
+    follow_ups: CounselingFollowUpModel[];
+    leave_letters?: CounselingLeaveLetterItem[];
+    student_ref: CounselingStudentItem;
+}
+
+export interface CounselingDashboardResponse {
+    periode: string;
+    semester: string;
+    classes: { id_class: string; name: string }[];
+    selected_class_id: string;
+    total_monitored: number;
+    status_counts: Record<string, number>;
+    students: CounselingStudentItem[];
+    buku_induk_students?: CounselingStudentItem[];
+    subject_records?: CounselingSubjectRecordItem[];
+    leave_letters?: CounselingLeaveLetterItem[];
+}
+
+export interface CreateCounselingFollowUpPayload {
+    id_student: string;
+    id_school_information: string;
+    attendance_pct?: number | null;
+    problem_note: string;
+    action_plan: string;
+    follow_up_status: string;
+}
+
+export interface UpdateCounselingFollowUpPayload {
+    problem_note?: string;
+    action_plan?: string;
+    follow_up_status?: string;
 }

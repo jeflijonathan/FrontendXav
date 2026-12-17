@@ -48,6 +48,7 @@ import KesiswaanAttendanceDashboard from "./components/KesiswaanAttendanceDashbo
 import GuruDashboard from "./components/GuruDashboard";
 import KurikulumDashboard from "./components/KurikulumDashboard";
 import GuruPiketDashboard from "./components/GuruPiketDashboard";
+import PembimbingKonselingDashboard from "./components/PembimbingKonselingDashboard";
 
 const DashboardPage: React.FC = () => {
     const theme = useTheme();
@@ -246,6 +247,8 @@ const DashboardPage: React.FC = () => {
 
             {normalizedRole === "guru_piket" && <GuruPiketDashboard />}
 
+            {normalizedRole === "pembimbing_konseling" && <PembimbingKonselingDashboard />}
+
             {[
                 "kesiswaan",
                 "wali_kelas",
@@ -253,7 +256,6 @@ const DashboardPage: React.FC = () => {
                 "kepala_sekolah",
                 "kurikulum",
                 "guru_piket",
-                "tu",
                 "admin",
                 "superadmin",
             ].includes(normalizedRole) && <KesiswaanAttendanceDashboard />}

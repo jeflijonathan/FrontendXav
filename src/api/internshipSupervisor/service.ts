@@ -1,12 +1,22 @@
 import { API } from "../index";
 import type { FetchCallback } from "@common/types";
 import type {
+    ConfirmInternshipAttendanceRequest,
     CreateInternshipRegistrationRequest,
     CreateInternshipSupervisorRequest,
+    CreateLogbookEntryRequest,
+    InternshipAttendanceSheetResponse,
+    InternshipLogbookListResponse,
     InternshipRegistrationModel,
+    InternshipScheduleResponse,
     InternshipSupervisorModel,
+    LogbookAttendanceCheckRequest,
+    SaveFooterSignatureRequest,
+    SaveInternshipAttendanceRequest,
+    SaveInternshipScheduleRequest,
     UpdateInternshipRegistrationRequest,
     UpdateInternshipSupervisorRequest,
+    UpdateWorkplaceLocationRequest,
 } from "./model";
 
 export default class InternshipSupervisorService {
@@ -132,6 +142,133 @@ export default class InternshipSupervisorService {
     ): Promise<InternshipSupervisorModel> {
         const res = await this.service.PUT<InternshipSupervisorModel>(
             `${this.basePath}/me`,
+            payload
+        );
+        return res.data;
+    }
+
+    async getSchedules(id_internship_supervisor: string): Promise<InternshipScheduleResponse> {
+        const res = await this.service.GET<InternshipScheduleResponse>(
+            `${this.basePath}/schedules`,
+            { id_internship_supervisor }
+        );
+        return res.data;
+    }
+
+    async getMySchedule(): Promise<InternshipScheduleResponse> {
+        const res = await this.service.GET<InternshipScheduleResponse>(
+            `${this.basePath}/schedules/my`
+        );
+        return res.data;
+    }
+
+    async saveSchedules(
+        payload: SaveInternshipScheduleRequest
+    ): Promise<InternshipScheduleResponse> {
+        const res = await this.service.PUT<InternshipScheduleResponse>(
+            `${this.basePath}/schedules`,
+            payload
+        );
+        return res.data;
+    }
+
+    async getAccessibleRegistrations(): Promise<InternshipRegistrationModel[]> {
+        const res = await this.service.GET<InternshipRegistrationModel[]>(
+            `${this.basePath}/attendances/registrations`
+        );
+        return Array.isArray(res?.data) ? res.data : [];
+    }
+
+    async getAttendanceSheet(
+        id_registration: string
+    ): Promise<InternshipAttendanceSheetResponse> {
+        const res = await this.service.GET<InternshipAttendanceSheetResponse>(
+            `${this.basePath}/attendances`,
+            { id_registration }
+        );
+        return res.data;
+    }
+
+    async saveAttendance(
+        payload: SaveInternshipAttendanceRequest
+    ): Promise<InternshipAttendanceSheetResponse> {
+        const res = await this.service.POST<InternshipAttendanceSheetResponse>(
+            `${this.basePath}/attendances`,
+            payload
+        );
+        return res.data;
+    }
+
+    async confirmAttendance(
+        payload: ConfirmInternshipAttendanceRequest
+    ): Promise<InternshipAttendanceSheetResponse> {
+        const res = await this.service.POST<InternshipAttendanceSheetResponse>(
+            `${this.basePath}/attendances/confirm`,
+            payload
+        );
+        return res.data;
+    }
+
+    async saveFooterSignature(
+        payload: SaveFooterSignatureRequest
+    ): Promise<InternshipAttendanceSheetResponse> {
+        const res = await this.service.POST<InternshipAttendanceSheetResponse>(
+            `${this.basePath}/attendances/footer-signature`,
+            payload
+        );
+        return res.data;
+    }
+
+    async exportAttendanceDocx(id_registration: string): Promise<void> {
+        await this.service.DOWNLOADBLOB(`${this.basePath}/attendances/export-docx`, {
+            id_registration,
+        });
+    }
+
+    async updateWorkplaceLocation(
+        payload: UpdateWorkplaceLocationRequest
+    ): Promise<InternshipSupervisorModel> {
+        const res = await this.service.PUT<InternshipSupervisorModel>(
+            `${this.basePath}/workplace-location`,
+            payload
+        );
+        return res.data;
+    }
+
+    async getLogbooks(id_registration: string): Promise<InternshipLogbookListResponse> {
+        const res = await this.service.GET<InternshipLogbookListResponse>(
+            `${this.basePath}/logbooks`,
+            { id_registration }
+        );
+        return res.data;
+    }
+
+    async createLogbookEntry(
+        payload: CreateLogbookEntryRequest
+    ): Promise<InternshipLogbookListResponse> {
+        const res = await this.service.POST<InternshipLogbookListResponse>(
+            `${this.basePath}/logbooks`,
+            payload
+        );
+        return res.data;
+    }
+
+    async updateLogbookDescription(
+        logbookId: string,
+        activity_description: string
+    ): Promise<InternshipLogbookListResponse> {
+        const res = await this.service.PATCH<InternshipLogbookListResponse>(
+            `${this.basePath}/logbooks/${logbookId}/description`,
+            { activity_description }
+        );
+        return res.data;
+    }
+
+    async checkLogbookAttendance(
+        payload: LogbookAttendanceCheckRequest
+    ): Promise<InternshipLogbookListResponse> {
+        const res = await this.service.POST<InternshipLogbookListResponse>(
+            `${this.basePath}/logbooks/check-attendance`,
             payload
         );
         return res.data;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
     Autocomplete,
+    Button,
     Divider,
     FormControlLabel,
     Grid,
@@ -10,8 +11,10 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import MyLocationIcon from "@mui/icons-material/MyLocation";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import { snackbar } from "@utils/snackbar";
 import type { EmployeeResponseModel } from "@api/employee/model";
 import type { SupervisorFormState } from "../utils/supervisorForm";
 
@@ -106,6 +109,72 @@ const SupervisorFormFields: React.FC<SupervisorFormFieldsProps> = ({
                         />
                     )}
                 />
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+                <Divider sx={{ my: 0.5 }}>
+                    <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                        KOORDINAT LOKASI PKL (GPS)
+                    </Typography>
+                </Divider>
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                    fullWidth
+                    size="small"
+                    label="Latitude"
+                    placeholder="-2.976074"
+                    value={form.latitude}
+                    onChange={(e) => setForm((p) => ({ ...p, latitude: e.target.value }))}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                    fullWidth
+                    size="small"
+                    label="Longitude"
+                    placeholder="104.775431"
+                    value={form.longitude}
+                    onChange={(e) => setForm((p) => ({ ...p, longitude: e.target.value }))}
+                />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                    fullWidth
+                    size="small"
+                    type="number"
+                    label="Radius (meter)"
+                    value={form.radius_meters}
+                    onChange={(e) => setForm((p) => ({ ...p, radius_meters: e.target.value }))}
+                />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+                <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<MyLocationIcon />}
+                    onClick={() => {
+                        if (!navigator.geolocation) {
+                            snackbar.error("Browser tidak mendukung Geolocation API.");
+                            return;
+                        }
+                        navigator.geolocation.getCurrentPosition(
+                            (pos) => {
+                                setForm((p) => ({
+                                    ...p,
+                                    latitude: pos.coords.latitude.toFixed(6),
+                                    longitude: pos.coords.longitude.toFixed(6),
+                                }));
+                                snackbar.info("Koordinat GPS saat ini berhasil diambil.");
+                            },
+                            () => snackbar.error("Gagal mengambil koordinat GPS. Pastikan izin lokasi aktif."),
+                            { enableHighAccuracy: true, timeout: 12000 }
+                        );
+                    }}
+                >
+                    Ambil Koordinat GPS Saat Ini
+                </Button>
             </Grid>
 
             <Grid size={{ xs: 12 }}>

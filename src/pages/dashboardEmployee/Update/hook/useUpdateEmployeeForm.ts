@@ -22,6 +22,7 @@ const UpdateEmployeeValidations = zodResolver(z.object({
             (val) => !val || !val.trim() || /^\d{16}$/.test(val.trim()),
             { message: "Nomor KTP (NIK) harus terdiri dari 16 digit angka" }
         ),
+        ktp_photo_id: z.string().optional().nullable(),
         gender: z.enum(["L", "P"]).optional(),
         birth_place: z.string().optional().nullable(),
         birth_date: z.string().optional().nullable(),
@@ -53,6 +54,7 @@ const useUpdateEmployeeForm = (): { updateEmployeeForm: UseFormReturn<UpdateEmpl
                 gender: d?.detail?.gender || "L",
                 phone_number: d?.detail?.phone_number || "",
                 ktp: d?.detail?.ktp || "",
+                ktp_photo_id: d?.detail?.ktp_photo_id || "",
                 birth_place: d?.detail?.birth_place || "",
                 address: d?.detail?.address || "",
                 birth_date: d?.detail?.birth_date || "",

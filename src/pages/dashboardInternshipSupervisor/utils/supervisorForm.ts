@@ -15,6 +15,9 @@ export interface SupervisorFormState {
     username: string;
     email: string;
     password: string;
+    latitude: string;
+    longitude: string;
+    radius_meters: string;
     status: boolean;
 }
 
@@ -29,6 +32,9 @@ export const EMPTY_SUPERVISOR_FORM: SupervisorFormState = {
     username: "",
     email: "",
     password: "",
+    latitude: "",
+    longitude: "",
+    radius_meters: "100",
     status: true,
 };
 
@@ -43,6 +49,9 @@ export const mapSupervisorToFormState = (item: InternshipSupervisorModel): Super
     username: item.username || "",
     email: item.email || "",
     password: "",
+    latitude: item.latitude != null ? String(item.latitude) : "",
+    longitude: item.longitude != null ? String(item.longitude) : "",
+    radius_meters: item.radius_meters != null ? String(item.radius_meters) : "100",
     status: Boolean(item.status),
 });
 
@@ -78,6 +87,9 @@ export const buildCreateSupervisorPayload = (
     username: form.username.trim(),
     email: form.email.trim() || undefined,
     password: form.password.trim(),
+    latitude: form.latitude.trim() ? parseFloat(form.latitude) : undefined,
+    longitude: form.longitude.trim() ? parseFloat(form.longitude) : undefined,
+    radius_meters: form.radius_meters.trim() ? parseInt(form.radius_meters, 10) : 100,
     status: form.status,
 });
 
@@ -93,5 +105,8 @@ export const buildUpdateSupervisorPayload = (
     username: form.username.trim(),
     email: form.email.trim(),
     password: form.password.trim() || undefined,
+    latitude: form.latitude.trim() ? parseFloat(form.latitude) : undefined,
+    longitude: form.longitude.trim() ? parseFloat(form.longitude) : undefined,
+    radius_meters: form.radius_meters.trim() ? parseInt(form.radius_meters, 10) : 100,
     status: form.status,
 });

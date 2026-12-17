@@ -12,6 +12,9 @@ export interface InternshipSupervisorModel {
     guru_pembimbing_name?: string | null;
     nama_pembimbing_1?: string | null;
     nama_pembimbing_2?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    radius_meters?: number | null;
     status: boolean;
     created_at?: string | null;
     updated_at?: string | null;
@@ -30,6 +33,9 @@ export interface CreateInternshipSupervisorRequest {
     id_guru?: string;
     nama_pembimbing_1?: string;
     nama_pembimbing_2?: string;
+    latitude?: number;
+    longitude?: number;
+    radius_meters?: number;
     status: boolean;
 }
 
@@ -46,6 +52,9 @@ export interface UpdateInternshipSupervisorRequest {
     id_guru?: string | null;
     nama_pembimbing_1?: string;
     nama_pembimbing_2?: string;
+    latitude?: number;
+    longitude?: number;
+    radius_meters?: number;
     status?: boolean;
 }
 
@@ -109,4 +118,156 @@ export interface UpdateInternshipRegistrationRequest {
     id_guru?: string | null;
     status?: string;
     notes?: string;
+}
+
+export interface InternshipScheduleDayModel {
+    id?: string | null;
+    day_of_week: string;
+    day_order: number;
+    is_holiday: boolean;
+    jam_masuk: string;
+    jam_istirahat: string;
+    jam_pulang: string;
+}
+
+export interface InternshipScheduleResponse {
+    id_internship_supervisor: string;
+    nama_iduka: string;
+    pembimbing_iduka?: string | null;
+    bidang_usaha?: string | null;
+    alamat?: string | null;
+    days: InternshipScheduleDayModel[];
+}
+
+export interface SaveInternshipScheduleRequest {
+    id_internship_supervisor: string;
+    days: {
+        day_of_week: string;
+        is_holiday: boolean;
+        jam_masuk?: string;
+        jam_istirahat?: string;
+        jam_pulang?: string;
+    }[];
+}
+
+export interface InternshipAttendanceRowModel {
+    hari_ke: number;
+    date: string;
+    day_name: string;
+    date_label: string;
+    scheduled_masuk: string;
+    scheduled_pulang: string;
+    jam_datang: string;
+    jam_pulang: string;
+    status: string;
+    ket_tidak_hadir: string;
+    paraf_signature: string;
+    is_confirmed: boolean;
+    confirmed_by: string;
+}
+
+export interface InternshipAttendanceSheetResponse {
+    id_registration: string;
+    id_internship_supervisor?: string;
+    nama_peserta: string;
+    nis: string;
+    kelas: string;
+    tempat_pkl: string;
+    nama_pembimbing_iduka: string;
+    nama_guru_pembimbing: string;
+    start_date: string;
+    end_date: string;
+    workplace_latitude?: number | null;
+    workplace_longitude?: number | null;
+    radius_meters?: number;
+    footer_paraf_signature: string;
+    rows: InternshipAttendanceRowModel[];
+}
+
+export interface SaveInternshipAttendanceRequest {
+    id_registration: string;
+    attendance_date: string;
+    jam_datang?: string;
+    jam_pulang?: string;
+    status: string;
+    ket_tidak_hadir?: string;
+    latitude?: number;
+    longitude?: number;
+    face_image_base64?: string;
+    liveness_image_base64?: string;
+    liveness_challenge?: string;
+}
+
+export interface ConfirmInternshipAttendanceRequest {
+    id_registration: string;
+    attendance_date: string;
+    paraf_signature: string;
+    is_confirmed?: boolean;
+}
+
+export interface SaveFooterSignatureRequest {
+    id_registration: string;
+    footer_paraf_signature: string;
+}
+
+export type LogbookStatus = "Kerja" | "Libur";
+
+export interface InternshipLogbookEntryModel {
+    id: string;
+    id_registration: string;
+    entry_date: string;
+    attendance_status: LogbookStatus;
+    activity_description: string;
+    checkin_at?: string | null;
+    checkin_lat?: number | null;
+    checkin_lng?: number | null;
+    checkin_distance_m?: number | null;
+    checkin_photo?: string;
+    checkin_face_score?: number | null;
+    checkout_at?: string | null;
+    checkout_lat?: number | null;
+    checkout_lng?: number | null;
+    checkout_distance_m?: number | null;
+    checkout_photo?: string;
+    checkout_face_score?: number | null;
+    created_at?: string | null;
+    updated_at?: string | null;
+}
+
+export interface InternshipLogbookListResponse {
+    id_registration: string;
+    id_internship_supervisor: string;
+    nama_peserta: string;
+    kelas: string;
+    tempat_pkl: string;
+    workplace_latitude?: number | null;
+    workplace_longitude?: number | null;
+    radius_meters: number;
+    entries: InternshipLogbookEntryModel[];
+}
+
+export interface UpdateWorkplaceLocationRequest {
+    id_internship_supervisor: string;
+    latitude: number;
+    longitude: number;
+    radius_meters: number;
+}
+
+export interface CreateLogbookEntryRequest {
+    id_registration: string;
+    entry_date: string;
+    attendance_status: LogbookStatus;
+    activity_description?: string;
+}
+
+export interface LogbookAttendanceCheckRequest {
+    id_registration: string;
+    entry_date: string;
+    action: "checkin" | "checkout";
+    latitude: number;
+    longitude: number;
+    face_image_base64: string;
+    liveness_image_base64: string;
+    liveness_challenge?: string;
+    activity_description?: string;
 }

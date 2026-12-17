@@ -1,0 +1,133 @@
+import React from "react";
+import { Alert, Box, Card, CircularProgress, Stack } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { DashboardHeader } from "@components/Headers";
+import { usePklAttendance } from "./hooks/usePklAttendance";
+import { getEmptyRegistrationsMessage } from "./utils/attendanceHelpers";
+import AttendanceToolbar from "./List/components/AttendanceToolbar";
+import AttendanceHeaderInfo from "./List/components/AttendanceHeaderInfo";
+import AttendanceTable from "./List/components/AttendanceTable";
+import AddAttendanceDialog from "./Create/AddAttendanceDialog";
+import SignatureCanvasDialog from "./Signature/SignatureCanvasDialog";
+
+const DashboardPklAttendance: React.FC = () => {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === "dark";
+
+    const {
+        currentRole,
+        isStudent,
+        canSignConfirm,
+        registrations,
+        selectedRegId,
+        sheet,
+        editableRows,
+        loadingRegs,
+        loadingSheet,
+        savingDate,
+        exporting,
+        signTarget,
+        savingSign,
+        lastSignature,
+        addOpen,
+        addingSave,
+        setSignTarget,
+        setAddOpen,
+        handleRegChange,
+        handleRowFieldChange,
+        handleSaveRow,
+        handleSaveSignature,
+        handleExportDocx,
+        handleAddAttendance,
+    } = usePklAttendance();
+
+    return (
+        <Box sx={{ p: { xs: 2, md: 3 } }}>
+            <DashboardHeader
+                title="Presensi Kehadiran Peserta PKL"
+                description="Catat jam datang/pulang, keterangan tidak hadir, paraf konfirmasi digital Pembimbing IDUKA, serta ekspor dokumen Word."
+            />
+
+            <Stack spacing={2.5} sx={{ mt: 2 }}>
+                <AttendanceToolbar
+                    registrations={registrations}
+                    selectedRegId={selectedRegId}
+                    loadingRegs={loadingRegs}
+                    exporting={exporting}
+                    onRegChange={handleRegChange}
+                    onOpenAdd={() => setAddOpen(true)}
+                    onExportDocx={handleExportDocx}
+                />
+
+                {!loadingRegs && registrations.length === 0 && (
+                    <Alert severity="info">{getEmptyRegistrationsMessage(currentRole)}</Alert>
+                )}
+
+                {loadingSheet ? (
+                    <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+                        <CircularProgress size={32} />
+                    </Box>
+                ) : sheet ? (
+                    <Card
+                        variant="outlined"
+                        sx={{
+                            borderRadius: 2.5,
+                            overflow: "hidden",
+                            bgcolor: isDark ? "#09090b" : "#ffffff",
+                            borderColor: isDark ? "#27272a" : "#cbd5e1",
+                        }}
+                    >
+                        <AttendanceHeaderInfo sheet={sheet} />
+                        <AttendanceTable
+                            sheet={sheet}
+                            editableRows={editableRows}
+                            canSignConfirm={canSignConfirm}
+                            savingDate={savingDate}
+                            onRowFieldChange={handleRowFieldChange}
+                            onSaveRow={handleSaveRow}
+                            onOpenSign={setSignTarget}
+                        />
+                    </Card>
+                ) : null}
+            </Stack>
+
+            <SignatureCanvasDialog
+                open={Boolean(signTarget)}
+                title={
+                    signTarget?.mode === "footer"
+                        ? "Tanda Tangan Digital Pembimbing IDUKA"
+                        : `Paraf Konfirmasi Hari Ke-${signTarget?.row?.hari_ke || ""}`
+                }
+                subtitle={
+                    signTarget?.mode === "footer"
+                        ? `Dokumen Presensi PKL — ${sheet?.nama_peserta || ""}`
+                        : signTarget?.row?.date_label
+                }
+                initialSignature={
+                    signTarget?.mode === "footer"
+                        ? sheet?.footer_paraf_signature
+                        : signTarget?.row?.paraf_signature
+                }
+                savedSignature={lastSignature}
+                loading={savingSign}
+                onClose={() => setSignTarget(null)}
+                onSave={handleSaveSignature}
+            />
+
+            <AddAttendanceDialog
+                isOpen={addOpen}
+                isStudent={isStudent}
+                studentName={sheet?.nama_peserta}
+                workplaceName={sheet?.tempat_pkl}
+                workplaceLat={sheet?.workplace_latitude}
+                workplaceLng={sheet?.workplace_longitude}
+                radiusMeters={sheet?.radius_meters ?? 100}
+                saving={addingSave}
+                onClose={() => setAddOpen(false)}
+                onSubmit={handleAddAttendance}
+            />
+        </Box>
+    );
+};
+
+export default DashboardPklAttendance;

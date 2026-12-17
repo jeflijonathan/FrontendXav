@@ -46,6 +46,7 @@ export const CreateEmployeeValidations = zodResolver(
                 (val) => val === null || /^\d{16}$/.test(val),
                 { message: "Nomor KTP (NIK) harus terdiri dari 16 digit angka" }
             ),
+            ktp_photo_id: optionalStringToNull,
             description: optionalStringToNull,
         }),
         role_ids: z.array(z.string()).optional(),
@@ -78,6 +79,7 @@ export const CreateEmployeeDetailsFormatter = (data: CreateEmployeeRequestModel)
         zip_code: data?.detail?.zip_code || "",
         phone_number: data?.detail?.phone_number || "",
         ktp: data?.detail?.ktp || "",
+        ktp_photo_id: data?.detail?.ktp_photo_id || "",
         description: data?.detail?.description || ""
     },
     role_ids: data?.role_ids || [],

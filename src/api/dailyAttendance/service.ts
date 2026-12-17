@@ -3,6 +3,9 @@ import { getCookie } from "@utils/cookie";
 import { API } from "../index";
 import type {
     BatchSaveDailyAttendancePayload,
+    CounselingDashboardResponse,
+    CounselingFollowUpModel,
+    CreateCounselingFollowUpPayload,
     CreateLeaveLetterPayload,
     DailyMeetingsResponse,
     DailyMonthlyLedgerResponse,
@@ -13,6 +16,7 @@ import type {
     LeaveLetterItem,
     LetterTypeItem,
     PublicAttendanceCheckResponse,
+    UpdateCounselingFollowUpPayload,
     UpdateLeaveLetterPayload,
 } from "./model";
 
@@ -246,6 +250,44 @@ export class DailyAttendanceService {
         const res = await this.service.GET<PublicAttendanceCheckResponse>(
             `${this.basePath}/public-check`,
             { query }
+        );
+        return res.data;
+    }
+
+    async getCounselingDashboard(
+        idSchoolInformation: string,
+        idClass?: string,
+        semester: "ALL" | "GANJIL" | "GENAP" = "ALL"
+    ): Promise<CounselingDashboardResponse> {
+        const params: Record<string, string> = {
+            id_school_information: idSchoolInformation,
+            semester,
+        };
+        if (idClass) params.id_class = idClass;
+        const res = await this.service.GET<CounselingDashboardResponse>(
+            `${this.basePath}/counseling-dashboard`,
+            params
+        );
+        return res.data;
+    }
+
+    async createCounselingFollowUp(
+        payload: CreateCounselingFollowUpPayload
+    ): Promise<CounselingFollowUpModel> {
+        const res = await this.service.POST<CounselingFollowUpModel>(
+            `${this.basePath}/counseling-follow-ups`,
+            payload
+        );
+        return res.data;
+    }
+
+    async updateCounselingFollowUp(
+        followUpId: string,
+        payload: UpdateCounselingFollowUpPayload
+    ): Promise<CounselingFollowUpModel> {
+        const res = await this.service.PUT<CounselingFollowUpModel>(
+            `${this.basePath}/counseling-follow-ups/${followUpId}`,
+            payload
         );
         return res.data;
     }

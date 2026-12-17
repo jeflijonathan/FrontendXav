@@ -35,6 +35,7 @@ const SidebarApp = () => {
 
   const isParent = hasSidebarRole(["orang_tua", "parent"]);
   const isPembimbingIduka = hasSidebarRole(["pembimbing_iduka"]);
+  const isPembimbingKonseling = hasSidebarRole(["pembimbing_konseling"]);
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
   const canAccessAcademicScore = hasSidebarRole(["guru"]);
   const canAccessRapor = hasSidebarRole([
@@ -52,6 +53,7 @@ const SidebarApp = () => {
   const hideBukuIndukMenu = hasSidebarRole([
     "guru",
     "teacher",
+    "tu",
   ]);
   const canAccessSchoolInfo = hasSidebarRole(["kurikulum", "kepala_sekolah", "tu", "admin", "superadmin"]);
   const canAccessAnnouncements = hasSidebarRole([
@@ -72,13 +74,12 @@ const SidebarApp = () => {
     "walikelas",
     "pengurus_kelas",
   ]);
-  const hideSuratMenu = hasSidebarRole(["guru", "teacher"]);
+  const hideSuratMenu = hasSidebarRole(["guru", "teacher", "tu"]);
 
   const isSiswaEkstra = hasSidebarRole(["siswa", "student"]);
   const isGuruEkstra = hasSidebarRole(["guru", "teacher"]);
   const isKurikulumEkstra = hasSidebarRole(["kurikulum", "waka_kurikulum", "admin", "superadmin"]);
   const canAccessPklMenu = hasSidebarRole([
-    "tu",
     "kurikulum",
     "waka_kurikulum",
     "guru_pembimbing",
@@ -87,6 +88,9 @@ const SidebarApp = () => {
     "admin",
     "superadmin",
   ]);
+  const canAccessPklSchedule =
+    canAccessPklMenu ||
+    hasSidebarRole(["pembimbing_iduka", "pembimbing_pkl", "siswa", "student"]);
 
   const ekstraSubItems = [
     ...(isSiswaEkstra
@@ -151,6 +155,28 @@ const SidebarApp = () => {
         },
       ]
     : isPembimbingIduka
+    ? [
+        {
+          icon: <DashboardIcon fontSize="small" />,
+          label: "Dashboard",
+          href: "/dashboard",
+        },
+        {
+          icon: <WorkIcon fontSize="small" />,
+          label: "PKL",
+          subItems: [
+            { label: "Pelaksanaan Jam PKL", href: "/pkl/jadwal-jam" },
+            { label: "Presensi Peserta PKL", href: "/pkl/presensi" },
+            { label: "Logbook Harian", href: "/pkl/logbook" },
+          ],
+        },
+        {
+          icon: <SettingsIcon fontSize="small" />,
+          label: "Pengaturan",
+          subItems: [{ label: "Profile", href: "/dashboard-profile" }],
+        },
+      ]
+    : isPembimbingKonseling
     ? [
         {
           icon: <DashboardIcon fontSize="small" />,
@@ -227,13 +253,22 @@ const SidebarApp = () => {
           },
         ]
       : []),
-    ...(canAccessPklMenu
+    ...(canAccessPklMenu || canAccessPklSchedule
       ? [
           {
             icon: <WorkIcon fontSize="small" />,
             label: "PKL",
             subItems: [
-              { label: "Registrasi", href: "/pkl/registrasi" },
+              ...(canAccessPklMenu
+                ? [{ label: "Registrasi", href: "/pkl/registrasi" }]
+                : []),
+              ...(canAccessPklSchedule
+                ? [
+                    { label: "Pelaksanaan Jam PKL", href: "/pkl/jadwal-jam" },
+                    { label: "Presensi Peserta PKL", href: "/pkl/presensi" },
+                    { label: "Logbook Harian", href: "/pkl/logbook" },
+                  ]
+                : []),
             ],
           },
         ]

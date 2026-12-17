@@ -10,6 +10,7 @@ import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import RoleSelect from "@components/Input/Select";
 import AcademicTitleSelect from "../components/AcademicTitleSelect";
 import KtpInput from "../components/KtpInput";
+import EncryptedKtpUpload from "@components/Input/EncryptedKtpUpload";
 import { useAcademicTitles } from "../hook/useAcademicTitles";
 
 const CreateEmployeeFormDialog = () => {
@@ -171,6 +172,13 @@ const CreateEmployeeFormDialog = () => {
                         onChange={field.onChange}
                         error={!!errors.detail?.ktp}
                         helperText={errors.detail?.ktp?.message as string}
+                    />
+                )} />
+                {/* Upload Foto KTP Terenkripsi */}
+                <Controller name="detail.ktp_photo_id" control={control} render={({ field }) => (
+                    <EncryptedKtpUpload
+                        value={field.value ?? ""}
+                        onChange={(val) => field.onChange(val || "")}
                     />
                 )} />
                 {/* Roles - Multi Select */}

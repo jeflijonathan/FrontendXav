@@ -13,6 +13,9 @@ import DashboardStudent from "@pages/dashboardStudent";
 import DashboardParent from "@pages/dashboardParent";
 import DashboardInternshipSupervisor from "@pages/dashboardInternshipSupervisor";
 import DashboardPklRegistrasi from "@pages/dashboardPklRegistrasi";
+import DashboardPklSchedule from "@pages/dashboardPklSchedule";
+import DashboardPklAttendance from "@pages/dashboardPklAttendance";
+import DashboardPklLogbook from "@pages/dashboardPklLogbook";
 import DashboardAnnouncement from "@pages/dashboardAnnouncement";
 import DashboardUploadFile from "@pages/dashboardUploadFile";
 import DashboardRosterJam from "@pages/dashboardRosterJam";
@@ -129,6 +132,75 @@ const routes = createBrowserRouter([
             ]}
           >
             <DashboardPklRegistrasi />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/jadwal-jam",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "pembimbing_iduka",
+              "pembimbing_pkl",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "siswa",
+              "student",
+            ]}
+          >
+            <DashboardPklSchedule />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/presensi",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "pembimbing_iduka",
+              "pembimbing_pkl",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "siswa",
+              "student",
+            ]}
+          >
+            <DashboardPklAttendance />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/logbook",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "pembimbing_iduka",
+              "pembimbing_pkl",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "siswa",
+              "student",
+            ]}
+          >
+            <DashboardPklLogbook />
           </ProtectedRoute>
         ),
       },
