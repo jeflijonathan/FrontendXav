@@ -24,6 +24,7 @@ import { DashboardHeader } from "@components/Headers";
 import { VerifiedDriveUploadCard } from "@pages/dashboardSchedule/components/VerifiedDriveUploadCard";
 import { getCookie } from "@utils/cookie";
 import { snackbar } from "@utils/snackbar";
+import useAuthStore from "../../common/store/useAuthStore";
 import { useRaporData } from "./hook/useRaporData";
 
 const INDONESIAN_MONTHS = [
@@ -38,7 +39,15 @@ const KEPUTUSAN_OPTIONS = [
     "Tinggal Kelas",
 ];
 
-const RaporPage: React.FC = () => {
+interface RaporPageProps {
+    embedded?: boolean;
+}
+
+const RaporPage: React.FC<RaporPageProps> = ({ embedded = false }) => {
+    const { activeRole, user } = useAuthStore();
+    const roleStr = (activeRole || user?.roles?.[0]?.name || "").toLowerCase().trim();
+    const isStudent = roleStr === "siswa" || roleStr === "student";
+
     const {
         schoolInformations,
         selectedSchoolInfoId,
@@ -120,16 +129,18 @@ const RaporPage: React.FC = () => {
 
     return (
         <Box>
-            <DashboardHeader
-                title="Laporan Hasil Belajar (Rapor)"
-                subtitle="Lihat nilai akhir mapel, analisis TP kelebihan & kekurangan, keputusan kelulusan, unduh PDF, dan kumpulkan berkas Google Drive"
-                hideSchoolInfo
-                breadcrumbs={[
-                    { title: "Dashboard", path: "/dashboard" },
-                    { title: "KBM", path: "/rapor-siswa" },
-                    { title: "Rapor Siswa", path: "/rapor-siswa" },
-                ]}
-            />
+            {!embedded && (
+                <DashboardHeader
+                    title="Laporan Hasil Belajar (Rapor)"
+                    subtitle="Lihat nilai akhir mapel, analisis TP kelebihan & kekurangan, keputusan kelulusan, unduh PDF, dan kumpulkan berkas Google Drive"
+                    hideSchoolInfo
+                    breadcrumbs={[
+                        { title: "Dashboard", path: "/dashboard" },
+                        { title: "KBM", path: "/rapor-siswa" },
+                        { title: "Rapor Siswa", path: "/rapor-siswa" },
+                    ]}
+                />
+            )}
 
             {/* Filter Toolbar */}
             <Paper elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: 3, border: "1px solid", borderColor: "divider" }}>
@@ -269,57 +280,63 @@ const RaporPage: React.FC = () => {
                             </Alert>
                         )}
 
-                        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }}>
-                            <FormControl size="small" sx={{ minWidth: 200 }}>
-                                <InputLabel>Keputusan Manual</InputLabel>
-                                <Select
-                                    label="Keputusan Manual"
-                                    value={keputusanManual}
-                                    onChange={(e) => setKeputusanManual(e.target.value)}
-                                >
-                                    {KEPUTUSAN_OPTIONS.map((opt) => (
-                                        <MenuItem key={opt} value={opt}>
-                                            {opt}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
+                        {!isStudent && (
+                            <>
+                                <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }}>
+                                    <FormControl size="small" sx={{ minWidth: 200 }}>
+                                        <InputLabel>Keputusan Manual</InputLabel>
+                                        <Select
+                                            label="Keputusan Manual"
+                                            value={keputusanManual}
+                                            onChange={(e) => setKeputusanManual(e.target.value)}
+                                        >
+                                            {KEPUTUSAN_OPTIONS.map((opt) => (
+                                                <MenuItem key={opt} value={opt}>
+                                                    {opt}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
 
-                            <TextField
-                                size="small"
-                                fullWidth
-                                label="Catatan Wali Kelas (Opsional)"
-                                value={catatanWali}
-                                onChange={(e) => setCatatanWali(e.target.value)}
-                            />
+                                    <TextField
+                                        size="small"
+                                        fullWidth
+                                        label="Catatan Wali Kelas (Opsional)"
+                                        value={catatanWali}
+                                        onChange={(e) => setCatatanWali(e.target.value)}
+                                    />
 
-                            <Button
-                                variant="contained"
-                                startIcon={savingDecision ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
-                                disabled={savingDecision}
-                                onClick={handleSaveManualDecision}
-                                sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap" }}
-                            >
-                                Simpan Keputusan
-                            </Button>
-                        </Stack>
+                                    <Button
+                                        variant="contained"
+                                        startIcon={savingDecision ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+                                        disabled={savingDecision}
+                                        onClick={handleSaveManualDecision}
+                                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap" }}
+                                    >
+                                        Simpan Keputusan
+                                    </Button>
+                                </Stack>
+                            </>
+                        )}
                     </Paper>
 
                     {/* Pengumpulan Berkas Rapor Google Drive */}
-                    <VerifiedDriveUploadCard
-                        title="Pengumpulan Berkas Rapor Disahkan (Google Drive)"
-                        subtitle={`Unggah link Google Drive dokumen rapor ${report.student.nama} (Semester ${semester}) yang telah disahkan.`}
-                        savedUrl={report.decision.google_drive_url || ""}
-                        savedNotes={report.decision.drive_notes || ""}
-                        updatedAt={report.decision.updated_at || undefined}
-                        updatedBy={report.decision.updated_by || undefined}
-                        onSave={(url, notes) =>
-                            saveDecision({
-                                google_drive_url: url,
-                                drive_notes: notes || "",
-                            })
-                        }
-                    />
+                    {!isStudent && (
+                        <VerifiedDriveUploadCard
+                            title="Pengumpulan Berkas Rapor Disahkan (Google Drive)"
+                            subtitle={`Unggah link Google Drive dokumen rapor ${report.student.nama} (Semester ${semester}) yang telah disahkan.`}
+                            savedUrl={report.decision.google_drive_url || ""}
+                            savedNotes={report.decision.drive_notes || ""}
+                            updatedAt={report.decision.updated_at || undefined}
+                            updatedBy={report.decision.updated_by || undefined}
+                            onSave={(url, notes) =>
+                                saveDecision({
+                                    google_drive_url: url,
+                                    drive_notes: notes || "",
+                                })
+                            }
+                        />
+                    )}
 
                     {/* Preview Laporan Hasil Belajar (Rapor) */}
                     <Paper

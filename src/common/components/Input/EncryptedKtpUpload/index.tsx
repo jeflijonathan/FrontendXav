@@ -46,7 +46,10 @@ const EncryptedKtpUpload: React.FC<EncryptedKtpUploadProps> = ({
         e.target.value = "";
         if (!file) return;
 
-        if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "";
+        const allowedMimes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+        const allowedExts = ["jpg", "jpeg", "png", "webp"];
+        if (!allowedMimes.includes(file.type) && !allowedExts.includes(ext)) {
             snackbar.error("Format foto KTP harus JPG, PNG, atau WEBP.");
             return;
         }

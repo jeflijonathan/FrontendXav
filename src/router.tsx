@@ -8,6 +8,7 @@ import LoginPegawai from "./pages/Auth/LoginPegawai";
 import LoginSiswa from "./pages/Auth/LoginSiswa";
 import LoginOrangTua from "./pages/Auth/LoginOrangTua";
 import LoginPkl from "./pages/Auth/LoginPkl";
+import ForgotPassword from "./pages/Auth/ForgotPassword";
 import DashboardEmployee from "@pages/dashboardEmployee";
 import DashboardStudent from "@pages/dashboardStudent";
 import DashboardParent from "@pages/dashboardParent";
@@ -16,6 +17,10 @@ import DashboardPklRegistrasi from "@pages/dashboardPklRegistrasi";
 import DashboardPklSchedule from "@pages/dashboardPklSchedule";
 import DashboardPklAttendance from "@pages/dashboardPklAttendance";
 import DashboardPklLogbook from "@pages/dashboardPklLogbook";
+import DashboardPklGrades from "@pages/dashboardPklGrades";
+import DashboardPklRapor from "@pages/dashboardPklRapor";
+import DashboardPklTp from "@pages/dashboardPklTp";
+import DashboardStudentGrades from "@pages/dashboardStudentGrades";
 import DashboardAnnouncement from "@pages/dashboardAnnouncement";
 import DashboardUploadFile from "@pages/dashboardUploadFile";
 import DashboardRosterJam from "@pages/dashboardRosterJam";
@@ -73,6 +78,14 @@ const routes = createBrowserRouter([
     element: <LoginPkl />,
   },
   {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+  {
+    path: "/reset-password",
+    element: <ForgotPassword />,
+  },
+  {
     path: "/",
     element: (
       <ProtectedRoute>
@@ -125,6 +138,7 @@ const routes = createBrowserRouter([
               "kurikulum",
               "waka_kurikulum",
               "guru_pembimbing",
+              "kaprodi",
               "kesiswaan",
               "kepala_sekolah",
               "admin",
@@ -146,6 +160,7 @@ const routes = createBrowserRouter([
               "guru_pembimbing",
               "pembimbing_iduka",
               "pembimbing_pkl",
+              "kaprodi",
               "kesiswaan",
               "kepala_sekolah",
               "admin",
@@ -169,6 +184,7 @@ const routes = createBrowserRouter([
               "guru_pembimbing",
               "pembimbing_iduka",
               "pembimbing_pkl",
+              "kaprodi",
               "kesiswaan",
               "kepala_sekolah",
               "admin",
@@ -192,6 +208,7 @@ const routes = createBrowserRouter([
               "guru_pembimbing",
               "pembimbing_iduka",
               "pembimbing_pkl",
+              "kaprodi",
               "kesiswaan",
               "kepala_sekolah",
               "admin",
@@ -201,6 +218,64 @@ const routes = createBrowserRouter([
             ]}
           >
             <DashboardPklLogbook />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/tp",
+        element: (
+          <ProtectedRoute allowedRoles={["kaprodi"]}>
+            <DashboardPklTp />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/rapor",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "pembimbing_iduka",
+              "pembimbing_pkl",
+              "kaprodi",
+              "wali_kelas",
+              "walikelas",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "siswa",
+              "student",
+            ]}
+          >
+            <DashboardPklRapor />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pkl/nilai",
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "TU",
+              "kurikulum",
+              "waka_kurikulum",
+              "guru_pembimbing",
+              "pembimbing_iduka",
+              "pembimbing_pkl",
+              "kaprodi",
+              "kesiswaan",
+              "kepala_sekolah",
+              "admin",
+              "superadmin",
+              "siswa",
+              "student",
+            ]}
+          >
+            <DashboardPklGrades />
           </ProtectedRoute>
         ),
       },
@@ -360,6 +435,14 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
             <DataEkstrakurikulerPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/nilai-siswa",
+        element: (
+          <ProtectedRoute allowedRoles={["siswa", "student"]}>
+            <DashboardStudentGrades />
           </ProtectedRoute>
         ),
       },

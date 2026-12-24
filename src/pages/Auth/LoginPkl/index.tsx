@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import AuthService from "@api/auth/service";
@@ -127,6 +127,15 @@ export const LoginPkl: React.FC = () => {
             {errorMsg}
           </div>
         )}
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password?portal=pkl"
+            className="text-[13px] font-semibold text-[#0d2b4e] dark:text-[#fdba45] hover:underline"
+          >
+            Lupa kata sandi?
+          </Link>
+        </div>
 
         <button
           type="submit"

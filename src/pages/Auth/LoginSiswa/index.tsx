@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import useLoginSiswa from "./hook/useLoginSiswa";
 import RoleSelectionDialog from "@components/Auth/RoleSelectionDialog";
@@ -99,6 +100,15 @@ export const LoginSiswa: React.FC = () => {
             {serverError}
           </div>
         )}
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password?portal=siswa"
+            className="text-[13px] font-semibold text-[#0d2b4e] dark:text-[#fdba45] hover:underline"
+          >
+            Lupa kata sandi?
+          </Link>
+        </div>
 
         <button
           type="submit"

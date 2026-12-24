@@ -3,6 +3,7 @@ import { getCookie } from "@utils/cookie";
 import EmployeeProfile from "./EmployeeProfile/EmployeeProfile";
 import StudentProfile from "./StudentProfile/StudentProfile";
 import PklProfile from "./PklProfile/PklProfile";
+import ParentProfile from "./ParentProfile/ParentProfile";
 
 const DashboardProfile = () => {
     const { activeRole, user } = useAuthStore();
@@ -22,6 +23,10 @@ const DashboardProfile = () => {
 
     const listProfileComponents = [
         {
+            role: ["orang_tua", "parent"],
+            component: <ParentProfile />
+        },
+        {
             role: ["pembimbing_iduka", "pkl"],
             component: <PklProfile />
         },
@@ -40,6 +45,7 @@ const DashboardProfile = () => {
     );
 
     if (matched) return matched.component;
+    if (user?.user_type === "parent") return <ParentProfile />;
     if (user?.user_type === "pkl") return <PklProfile />;
     return user?.user_type === "employee" ? <EmployeeProfile /> : <StudentProfile />;
 };

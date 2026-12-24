@@ -23,7 +23,10 @@ import TableChartIcon from "@mui/icons-material/TableChart";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import SaveIcon from "@mui/icons-material/Save";
+import DownloadIcon from "@mui/icons-material/Download";
 import { useTheme } from "@mui/material/styles";
+import dailyAttendanceService from "@api/dailyAttendance/service";
+import { snackbar } from "@utils/snackbar";
 import useDashboardDailyAttendanceStore, {
     type DailyAttendanceTab,
 } from "../store";
@@ -46,6 +49,7 @@ export const DailyAttendanceView: React.FC = () => {
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
     const [isMeetingPickerOpen, setIsMeetingPickerOpen] = useState(false);
+    const [exportingType, setExportingType] = useState<"monthly" | "cards" | null>(null);
 
     const { state, setState, resetOnPeriodChange, resetOnClassChange } =
         useDashboardDailyAttendanceStore();
@@ -109,6 +113,49 @@ export const DailyAttendanceView: React.FC = () => {
         () => computeDailySheetRecap(state.sheetStudents),
         [state.sheetStudents]
     );
+
+    const handleExportMonthlyDocx = async () => {
+        if (!state.selectedSchoolInfoId || !state.selectedClassId) return;
+        let targetYear = state.ledgerYear;
+        let targetMonth = state.ledgerMonth;
+        if (state.selectedMonthKey && state.selectedMonthKey !== "ALL" && state.selectedMonthKey.includes("-")) {
+            const [yStr, mStr] = state.selectedMonthKey.split("-");
+            targetYear = Number(yStr) || targetYear;
+            targetMonth = Number(mStr) || targetMonth;
+        }
+        setExportingType("monthly");
+        try {
+            await dailyAttendanceService.exportMonthlyLedgerDocx(
+                state.selectedSchoolInfoId,
+                state.selectedClassId,
+                targetYear,
+                targetMonth
+            );
+            snackbar.success("Buku Absensi Murid (.docx) berhasil diunduh.");
+        } catch (err: any) {
+            snackbar.error(err?.message || "Gagal mengekspor Buku Absensi Murid.");
+        } finally {
+            setExportingType(null);
+        }
+    };
+
+    const handleExportDailyCardsDocx = async () => {
+        if (!state.selectedSchoolInfoId || !state.selectedClassId) return;
+        setExportingType("cards");
+        try {
+            await dailyAttendanceService.exportDailyCardsDocx(
+                state.selectedSchoolInfoId,
+                state.selectedClassId,
+                state.semesterFilter,
+                state.selectedMonthKey
+            );
+            snackbar.success("Daftar Absensi Harian (.docx) berhasil diunduh.");
+        } catch (err: any) {
+            snackbar.error(err?.message || "Gagal mengekspor Daftar Absensi Harian.");
+        } finally {
+            setExportingType(null);
+        }
+    };
 
     return (
         <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: "100%", overflowX: "hidden" }}>
@@ -281,10 +328,14 @@ export const DailyAttendanceView: React.FC = () => {
                 </Alert>
             )}
 
-            {/* Tabs Switcher: Gambar 1 (Kartu S/I/A) & Gambar 2 (Buku Induk Bulanan) */}
+            {/* Tabs Switcher & Export Buttons */}
             {state.selectedClassId && (
                 <>
-                    <Box sx={{ mb: 2 }}>
+                    <Stack
+                        direction={{ xs: "column", lg: "row" }}
+                        spacing={1.5}
+                        sx={{ mb: 2, alignItems: { lg: "center" }, justifyContent: "space-between" }}
+                    >
                         <Tabs
                             value={effectiveTab}
                             onChange={(_, val) =>
@@ -335,7 +386,43 @@ export const DailyAttendanceView: React.FC = () => {
                                 label="Daftar Absensi Harian (S / I / Alpa)"
                             />
                         </Tabs>
-                    </Box>
+                        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                color="primary"
+                                startIcon={
+                                    exportingType === "monthly" ? (
+                                        <CircularProgress size={15} color="inherit" />
+                                    ) : (
+                                        <DownloadIcon />
+                                    )
+                                }
+                                disabled={exportingType !== null}
+                                onClick={handleExportMonthlyDocx}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Export Buku Absensi Murid (.docx)
+                            </Button>
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                color="secondary"
+                                startIcon={
+                                    exportingType === "cards" ? (
+                                        <CircularProgress size={15} color="inherit" />
+                                    ) : (
+                                        <DownloadIcon />
+                                    )
+                                }
+                                disabled={exportingType !== null}
+                                onClick={handleExportDailyCardsDocx}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Export Daftar Absensi Harian (.docx)
+                            </Button>
+                        </Stack>
+                    </Stack>
 
                     {effectiveTab === "input" ? (
                         <Stack spacing={2}>

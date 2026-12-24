@@ -243,5 +243,36 @@ export default class AuthService {
     }
     if (callback.onFullfilled) callback.onFullfilled();
   }
+
+  async forgotPassword(payload: {
+    portal?: string;
+    identifier_or_email: string;
+  }): Promise<{
+    masked_email: string;
+    email: string;
+    account_type: string;
+    expires_in_minutes: number;
+  }> {
+    const res = await this.service.POST<{
+      masked_email: string;
+      email: string;
+      account_type: string;
+      expires_in_minutes: number;
+    }>(`${this.basePath}/forgot-password`, payload);
+    return res.data;
+  }
+
+  async resetPassword(payload: {
+    email?: string;
+    otp_code?: string;
+    token?: string;
+    new_password: string;
+  }): Promise<{ account_type: string; reset: boolean }> {
+    const res = await this.service.POST<{ account_type: string; reset: boolean }>(
+      `${this.basePath}/reset-password`,
+      payload
+    );
+    return res.data;
+  }
 }
 

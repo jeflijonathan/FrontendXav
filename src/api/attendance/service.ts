@@ -276,6 +276,19 @@ export class AttendanceService {
         );
         return res.data;
     }
+
+    async exportTeachingAgendaDocx(params: {
+        id_school_information: string;
+        id_class: string;
+        subject_name: string;
+    }): Promise<void> {
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/export-agenda-docx`,
+            params,
+            undefined,
+            "Buku_Agenda_Mengajar.docx"
+        );
+    }
 }
 
 export const attendanceService = new AttendanceService();

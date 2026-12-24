@@ -36,6 +36,8 @@ const SidebarApp = () => {
   const isParent = hasSidebarRole(["orang_tua", "parent"]);
   const isPembimbingIduka = hasSidebarRole(["pembimbing_iduka"]);
   const isPembimbingKonseling = hasSidebarRole(["pembimbing_konseling"]);
+  const isKaprodi = hasSidebarRole(["kaprodi"]);
+  const isWaliKelas = hasSidebarRole(["wali_kelas", "walikelas"]);
   const canManageSchedule = hasSidebarRole(["kepala_sekolah", "kurikulum", "admin", "superadmin"]);
   const canAccessAcademicScore = hasSidebarRole(["guru"]);
   const canAccessRapor = hasSidebarRole([
@@ -73,6 +75,7 @@ const SidebarApp = () => {
     "wali_kelas",
     "walikelas",
     "pengurus_kelas",
+    "kaprodi",
   ]);
   const hideSuratMenu = hasSidebarRole(["guru", "teacher", "tu"]);
 
@@ -83,6 +86,7 @@ const SidebarApp = () => {
     "kurikulum",
     "waka_kurikulum",
     "guru_pembimbing",
+    "kaprodi",
     "kesiswaan",
     "kepala_sekolah",
     "admin",
@@ -134,6 +138,12 @@ const SidebarApp = () => {
     ...(canAccessRapor
       ? [{ label: "Rapor Siswa", href: "/rapor-siswa" }]
       : []),
+    ...(isWaliKelas
+      ? [{ label: "Rapor PKL", href: "/pkl/rapor" }]
+      : []),
+    ...(isSiswaEkstra
+      ? [{ label: "Nilai Akademik & PKL", href: "/nilai-siswa" }]
+      : []),
   ];
 
   const menuItems: MenuItemType[] = isParent
@@ -153,6 +163,11 @@ const SidebarApp = () => {
           label: "Surat",
           subItems: [{ label: "Surat Izin Siswa", href: "/surat-izin" }],
         },
+        {
+          icon: <SettingsIcon fontSize="small" />,
+          label: "Pengaturan",
+          subItems: [{ label: "Profile", href: "/dashboard-profile" }],
+        },
       ]
     : isPembimbingIduka
     ? [
@@ -168,6 +183,8 @@ const SidebarApp = () => {
             { label: "Pelaksanaan Jam PKL", href: "/pkl/jadwal-jam" },
             { label: "Presensi Peserta PKL", href: "/pkl/presensi" },
             { label: "Logbook Harian", href: "/pkl/logbook" },
+            { label: "Nilai PKL", href: "/pkl/nilai" },
+            { label: "Rapor PKL", href: "/pkl/rapor" },
           ],
         },
         {
@@ -182,6 +199,32 @@ const SidebarApp = () => {
           icon: <DashboardIcon fontSize="small" />,
           label: "Dashboard",
           href: "/dashboard",
+        },
+        {
+          icon: <SettingsIcon fontSize="small" />,
+          label: "Pengaturan",
+          subItems: [{ label: "Profile", href: "/dashboard-profile" }],
+        },
+      ]
+    : isKaprodi
+    ? [
+        {
+          icon: <DashboardIcon fontSize="small" />,
+          label: "Dashboard",
+          href: "/dashboard",
+        },
+        {
+          icon: <WorkIcon fontSize="small" />,
+          label: "PKL",
+          subItems: [
+            { label: "Registrasi", href: "/pkl/registrasi" },
+            { label: "TP PKL (Jurusan)", href: "/pkl/tp" },
+            { label: "Pelaksanaan Jam PKL", href: "/pkl/jadwal-jam" },
+            { label: "Presensi Peserta PKL", href: "/pkl/presensi" },
+            { label: "Logbook Harian", href: "/pkl/logbook" },
+            { label: "Nilai PKL", href: "/pkl/nilai" },
+            { label: "Rapor PKL", href: "/pkl/rapor" },
+          ],
         },
         {
           icon: <SettingsIcon fontSize="small" />,
@@ -253,7 +296,7 @@ const SidebarApp = () => {
           },
         ]
       : []),
-    ...(canAccessPklMenu || canAccessPklSchedule
+    ...(canAccessPklMenu || canAccessPklSchedule || isKaprodi
       ? [
           {
             icon: <WorkIcon fontSize="small" />,
@@ -262,11 +305,20 @@ const SidebarApp = () => {
               ...(canAccessPklMenu
                 ? [{ label: "Registrasi", href: "/pkl/registrasi" }]
                 : []),
+              ...(isKaprodi
+                ? [{ label: "TP PKL (Jurusan)", href: "/pkl/tp" }]
+                : []),
               ...(canAccessPklSchedule
                 ? [
                     { label: "Pelaksanaan Jam PKL", href: "/pkl/jadwal-jam" },
                     { label: "Presensi Peserta PKL", href: "/pkl/presensi" },
                     { label: "Logbook Harian", href: "/pkl/logbook" },
+                    ...(!isSiswaEkstra
+                      ? [
+                          { label: "Nilai PKL", href: "/pkl/nilai" },
+                          { label: "Rapor PKL", href: "/pkl/rapor" },
+                        ]
+                      : []),
                   ]
                 : []),
             ],

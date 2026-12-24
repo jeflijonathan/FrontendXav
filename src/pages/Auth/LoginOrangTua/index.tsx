@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import useLoginOrangTua from "./hook/useLoginOrangTua";
 import orangTuaIllustration from "../../../assets/stitch/stitch_asset_6.png";
@@ -93,6 +94,15 @@ export const LoginOrangTua: React.FC = () => {
             {serverError}
           </div>
         )}
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password?portal=orang-tua"
+            className="text-[13px] font-semibold text-[#0d2b4e] dark:text-[#fdba45] hover:underline"
+          >
+            Lupa kata sandi?
+          </Link>
+        </div>
 
         <button
           type="submit"

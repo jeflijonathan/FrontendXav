@@ -123,6 +123,7 @@ const TeacherAttendanceView: React.FC = () => {
 
     const [overallMatrixRefreshKey, setOverallMatrixRefreshKey] = useState(0);
     const [activeSubTab, setActiveSubTab] = useState<'session' | 'recap'>('session');
+    const [exportingAgenda, setExportingAgenda] = useState(false);
     const { fetchMeetings, loadAttendanceSheet } = useAttendanceList();
 
     const refreshAfterSave = async () => {
@@ -352,9 +353,19 @@ const TeacherAttendanceView: React.FC = () => {
                         sessionOpenStatus={sessionOpenStatus}
                     />
 
-                    {canShowAttendanceTable && (
+                        {canShowAttendanceTable && (
                         <>
-                            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+                            <Stack
+                                direction={{ xs: 'column', sm: 'row' }}
+                                spacing={1.5}
+                                sx={{
+                                    borderBottom: 1,
+                                    borderColor: 'divider',
+                                    mb: 2,
+                                    alignItems: { sm: 'center' },
+                                    justifyContent: 'space-between',
+                                }}
+                            >
                                 <Tabs
                                     value={activeSubTab}
                                     onChange={(_, val) => setActiveSubTab(val)}
@@ -372,7 +383,46 @@ const TeacherAttendanceView: React.FC = () => {
                                         sx={{ textTransform: 'none', fontWeight: 700 }}
                                     />
                                 </Tabs>
-                            </Box>
+
+                                <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    startIcon={
+                                        exportingAgenda ? (
+                                            <CircularProgress size={15} color="inherit" />
+                                        ) : (
+                                            <MenuBookIcon fontSize="small" />
+                                        )
+                                    }
+                                    disabled={exportingAgenda || !selectedSchoolInfoId || !selectedClassId || !selectedSubject}
+                                    onClick={async () => {
+                                        if (!selectedSchoolInfoId || !selectedClassId || !selectedSubject) return;
+                                        setExportingAgenda(true);
+                                        try {
+                                            await attendanceService.exportTeachingAgendaDocx({
+                                                id_school_information: selectedSchoolInfoId,
+                                                id_class: selectedClassId,
+                                                subject_name: selectedSubject,
+                                            });
+                                            snackbar.success('Buku Agenda Mengajar (.docx) berhasil diunduh.');
+                                        } catch (err: any) {
+                                            snackbar.error(err?.message || 'Gagal mengekspor Buku Agenda Mengajar.');
+                                        } finally {
+                                            setExportingAgenda(false);
+                                        }
+                                    }}
+                                    sx={{
+                                        textTransform: 'none',
+                                        fontWeight: 700,
+                                        borderRadius: 2,
+                                        whiteSpace: 'nowrap',
+                                        mb: { xs: 1, sm: 0.5 },
+                                    }}
+                                >
+                                    {exportingAgenda ? 'Mengekspor...' : 'Buku Agenda Mengajar (.docx)'}
+                                </Button>
+                            </Stack>
 
                             {activeSubTab === 'session' ? (
                                 <>

@@ -42,10 +42,13 @@ const UpdateEmployeeCardDialogContent = ({ id, isOpen, onClose, form }: { id: st
             profile_url: d?.profile_url || "",
             status: d?.status ?? true,
             role_ids: d?.user?.roles?.map(r => r.id) || [],
+            titles_depan: d?.titles?.filter(t => t.title_type === "depan").map(t => t.title_name) || [],
+            titles_belakang: d?.titles?.filter(t => t.title_type === "belakang").map(t => t.title_name) || [],
             detail: {
                 gender: d?.detail?.gender || "L",
                 phone_number: d?.detail?.phone_number || "",
                 ktp: d?.detail?.ktp || "",
+                ktp_photo_id: d?.detail?.ktp_photo_id || "",
                 birth_place: d?.detail?.birth_place || "",
                 address: d?.detail?.address || "",
                 birth_date: d?.detail?.birth_date || "",

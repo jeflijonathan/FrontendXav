@@ -323,7 +323,14 @@ export const GuruPiketAndApprovalCard: React.FC<{
                                     const piket = piketIndex !== -1 ? guruPiket[piketIndex] : null;
                                     const piketConflicts = piket ? getPiketConflicts(piket) : [];
                                     const hasConflict = piketConflicts.length > 0;
-                                    const teacher = piket?.teacherCode ? teachers.find((t) => t.code === piket.teacherCode) : null;
+                                    const teacher = piket
+                                        ? teachers.find(
+                                              (t) =>
+                                                  (piket.teacherId && t.teacherId === piket.teacherId) ||
+                                                  (piket.teacherCode !== undefined && t.code === piket.teacherCode)
+                                          ) || null
+                                        : null;
+                                    const displayPiketName = teacher?.name || piket?.name || '';
 
                                     // Susun daftar slot terpilih
                                     const validDayJps = new Set(
@@ -399,7 +406,7 @@ export const GuruPiketAndApprovalCard: React.FC<{
                                                                 />
                                                             )}
                                                             <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#f4f4f5' : '#0f172a' }}>
-                                                                {piket.name}
+                                                                {displayPiketName}
                                                             </Typography>
                                                         </Stack>
                                                         <Typography variant="caption" sx={{ color: isDark ? '#a1a1aa' : '#64748b' }}>

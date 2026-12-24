@@ -10,6 +10,7 @@ import { snackbar } from "@utils/snackbar";
 import {
     applyRowFieldChange,
     filterRecordedRows,
+    getNowHHMM,
     isNonWorkingStatus,
     validateAddAttendanceInput,
 } from "../utils/attendanceHelpers";
@@ -53,6 +54,9 @@ export function usePklAttendance() {
 
     const [addOpen, setAddOpen] = useState(false);
     const [addingSave, setAddingSave] = useState(false);
+    const [checkoutRow, setCheckoutRow] = useState<InternshipAttendanceRowModel | null>(null);
+    const [locationOpen, setLocationOpen] = useState(false);
+    const [savingLocation, setSavingLocation] = useState(false);
 
     const syncSheetState = useCallback((res: InternshipAttendanceSheetResponse) => {
         const recordedOnly = filterRecordedRows(res.rows);
@@ -141,6 +145,8 @@ export function usePklAttendance() {
                     jam_pulang: row.jam_pulang,
                     status: row.status || "HADIR",
                     ket_tidak_hadir: row.ket_tidak_hadir,
+                    surat_izin: row.surat_izin,
+                    surat_izin_filename: row.surat_izin_filename,
                 });
                 syncSheetState(updated);
                 snackbar.success(`Presensi Hari Ke-${row.hari_ke} (${row.date_label}) berhasil disimpan.`);
@@ -214,6 +220,9 @@ export function usePklAttendance() {
             jamDatang: string;
             jamPulang: string;
             ket: string;
+            suratIzin?: string;
+            suratIzinFilename?: string;
+            isCheckoutStep?: boolean;
             latitude?: number;
             longitude?: number;
             face_image_base64?: string;
@@ -221,7 +230,10 @@ export function usePklAttendance() {
             liveness_challenge?: string;
         }): Promise<boolean> => {
             if (!selectedRegId) return false;
-            const errMsg = validateAddAttendanceInput(payload);
+            const errMsg = validateAddAttendanceInput({
+                ...payload,
+                isStudent,
+            });
             if (errMsg) {
                 snackbar.error(errMsg);
                 return false;
@@ -235,7 +247,9 @@ export function usePklAttendance() {
                     jam_datang: skipTimes ? "" : payload.jamDatang,
                     jam_pulang: skipTimes ? "" : payload.jamPulang,
                     status: payload.status || "HADIR",
-                    ket_tidak_hadir: payload.status === "LIBUR" ? "" : payload.ket,
+                    ket_tidak_hadir: payload.ket,
+                    surat_izin: payload.status === "IZIN" ? payload.suratIzin : undefined,
+                    surat_izin_filename: payload.status === "IZIN" ? payload.suratIzinFilename : undefined,
                     latitude: payload.latitude,
                     longitude: payload.longitude,
                     face_image_base64: payload.face_image_base64,
@@ -244,7 +258,11 @@ export function usePklAttendance() {
                 });
                 syncSheetState(updated);
                 setAddOpen(false);
-                snackbar.success(`Kehadiran tanggal ${payload.date} berhasil ditambahkan.`);
+                snackbar.success(
+                    payload.isCheckoutStep
+                        ? `Absen pulang tanggal ${payload.date} berhasil dicatat.`
+                        : `Kehadiran tanggal ${payload.date} berhasil ditambahkan.`
+                );
                 return true;
             } catch (err: any) {
                 snackbar.error(
@@ -255,7 +273,60 @@ export function usePklAttendance() {
                 setAddingSave(false);
             }
         },
-        [selectedRegId, service, syncSheetState]
+        [isStudent, selectedRegId, service, syncSheetState]
+    );
+
+    const handleCheckoutVerified = useCallback(
+        async (verifyPayload: {
+            latitude: number;
+            longitude: number;
+            face_image_base64: string;
+            liveness_image_base64: string;
+            liveness_challenge: string;
+        }) => {
+            if (!selectedRegId || !checkoutRow) return;
+            const jamPulangNow = getNowHHMM();
+            const updated = await service.saveAttendance({
+                id_registration: selectedRegId,
+                attendance_date: checkoutRow.date,
+                jam_datang: checkoutRow.jam_datang,
+                jam_pulang: jamPulangNow,
+                status: "HADIR",
+                ket_tidak_hadir: checkoutRow.ket_tidak_hadir || "",
+                ...verifyPayload,
+            });
+            syncSheetState(updated);
+            setCheckoutRow(null);
+            snackbar.success(`Absen pulang (${jamPulangNow}) berhasil dicatat.`);
+        },
+        [checkoutRow, selectedRegId, service, syncSheetState]
+    );
+
+    const handleSaveLocation = useCallback(
+        async (payload: {
+            id_internship_supervisor: string;
+            latitude: number;
+            longitude: number;
+            radius_meters: number;
+        }): Promise<boolean> => {
+            setSavingLocation(true);
+            try {
+                await service.updateWorkplaceLocation(payload);
+                if (selectedRegId) {
+                    await loadSheet(selectedRegId);
+                }
+                snackbar.success("Lokasi kehadiran PKL berhasil diperbarui.");
+                return true;
+            } catch (err: any) {
+                snackbar.error(
+                    err?.response?.data?.detail || err?.message || "Gagal menyimpan lokasi kehadiran PKL."
+                );
+                return false;
+            } finally {
+                setSavingLocation(false);
+            }
+        },
+        [selectedRegId, service, loadSheet]
     );
 
     return {
@@ -275,13 +346,20 @@ export function usePklAttendance() {
         lastSignature,
         addOpen,
         addingSave,
+        checkoutRow,
+        locationOpen,
+        savingLocation,
         setSignTarget,
         setAddOpen,
+        setCheckoutRow,
+        setLocationOpen,
         handleRegChange,
         handleRowFieldChange,
         handleSaveRow,
         handleSaveSignature,
         handleExportDocx,
         handleAddAttendance,
+        handleCheckoutVerified,
+        handleSaveLocation,
     };
 }

@@ -291,6 +291,45 @@ export class DailyAttendanceService {
         );
         return res.data;
     }
+
+    async exportMonthlyLedgerDocx(
+        idSchoolInformation: string,
+        idClass: string,
+        year: number,
+        month: number
+    ): Promise<void> {
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/export-monthly-docx`,
+            {
+                id_school_information: idSchoolInformation,
+                id_class: idClass,
+                year: String(year),
+                month: String(month),
+            },
+            undefined,
+            `Buku_Absensi_Murid_${year}_${month}.docx`
+        );
+    }
+
+    async exportDailyCardsDocx(
+        idSchoolInformation: string,
+        idClass: string,
+        semester: "ALL" | "GANJIL" | "GENAP" = "ALL",
+        monthKey?: string
+    ): Promise<void> {
+        const params: Record<string, string> = {
+            id_school_information: idSchoolInformation,
+            id_class: idClass,
+            semester,
+        };
+        if (monthKey) params.month_key = monthKey;
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/export-daily-cards-docx`,
+            params,
+            undefined,
+            "Daftar_Absensi_Harian.docx"
+        );
+    }
 }
 
 export const dailyAttendanceService = new DailyAttendanceService();

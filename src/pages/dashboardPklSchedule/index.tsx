@@ -80,7 +80,7 @@ const DashboardPklSchedule: React.FC = () => {
 
     const isStudent = currentRole === "siswa" || currentRole === "student";
     const isIdukaSupervisor = currentRole === "pembimbing_iduka" || currentRole === "pembimbing_pkl";
-    const canEdit = !isStudent;
+    const canEdit = true;
 
     const [supervisors, setSupervisors] = useState<InternshipSupervisorModel[]>([]);
     const [selectedSupervisorId, setSelectedSupervisorId] = useState<string>("");

@@ -9,6 +9,8 @@ import AttendanceHeaderInfo from "./List/components/AttendanceHeaderInfo";
 import AttendanceTable from "./List/components/AttendanceTable";
 import AddAttendanceDialog from "./Create/AddAttendanceDialog";
 import SignatureCanvasDialog from "./Signature/SignatureCanvasDialog";
+import LogbookFaceVerifyDialog from "../dashboardPklLogbook/Verify/LogbookFaceVerifyDialog";
+import AttendanceLocationSettingDialog from "./Location/AttendanceLocationSettingDialog";
 
 const DashboardPklAttendance: React.FC = () => {
     const theme = useTheme();
@@ -31,14 +33,21 @@ const DashboardPklAttendance: React.FC = () => {
         lastSignature,
         addOpen,
         addingSave,
+        checkoutRow,
+        locationOpen,
+        savingLocation,
         setSignTarget,
         setAddOpen,
+        setCheckoutRow,
+        setLocationOpen,
         handleRegChange,
         handleRowFieldChange,
         handleSaveRow,
         handleSaveSignature,
         handleExportDocx,
         handleAddAttendance,
+        handleCheckoutVerified,
+        handleSaveLocation,
     } = usePklAttendance();
 
     return (
@@ -54,13 +63,21 @@ const DashboardPklAttendance: React.FC = () => {
                     selectedRegId={selectedRegId}
                     loadingRegs={loadingRegs}
                     exporting={exporting}
+                    canManageLocation={!isStudent}
                     onRegChange={handleRegChange}
                     onOpenAdd={() => setAddOpen(true)}
+                    onOpenLocation={() => setLocationOpen(true)}
                     onExportDocx={handleExportDocx}
                 />
 
                 {!loadingRegs && registrations.length === 0 && (
                     <Alert severity="info">{getEmptyRegistrationsMessage(currentRole)}</Alert>
+                )}
+
+                {isStudent && sheet?.today_is_holiday && (
+                    <Alert severity="info">
+                        Hari ini ({sheet.today_day_name || "Hari ini"}, {sheet.today_date}) adalah <strong>Hari Libur PKL</strong> sesuai jadwal {sheet.tempat_pkl}.
+                    </Alert>
                 )}
 
                 {loadingSheet ? (
@@ -81,11 +98,13 @@ const DashboardPklAttendance: React.FC = () => {
                         <AttendanceTable
                             sheet={sheet}
                             editableRows={editableRows}
+                            isStudent={isStudent}
                             canSignConfirm={canSignConfirm}
                             savingDate={savingDate}
                             onRowFieldChange={handleRowFieldChange}
                             onSaveRow={handleSaveRow}
                             onOpenSign={setSignTarget}
+                            onOpenCheckout={setCheckoutRow}
                         />
                     </Card>
                 ) : null}
@@ -117,6 +136,12 @@ const DashboardPklAttendance: React.FC = () => {
             <AddAttendanceDialog
                 isOpen={addOpen}
                 isStudent={isStudent}
+                existingRows={editableRows}
+                todayDate={sheet?.today_date}
+                todayDayName={sheet?.today_day_name}
+                todayIsHoliday={sheet?.today_is_holiday}
+                todayScheduledMasuk={sheet?.today_scheduled_masuk}
+                todayScheduledPulang={sheet?.today_scheduled_pulang}
                 studentName={sheet?.nama_peserta}
                 workplaceName={sheet?.tempat_pkl}
                 workplaceLat={sheet?.workplace_latitude}
@@ -125,6 +150,30 @@ const DashboardPklAttendance: React.FC = () => {
                 saving={addingSave}
                 onClose={() => setAddOpen(false)}
                 onSubmit={handleAddAttendance}
+            />
+
+            <LogbookFaceVerifyDialog
+                open={Boolean(checkoutRow)}
+                action="checkout"
+                entryDate={checkoutRow?.date || ""}
+                workplaceName={sheet?.tempat_pkl || "Tempat PKL"}
+                workplaceLat={sheet?.workplace_latitude}
+                workplaceLng={sheet?.workplace_longitude}
+                radiusMeters={sheet?.radius_meters ?? 100}
+                onClose={() => setCheckoutRow(null)}
+                onSubmit={handleCheckoutVerified}
+            />
+
+            <AttendanceLocationSettingDialog
+                isOpen={locationOpen}
+                supervisorId={sheet?.id_internship_supervisor}
+                workplaceName={sheet?.tempat_pkl}
+                latitude={sheet?.workplace_latitude}
+                longitude={sheet?.workplace_longitude}
+                radiusMeters={sheet?.radius_meters ?? 100}
+                saving={savingLocation}
+                onClose={() => setLocationOpen(false)}
+                onSave={handleSaveLocation}
             />
         </Box>
     );

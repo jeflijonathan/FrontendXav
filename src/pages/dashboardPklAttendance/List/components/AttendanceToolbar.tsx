@@ -3,6 +3,7 @@ import { Button, Card, CircularProgress, MenuItem, Stack, TextField } from "@mui
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import DownloadIcon from "@mui/icons-material/Download";
+import LocationOnIcon from "@mui/icons-material/LocationOn";
 import type { InternshipRegistrationModel } from "@api/internshipSupervisor/model";
 
 interface AttendanceToolbarProps {
@@ -10,8 +11,10 @@ interface AttendanceToolbarProps {
     selectedRegId: string;
     loadingRegs: boolean;
     exporting: boolean;
+    canManageLocation?: boolean;
     onRegChange: (regId: string) => void;
     onOpenAdd: () => void;
+    onOpenLocation?: () => void;
     onExportDocx: () => void;
 }
 
@@ -20,8 +23,10 @@ export const AttendanceToolbar: React.FC<AttendanceToolbarProps> = ({
     selectedRegId,
     loadingRegs,
     exporting,
+    canManageLocation = false,
     onRegChange,
     onOpenAdd,
+    onOpenLocation,
     onExportDocx,
 }) => {
     const theme = useTheme();
@@ -73,6 +78,18 @@ export const AttendanceToolbar: React.FC<AttendanceToolbarProps> = ({
                     >
                         Tambah Kehadiran
                     </Button>
+                    {canManageLocation && onOpenLocation && (
+                        <Button
+                            variant="outlined"
+                            color="warning"
+                            startIcon={<LocationOnIcon />}
+                            disabled={!selectedRegId}
+                            onClick={onOpenLocation}
+                            sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
+                        >
+                            Setting Lokasi
+                        </Button>
+                    )}
                     <Button
                         variant="contained"
                         color="primary"

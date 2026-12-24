@@ -17,7 +17,6 @@ import useUpdateStudent from "./hook/useUpdateStudent";
 import PhoneNumberInput from "@components/Input/PhoneNumberInput";
 import RoleSelect from "@components/Input/Select";
 import UploadFileDropzone from "@components/Input/UploadFile";
-import EncryptedKtpUpload from "@components/Input/EncryptedKtpUpload";
 
 const INCOME_OPTIONS = [
     "< Rp 1.000.000",
@@ -190,17 +189,6 @@ const UpdateStudentFormDialog = () => {
                                 }}
                                 error={!!errors.nik}
                                 helperText={errors.nik?.message as string}
-                            />
-                        )}
-                    />
-
-                    <Controller
-                        name="ktp_photo_id"
-                        control={control}
-                        render={({ field }) => (
-                            <EncryptedKtpUpload
-                                value={field.value}
-                                onChange={(val) => field.onChange(val)}
                             />
                         )}
                     />

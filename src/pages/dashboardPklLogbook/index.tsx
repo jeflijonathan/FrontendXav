@@ -12,10 +12,8 @@ import { useTheme } from "@mui/material/styles";
 import { DashboardHeader } from "@components/Headers";
 import { usePklLogbook } from "./hooks/usePklLogbook";
 import { getEmptyLogbookRegMessage } from "./utils/logbookHelpers";
-import LogbookLocationCard from "./Location/LogbookLocationCard";
 import LogbookEntryForm from "./Create/LogbookEntryForm";
 import LogbookHistoryList from "./List/LogbookHistoryList";
-import LogbookFaceVerifyDialog from "./Verify/LogbookFaceVerifyDialog";
 
 const DashboardPklLogbook: React.FC = () => {
     const theme = useTheme();
@@ -23,28 +21,22 @@ const DashboardPklLogbook: React.FC = () => {
 
     const {
         isStudent,
-        canEditLocation,
         registrations,
         selectedRegId,
         logbookData,
         loadingRegs,
         loadingLogs,
         savingEntry,
-        verifyModal,
-        setVerifyModal,
         handleRegChange,
-        handleSaveLocation,
-        handleSaveHoliday,
         handleSaveWorkEntry,
         handleUpdateDescription,
-        handleVerifyAttendanceSubmit,
     } = usePklLogbook();
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
             <DashboardHeader
                 title="Logbook Harian Peserta PKL"
-                subtitle="Catat aktivitas harian PKL dengan validasi lokasi kerja (GPS) dan verifikasi wajah + liveness kamera langsung."
+                subtitle="Catat agenda dan keterangan kegiatan harian PKL sesuai tanggal kehadiran yang sudah tercatat di Presensi Peserta PKL."
             />
 
             <Stack spacing={2.5} sx={{ mt: 2 }}>
@@ -87,24 +79,11 @@ const DashboardPklLogbook: React.FC = () => {
                     </Box>
                 ) : logbookData ? (
                     <>
-                        <LogbookLocationCard
-                            supervisorId={logbookData.id_internship_supervisor}
-                            workplaceName={logbookData.tempat_pkl}
-                            latitude={logbookData.workplace_latitude}
-                            longitude={logbookData.workplace_longitude}
-                            radiusMeters={logbookData.radius_meters}
-                            canEditLocation={canEditLocation}
-                            onSaveLocation={handleSaveLocation}
-                        />
-
                         <LogbookEntryForm
+                            attendanceDates={logbookData.attendance_dates || []}
                             entries={logbookData.entries}
-                            savingHoliday={savingEntry}
-                            onSaveHoliday={handleSaveHoliday}
-                            onSaveWorkEntry={handleSaveWorkEntry}
-                            onOpenVerify={(action, entryDate, description) =>
-                                setVerifyModal({ action, entryDate, description })
-                            }
+                            saving={savingEntry}
+                            onSaveAgenda={handleSaveWorkEntry}
                         />
 
                         <LogbookHistoryList
@@ -114,20 +93,6 @@ const DashboardPklLogbook: React.FC = () => {
                     </>
                 ) : null}
             </Stack>
-
-            {verifyModal && logbookData && (
-                <LogbookFaceVerifyDialog
-                    open={Boolean(verifyModal)}
-                    action={verifyModal.action}
-                    entryDate={verifyModal.entryDate}
-                    workplaceName={logbookData.tempat_pkl}
-                    workplaceLat={logbookData.workplace_latitude}
-                    workplaceLng={logbookData.workplace_longitude}
-                    radiusMeters={logbookData.radius_meters}
-                    onClose={() => setVerifyModal(null)}
-                    onSubmit={handleVerifyAttendanceSubmit}
-                />
-            )}
         </Box>
     );
 };

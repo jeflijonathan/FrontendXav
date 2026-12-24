@@ -1,105 +1,79 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
     Alert,
-    Box,
     Button,
     Card,
     Chip,
     CircularProgress,
+    MenuItem,
     Stack,
     TextField,
-    ToggleButton,
-    ToggleButtonGroup,
     Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import WorkIcon from "@mui/icons-material/Work";
-import BeachAccessIcon from "@mui/icons-material/BeachAccess";
-import LoginIcon from "@mui/icons-material/Login";
-import LogoutIcon from "@mui/icons-material/Logout";
 import SaveIcon from "@mui/icons-material/Save";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import type { InternshipLogbookEntryModel, LogbookStatus } from "@api/internshipSupervisor/model";
-import { getTodayIso } from "../utils/logbookHelpers";
+import type {
+    InternshipLogbookAttendanceDateModel,
+    InternshipLogbookEntryModel,
+} from "@api/internshipSupervisor/model";
 
 interface LogbookEntryFormProps {
+    attendanceDates: InternshipLogbookAttendanceDateModel[];
     entries: InternshipLogbookEntryModel[];
-    savingHoliday: boolean;
-    onSaveHoliday: (entryDate: string) => Promise<void>;
-    onSaveWorkEntry: (entryDate: string, description: string) => Promise<void>;
-    onOpenVerify: (action: "checkin" | "checkout", entryDate: string, description: string) => void;
+    saving: boolean;
+    onSaveAgenda: (entryDate: string, description: string) => Promise<void>;
 }
 
 export const LogbookEntryForm: React.FC<LogbookEntryFormProps> = ({
+    attendanceDates,
     entries,
-    savingHoliday,
-    onSaveHoliday,
-    onSaveWorkEntry,
-    onOpenVerify,
+    saving,
+    onSaveAgenda,
 }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
 
-    const [entryDate, setEntryDate] = useState<string>(getTodayIso);
-    const [status, setStatus] = useState<LogbookStatus>("Kerja");
+    const [entryDate, setEntryDate] = useState<string>("");
     const [description, setDescription] = useState<string>("");
     const [formError, setFormError] = useState<string>("");
+
+    useEffect(() => {
+        if (attendanceDates.length === 0) {
+            setEntryDate("");
+            setDescription("");
+            return;
+        }
+        setEntryDate((prev) => {
+            const stillValid = attendanceDates.some((a) => a.date === prev);
+            return stillValid ? prev : attendanceDates[0].date;
+        });
+    }, [attendanceDates]);
 
     const existingForDate = useMemo(
         () => entries.find((e) => e.entry_date === entryDate) || null,
         [entries, entryDate]
     );
 
-    const handleDateChange = (val: string) => {
-        setEntryDate(val);
-        setFormError("");
-        const match = entries.find((e) => e.entry_date === val);
-        if (match) {
-            setStatus(match.attendance_status);
-            setDescription(match.activity_description || "");
+    useEffect(() => {
+        if (existingForDate) {
+            setDescription(existingForDate.activity_description || "");
         } else {
             setDescription("");
         }
-    };
+    }, [existingForDate, entryDate]);
 
-    const handleSaveHolidayClick = async () => {
+    const handleSaveClick = async () => {
         setFormError("");
         if (!entryDate) {
-            setFormError("Tanggal wajib diisi.");
-            return;
-        }
-        await onSaveHoliday(entryDate);
-    };
-
-    const handleSaveWorkClick = async () => {
-        setFormError("");
-        if (!entryDate) {
-            setFormError("Tanggal wajib diisi.");
+            setFormError("Pilih tanggal kehadiran PKL terlebih dahulu.");
             return;
         }
         if (!description.trim()) {
-            setFormError("Deskripsi kegiatan wajib diisi untuk status 'Kerja'.");
+            setFormError("Keterangan / deskripsi kegiatan harian wajib diisi.");
             return;
         }
-        await onSaveWorkEntry(entryDate, description.trim());
+        await onSaveAgenda(entryDate, description.trim());
     };
-
-    const handleTriggerVerify = (action: "checkin" | "checkout") => {
-        setFormError("");
-        if (!entryDate) {
-            setFormError("Tanggal wajib diisi.");
-            return;
-        }
-        if (action === "checkin" && !existingForDate && !description.trim()) {
-            setFormError("Deskripsi kegiatan wajib diisi untuk status 'Kerja' sebelum Absen Masuk.");
-            return;
-        }
-        onOpenVerify(action, entryDate, description.trim());
-    };
-
-    const hasCheckin = Boolean(existingForDate?.checkin_at);
-    const hasCheckout = Boolean(existingForDate?.checkout_at);
-    const isExistingHoliday = existingForDate?.attendance_status === "Libur";
 
     return (
         <Card
@@ -113,132 +87,80 @@ export const LogbookEntryForm: React.FC<LogbookEntryFormProps> = ({
         >
             <Stack spacing={2}>
                 <Typography variant="subtitle1" fontWeight={800}>
-                    Tambah / Isi Logbook Harian
+                    Catatan Agenda Harian PKL
                 </Typography>
 
-                <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }}>
-                    <TextField
-                        type="date"
-                        size="small"
-                        label="Tanggal *"
-                        value={entryDate}
-                        onChange={(e) => handleDateChange(e.target.value)}
-                        slotProps={{ inputLabel: { shrink: true } }}
-                        sx={{ minWidth: 200 }}
-                    />
-
-                    <Box>
-                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-                            Status Kehadiran *
-                        </Typography>
-                        <ToggleButtonGroup
-                            exclusive
-                            size="small"
-                            value={existingForDate ? existingForDate.attendance_status : status}
-                            disabled={Boolean(existingForDate)}
-                            onChange={(_, val: LogbookStatus | null) => {
-                                if (val) {
-                                    setStatus(val);
-                                    setFormError("");
-                                }
-                            }}
-                        >
-                            <ToggleButton value="Kerja" color="primary" sx={{ fontWeight: 800, px: 2 }}>
-                                <WorkIcon fontSize="small" sx={{ mr: 0.75 }} />
-                                Kerja
-                            </ToggleButton>
-                            <ToggleButton value="Libur" color="warning" sx={{ fontWeight: 800, px: 2 }}>
-                                <BeachAccessIcon fontSize="small" sx={{ mr: 0.75 }} />
-                                Libur
-                            </ToggleButton>
-                        </ToggleButtonGroup>
-                    </Box>
-
-                    {existingForDate && (
-                        <Chip
-                            size="small"
-                            color={isExistingHoliday ? "warning" : "info"}
-                            label={`Entri ${entryDate} sudah tercatat (${existingForDate.attendance_status})`}
-                            sx={{ fontWeight: 700 }}
-                        />
-                    )}
-                </Stack>
-
-                {formError && <Alert severity="error">{formError}</Alert>}
-
-                {(existingForDate ? existingForDate.attendance_status : status) === "Libur" ? (
-                    <Box>
-                        {!existingForDate ? (
-                            <Button
-                                variant="contained"
-                                color="warning"
-                                startIcon={savingHoliday ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
-                                disabled={savingHoliday}
-                                onClick={handleSaveHolidayClick}
-                                sx={{ fontWeight: 800 }}
-                            >
-                                {savingHoliday ? "Menyimpan..." : "Simpan Status Libur"}
-                            </Button>
-                        ) : (
-                            <Alert severity="info">
-                                Tanggal <strong>{entryDate}</strong> sudah disimpan sebagai hari <strong>Libur</strong>. Satu tanggal hanya boleh memiliki satu entri.
-                            </Alert>
-                        )}
-                    </Box>
+                {attendanceDates.length === 0 ? (
+                    <Alert severity="info">
+                        Belum ada data kehadiran PKL (Hadir) yang tercatat. Silakan lakukan presensi kehadiran terlebih dahulu di menu <strong>Presensi Peserta PKL</strong>.
+                    </Alert>
                 ) : (
-                    <Stack spacing={2}>
+                    <>
+                        <Stack
+                            direction={{ xs: "column", sm: "row" }}
+                            spacing={2}
+                            alignItems={{ xs: "stretch", sm: "center" }}
+                        >
+                            <TextField
+                                select
+                                size="small"
+                                label="Tanggal Kehadiran PKL *"
+                                value={entryDate}
+                                onChange={(e) => {
+                                    setEntryDate(e.target.value);
+                                    setFormError("");
+                                }}
+                                sx={{ minWidth: { xs: "100%", sm: 320 } }}
+                            >
+                                {attendanceDates.map((att) => (
+                                    <MenuItem key={att.date} value={att.date}>
+                                        {att.date} — Datang: {att.jam_datang || "-"}
+                                        {att.jam_pulang ? ` • Pulang: ${att.jam_pulang}` : ""}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+
+                            {existingForDate && (
+                                <Chip
+                                    size="small"
+                                    color="success"
+                                    label="Agenda sudah tercatat (dapat diperbarui)"
+                                    sx={{ fontWeight: 700 }}
+                                />
+                            )}
+                        </Stack>
+
+                        {formError && <Alert severity="error">{formError}</Alert>}
+
                         <TextField
                             multiline
                             minRows={3}
-                            label="Deskripsi Kegiatan PKL *"
-                            placeholder="Tuliskan kegiatan yang dilakukan hari ini di tempat PKL..."
+                            label="Keterangan / Deskripsi Kegiatan Harian *"
+                            placeholder="Tuliskan kegiatan atau pekerjaan yang dilakukan pada tanggal kehadiran tersebut..."
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             fullWidth
                         />
 
-                        <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap alignItems="center">
-                            <Button
-                                variant="contained"
-                                color="success"
-                                startIcon={hasCheckin ? <CheckCircleIcon /> : <LoginIcon />}
-                                disabled={hasCheckin}
-                                onClick={() => handleTriggerVerify("checkin")}
-                                sx={{ fontWeight: 800 }}
-                            >
-                                {hasCheckin ? "Sudah Absen Masuk" : "Absen Masuk"}
-                            </Button>
-
+                        <Stack direction="row" spacing={1.5}>
                             <Button
                                 variant="contained"
                                 color="primary"
-                                startIcon={hasCheckout ? <CheckCircleIcon /> : <LogoutIcon />}
-                                disabled={!hasCheckin || hasCheckout}
-                                onClick={() => handleTriggerVerify("checkout")}
+                                startIcon={
+                                    saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />
+                                }
+                                disabled={saving || !entryDate}
+                                onClick={handleSaveClick}
                                 sx={{ fontWeight: 800 }}
                             >
-                                {hasCheckout ? "Sudah Absen Pulang" : "Absen Pulang"}
+                                {saving
+                                    ? "Menyimpan..."
+                                    : existingForDate
+                                    ? "Perbarui Catatan Kegiatan"
+                                    : "Simpan Catatan Kegiatan"}
                             </Button>
-
-                            {!existingForDate && (
-                                <Button
-                                    variant="outlined"
-                                    startIcon={savingHoliday ? <CircularProgress size={16} /> : <SaveIcon />}
-                                    disabled={savingHoliday}
-                                    onClick={handleSaveWorkClick}
-                                    sx={{ fontWeight: 700 }}
-                                >
-                                    Simpan Entri Kerja
-                                </Button>
-                            )}
                         </Stack>
-
-                        {!hasCheckin && (
-                            <Typography variant="caption" color="text.secondary">
-                                Catatan: Absen Pulang hanya dapat dilakukan setelah Absen Masuk berhasil terverifikasi (Geolokasi + Wajah &amp; Liveness).
-                            </Typography>
-                        )}
-                    </Stack>
+                    </>
                 )}
             </Stack>
         </Card>

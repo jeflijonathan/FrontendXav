@@ -14,7 +14,7 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ReplayIcon from "@mui/icons-material/Replay";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { BaseDialog, DialogBody, DialogFooter, DialogHeader } from "@components/Dialog";
-import { haversineMeters, LIVENESS_CHALLENGES } from "../utils/logbookHelpers";
+import { haversineMeters } from "../utils/logbookHelpers";
 
 interface LogbookFaceVerifyDialogProps {
     open: boolean;
@@ -57,10 +57,6 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
 
     const [cameraError, setCameraError] = useState<string>("");
     const [frame1, setFrame1] = useState<string>("");
-    const [frame2, setFrame2] = useState<string>("");
-    const [challenge] = useState(
-        () => LIVENESS_CHALLENGES[Math.floor(Math.random() * LIVENESS_CHALLENGES.length)]
-    );
 
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string>("");
@@ -154,7 +150,6 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
             return;
         }
         setFrame1("");
-        setFrame2("");
         setSubmitError("");
         checkGeolocation();
         startCamera();
@@ -177,21 +172,16 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
         setSubmitError("");
         const img = captureFrame();
         if (!img) return;
-        if (!frame1) {
-            setFrame1(img);
-        } else if (!frame2) {
-            setFrame2(img);
-        }
+        setFrame1(img);
     };
 
     const handleResetPhotos = () => {
         setFrame1("");
-        setFrame2("");
         setSubmitError("");
     };
 
     const handleConfirmSubmit = async () => {
-        if (!coords || geoStatus !== "ok" || !frame1 || !frame2) return;
+        if (!coords || geoStatus !== "ok" || !frame1) return;
         setSubmitting(true);
         setSubmitError("");
         try {
@@ -199,15 +189,15 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
                 latitude: coords.lat,
                 longitude: coords.lng,
                 face_image_base64: frame1,
-                liveness_image_base64: frame2,
-                liveness_challenge: challenge.key,
+                liveness_image_base64: "",
+                liveness_challenge: "NONE",
             });
             onClose();
         } catch (err: any) {
             setSubmitError(
                 err?.response?.data?.detail ||
                     err?.message ||
-                    "Verifikasi gagal. Silakan ulangi foto wajah & liveness."
+                    "Verifikasi gagal. Silakan ulangi foto wajah."
             );
         } finally {
             setSubmitting(false);
@@ -217,7 +207,7 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
     const actionLabel = action === "checkin" ? "Absen Masuk" : "Absen Pulang";
 
     return (
-        <BaseDialog isOpen={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <BaseDialog isOpen={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogHeader
                 title={`Verifikasi ${actionLabel} PKL`}
                 description={`Tanggal: ${entryDate} • ${workplaceName}`}
@@ -276,26 +266,24 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
                         }}
                     >
                         <Typography variant="subtitle2" fontWeight={800} sx={{ mb: 1 }}>
-                            2. Verifikasi Wajah &amp; Liveness (Kamera Langsung)
+                            2. Verifikasi Wajah (Kamera Langsung)
                         </Typography>
 
                         {cameraError ? (
                             <Alert severity="error">{cameraError}</Alert>
                         ) : (
                             <Stack spacing={1.5} alignItems="center">
-                                <Alert severity={!frame1 ? "info" : !frame2 ? "warning" : "success"} sx={{ width: "100%" }}>
+                                <Alert severity={!frame1 ? "info" : "success"} sx={{ width: "100%" }}>
                                     {!frame1
-                                        ? "Langkah 1: Posisikan wajah lurus di dalam lingkaran lalu klik 'Ambil Foto Wajah'."
-                                        : !frame2
-                                        ? `Langkah 2 (Liveness): ${challenge.instruction}.`
-                                        : "Kedua foto wajah & liveness siap diverifikasi!"}
+                                        ? "Posisikan wajah lurus di dalam lingkaran lalu klik 'Ambil Foto Wajah'."
+                                        : "Foto wajah siap diverifikasi!"}
                                 </Alert>
 
                                 <Box
                                     sx={{
                                         position: "relative",
                                         width: "100%",
-                                        maxWidth: 360,
+                                        maxWidth: 520,
                                         aspectRatio: "4 / 3",
                                         borderRadius: 2,
                                         overflow: "hidden",
@@ -320,8 +308,8 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
                                             top: "50%",
                                             left: "50%",
                                             transform: "translate(-50%, -50%)",
-                                            width: 170,
-                                            height: 210,
+                                            width: 210,
+                                            height: 260,
                                             borderRadius: "50%",
                                             border: "3px dashed rgba(59, 130, 246, 0.9)",
                                             pointerEvents: "none",
@@ -329,60 +317,36 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
                                     />
                                 </Box>
 
-                                {(frame1 || frame2) && (
-                                    <Stack direction="row" spacing={1.5} justifyContent="center">
-                                        {frame1 && (
-                                            <Box sx={{ textAlign: "center" }}>
-                                                <Box
-                                                    component="img"
-                                                    src={frame1}
-                                                    alt="Foto Wajah 1"
-                                                    sx={{
-                                                        width: 96,
-                                                        height: 72,
-                                                        objectFit: "cover",
-                                                        borderRadius: 1.5,
-                                                        border: "2px solid #22c55e",
-                                                    }}
-                                                />
-                                                <Typography variant="caption" display="block">
-                                                    Foto 1 (Normal)
-                                                </Typography>
-                                            </Box>
-                                        )}
-                                        {frame2 && (
-                                            <Box sx={{ textAlign: "center" }}>
-                                                <Box
-                                                    component="img"
-                                                    src={frame2}
-                                                    alt="Foto Liveness 2"
-                                                    sx={{
-                                                        width: 96,
-                                                        height: 72,
-                                                        objectFit: "cover",
-                                                        borderRadius: 1.5,
-                                                        border: "2px solid #3b82f6",
-                                                    }}
-                                                />
-                                                <Typography variant="caption" display="block">
-                                                    Foto 2 (Liveness)
-                                                </Typography>
-                                            </Box>
-                                        )}
-                                    </Stack>
+                                {frame1 && (
+                                    <Box sx={{ textAlign: "center" }}>
+                                        <Box
+                                            component="img"
+                                            src={frame1}
+                                            alt="Foto Wajah"
+                                            sx={{
+                                                width: 112,
+                                                height: 84,
+                                                objectFit: "cover",
+                                                borderRadius: 1.5,
+                                                border: "2px solid #22c55e",
+                                            }}
+                                        />
+                                        <Typography variant="caption" display="block">
+                                            Foto Wajah
+                                        </Typography>
+                                    </Box>
                                 )}
 
                                 <Stack direction="row" spacing={1}>
-                                    {(!frame1 || !frame2) && (
+                                    {!frame1 ? (
                                         <Button
                                             variant="contained"
                                             startIcon={<CameraAltIcon />}
                                             onClick={handleCaptureStep}
                                         >
-                                            {!frame1 ? "Ambil Foto Wajah" : "Ambil Foto Liveness"}
+                                            Ambil Foto Wajah
                                         </Button>
-                                    )}
-                                    {(frame1 || frame2) && (
+                                    ) : (
                                         <Button
                                             variant="outlined"
                                             startIcon={<ReplayIcon />}
@@ -408,7 +372,7 @@ export const LogbookFaceVerifyDialog: React.FC<LogbookFaceVerifyDialogProps> = (
                 <Button
                     variant="contained"
                     color="success"
-                    disabled={geoStatus !== "ok" || !frame1 || !frame2 || submitting}
+                    disabled={geoStatus !== "ok" || !frame1 || submitting}
                     onClick={handleConfirmSubmit}
                     startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : <CheckCircleIcon />}
                     sx={{ fontWeight: 800 }}

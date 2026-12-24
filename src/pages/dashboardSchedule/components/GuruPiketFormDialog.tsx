@@ -46,6 +46,7 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
 
     const { teachers, guruPiket, rows, addGuruPiket, updateGuruPiket } = useScheduleStore();
 
+    const [teacherId, setTeacherId] = useState<string>('');
     const [teacherCode, setTeacherCode] = useState<number | ''>('');
     const [name, setName] = useState('');
     const [hari, setHari] = useState<DayName>('Senin');
@@ -175,13 +176,14 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
 
         if (editingIndex !== null && guruPiket[editingIndex]) {
             const item = guruPiket[editingIndex];
-            setName(item.name || '');
-            const foundCode = item.teacherCode ?? (
-                filteredPiketTeachers.find((t) => t.name === item.name)?.code ||
-                teachers.find((t) => t.name === item.name)?.code ||
-                ''
-            );
-            setTeacherCode(foundCode);
+            const matchedTeacher =
+                (item.teacherId && (filteredPiketTeachers.find((t) => t.teacherId === item.teacherId) || teachers.find((t) => t.teacherId === item.teacherId))) ||
+                (item.teacherCode !== undefined && (filteredPiketTeachers.find((t) => t.code === item.teacherCode) || teachers.find((t) => t.code === item.teacherCode))) ||
+                filteredPiketTeachers.find((t) => t.name === item.name) ||
+                teachers.find((t) => t.name === item.name);
+            setTeacherId(matchedTeacher?.teacherId || item.teacherId || '');
+            setName(matchedTeacher?.name || item.name || '');
+            setTeacherCode(matchedTeacher?.code ?? item.teacherCode ?? '');
             setHari(item.hari || 'Senin');
             if (item.slots && item.slots.length > 0) {
                 const filtered = item.slots.filter((s) => validSet.has(Number(s)));
@@ -194,6 +196,7 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
             setNotes(item.notes || '');
         } else {
             const initialTeacher = filteredPiketTeachers[0] || teachers[0];
+            setTeacherId(initialTeacher?.teacherId || '');
             setName(initialTeacher?.name || '');
             setTeacherCode(initialTeacher?.code || '');
             setHari(defaultDay || 'Senin');
@@ -206,6 +209,7 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
     const handleTeacherChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const val = e.target.value;
         if (val === '') {
+            setTeacherId('');
             setTeacherCode('');
             setName('');
             return;
@@ -214,6 +218,7 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
         setTeacherCode(codeNum);
         const matched = filteredPiketTeachers.find((t) => t.code === codeNum) || teachers.find((t) => t.code === codeNum);
         if (matched) {
+            setTeacherId(matched.teacherId || '');
             setName(matched.name);
         }
     };
@@ -292,6 +297,7 @@ export const GuruPiketFormDialog: React.FC<GuruPiketFormDialogProps> = ({
         }
 
         const payload: Omit<GuruPiketEntry, 'id'> = {
+            teacherId: teacherId || undefined,
             name: name.trim(),
             teacherCode: typeof teacherCode === 'number' ? teacherCode : undefined,
             hari,

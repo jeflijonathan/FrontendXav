@@ -6,13 +6,17 @@ import type {
     CreateInternshipSupervisorRequest,
     CreateLogbookEntryRequest,
     InternshipAttendanceSheetResponse,
+    InternshipGradeResponse,
     InternshipLogbookListResponse,
+    InternshipMajorTpResponse,
     InternshipRegistrationModel,
     InternshipScheduleResponse,
     InternshipSupervisorModel,
     LogbookAttendanceCheckRequest,
     SaveFooterSignatureRequest,
     SaveInternshipAttendanceRequest,
+    SaveInternshipGradesRequest,
+    SaveInternshipMajorTpRequest,
     SaveInternshipScheduleRequest,
     UpdateInternshipRegistrationRequest,
     UpdateInternshipSupervisorRequest,
@@ -220,9 +224,12 @@ export default class InternshipSupervisorService {
     }
 
     async exportAttendanceDocx(id_registration: string): Promise<void> {
-        await this.service.DOWNLOADBLOB(`${this.basePath}/attendances/export-docx`, {
-            id_registration,
-        });
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/attendances/export-docx`,
+            { id_registration },
+            undefined,
+            "Presensi_PKL.docx"
+        );
     }
 
     async updateWorkplaceLocation(
@@ -269,6 +276,60 @@ export default class InternshipSupervisorService {
     ): Promise<InternshipLogbookListResponse> {
         const res = await this.service.POST<InternshipLogbookListResponse>(
             `${this.basePath}/logbooks/check-attendance`,
+            payload
+        );
+        return res.data;
+    }
+
+    async getGrades(id_registration: string): Promise<InternshipGradeResponse> {
+        const res = await this.service.GET<InternshipGradeResponse>(
+            `${this.basePath}/grades`,
+            { id_registration }
+        );
+        return res.data;
+    }
+
+    async saveGrades(
+        payload: SaveInternshipGradesRequest
+    ): Promise<InternshipGradeResponse> {
+        const res = await this.service.POST<InternshipGradeResponse>(
+            `${this.basePath}/grades`,
+            payload
+        );
+        return res.data;
+    }
+
+    async exportGradesDocx(id_registration: string): Promise<void> {
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/grades/export-docx`,
+            { id_registration },
+            undefined,
+            "Daftar_Nilai_PKL.docx"
+        );
+    }
+
+    async exportRaporPklDocx(id_registration: string): Promise<void> {
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/grades/export-rapor-docx`,
+            { id_registration },
+            undefined,
+            "Rapor_PKL.docx"
+        );
+    }
+
+    async getMajorTp(id_major: string): Promise<InternshipMajorTpResponse> {
+        const res = await this.service.GET<InternshipMajorTpResponse>(
+            `${this.basePath}/major-tp`,
+            { id_major }
+        );
+        return res.data;
+    }
+
+    async saveMajorTp(
+        payload: SaveInternshipMajorTpRequest
+    ): Promise<InternshipMajorTpResponse> {
+        const res = await this.service.POST<InternshipMajorTpResponse>(
+            `${this.basePath}/major-tp`,
             payload
         );
         return res.data;

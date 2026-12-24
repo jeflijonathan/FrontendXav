@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { StitchAuthShell } from "@components/Stitch/PortalChrome";
 import useLoginPegawai from "./hook/useLoginPegawai";
 import RoleSelectionDialog from "@components/Auth/RoleSelectionDialog";
@@ -98,6 +99,15 @@ export const LoginPegawai: React.FC = () => {
             {serverError}
           </div>
         )}
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password?portal=pegawai"
+            className="text-[13px] font-semibold text-[#0d2b4e] dark:text-[#fdba45] hover:underline"
+          >
+            Lupa kata sandi?
+          </Link>
+        </div>
 
         <button
           type="submit"

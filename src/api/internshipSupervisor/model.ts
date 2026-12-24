@@ -161,6 +161,8 @@ export interface InternshipAttendanceRowModel {
     jam_pulang: string;
     status: string;
     ket_tidak_hadir: string;
+    surat_izin?: string;
+    surat_izin_filename?: string;
     paraf_signature: string;
     is_confirmed: boolean;
     confirmed_by: string;
@@ -177,6 +179,11 @@ export interface InternshipAttendanceSheetResponse {
     nama_guru_pembimbing: string;
     start_date: string;
     end_date: string;
+    today_date?: string;
+    today_day_name?: string;
+    today_is_holiday?: boolean;
+    today_scheduled_masuk?: string;
+    today_scheduled_pulang?: string;
     workplace_latitude?: number | null;
     workplace_longitude?: number | null;
     radius_meters?: number;
@@ -191,6 +198,8 @@ export interface SaveInternshipAttendanceRequest {
     jam_pulang?: string;
     status: string;
     ket_tidak_hadir?: string;
+    surat_izin?: string;
+    surat_izin_filename?: string;
     latitude?: number;
     longitude?: number;
     face_image_base64?: string;
@@ -234,6 +243,13 @@ export interface InternshipLogbookEntryModel {
     updated_at?: string | null;
 }
 
+export interface InternshipLogbookAttendanceDateModel {
+    date: string;
+    jam_datang: string;
+    jam_pulang: string;
+    status: string;
+}
+
 export interface InternshipLogbookListResponse {
     id_registration: string;
     id_internship_supervisor: string;
@@ -243,6 +259,7 @@ export interface InternshipLogbookListResponse {
     workplace_latitude?: number | null;
     workplace_longitude?: number | null;
     radius_meters: number;
+    attendance_dates?: InternshipLogbookAttendanceDateModel[];
     entries: InternshipLogbookEntryModel[];
 }
 
@@ -270,4 +287,71 @@ export interface LogbookAttendanceCheckRequest {
     liveness_image_base64: string;
     liveness_challenge?: string;
     activity_description?: string;
+}
+
+export interface InternshipGradeSubItemModel {
+    id: string;
+    code: string;
+    title: string;
+    ketercapaian?: string;
+    score?: number | null;
+    sub_items?: InternshipGradeSubItemModel[];
+}
+
+export interface InternshipGradeTpItemModel {
+    id: string;
+    code: string;
+    title: string;
+    ketercapaian?: string;
+    score?: number | null;
+    description?: string;
+    sub_items: InternshipGradeSubItemModel[];
+}
+
+export interface InternshipGradeResponse {
+    id_registration: string;
+    nama_peserta: string;
+    nis: string;
+    nisn?: string | null;
+    kelas: string;
+    major_name?: string;
+    periode: string;
+    start_date?: string;
+    end_date?: string;
+    tempat_pkl: string;
+    nama_pembimbing_iduka: string;
+    nama_guru_pembimbing: string;
+    kepala_sekolah?: {
+        name: string;
+        niy?: string;
+    };
+    project_title?: string;
+    notes?: string;
+    items: InternshipGradeTpItemModel[];
+    final_score?: number | null;
+    attendance_summary: {
+        sakit: number;
+        izin: number;
+        alpa: number;
+    };
+    updated_by?: string;
+}
+
+export interface SaveInternshipGradesRequest {
+    id_registration: string;
+    project_title?: string;
+    notes?: string;
+    items: InternshipGradeTpItemModel[];
+}
+
+export interface InternshipMajorTpResponse {
+    id_major: string;
+    major_name: string;
+    items: InternshipGradeTpItemModel[];
+    updated_by?: string;
+}
+
+export interface SaveInternshipMajorTpRequest {
+    id_major: string;
+    items: InternshipGradeTpItemModel[];
 }

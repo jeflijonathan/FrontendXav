@@ -135,7 +135,7 @@ export class API {
     return await catchError<U>(res);
   }
 
-  async DOWNLOADBLOB(path: string, params?: any, callback?: any) {
+  async DOWNLOADBLOB(path: string, params?: any, callback?: any, fallbackFileName?: string) {
     const headers = this.getHeaders();
     try {
       const response = await this.api.get(path, {
@@ -144,8 +144,9 @@ export class API {
         responseType: "blob",
       });
 
+      const contentType = String(response.headers["content-type"] || "");
       const blob = new Blob([response.data], {
-        type: response.headers["content-type"],
+        type: contentType,
       });
 
       const
@@ -154,7 +155,13 @@ export class API {
       link.href = url;
 
       const contentDisposition = response.headers["content-disposition"];
-      let fileName = "file.xlsx";
+      let fileName =
+        fallbackFileName ||
+        (contentType.includes("wordprocessingml.document")
+          ? "document.docx"
+          : contentType.includes("pdf")
+          ? "document.pdf"
+          : "file.xlsx");
       if (contentDisposition) {
         const matches = /filename="?([^"]+)"?/.exec(contentDisposition);
         if (matches && matches[1]) {
