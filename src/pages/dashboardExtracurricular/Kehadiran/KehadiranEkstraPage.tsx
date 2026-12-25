@@ -98,6 +98,7 @@ const KehadiranEkstraPage: React.FC = () => {
     const [savingSessionStatus, setSavingSessionStatus] = useState(false);
     const [agenda, setAgenda] = useState("");
     const [exportingBuku, setExportingBuku] = useState(false);
+    const [exportingKehadiran, setExportingKehadiran] = useState(false);
 
     const ekstraService = useMemo(() => new ExtracurricularService(), []);
 
@@ -332,11 +333,24 @@ const KehadiranEkstraPage: React.FC = () => {
         setExportingBuku(true);
         try {
             await ekstraService.exportBukuKemajuan(selectedExtraId);
-            snackbar.success("Buku Kemajuan Ekstra berhasil diexport.");
+            snackbar.success("Buku Kemajuan Ekstra (PDF) berhasil diexport.");
         } catch (err: any) {
             snackbar.error(err?.message || "Gagal mengexport Buku Kemajuan Ekstra");
         } finally {
             setExportingBuku(false);
+        }
+    };
+
+    const handleExportKehadiranPdf = async () => {
+        if (!selectedExtraId) return;
+        setExportingKehadiran(true);
+        try {
+            await ekstraService.exportKehadiranPdf(selectedExtraId);
+            snackbar.success("Daftar Kehadiran Ekstrakurikuler (PDF) berhasil diexport.");
+        } catch (err: any) {
+            snackbar.error(err?.message || "Gagal mengexport Daftar Kehadiran Ekstrakurikuler");
+        } finally {
+            setExportingKehadiran(false);
         }
     };
 
@@ -363,16 +377,28 @@ const KehadiranEkstraPage: React.FC = () => {
                 title="Kehadiran Ekstrakurikuler"
                 description="Catat kehadiran peserta ekstrakurikuler per pertemuan sesuai jadwal kategori ekstra dengan verifikasi Barcode, Anti-Fake Face, dan Lokasi."
             >
-                <Button
-                    variant="outlined"
-                    color="success"
-                    startIcon={<Download />}
-                    disabled={!selectedExtraId || exportingBuku}
-                    onClick={handleExportBukuKemajuan}
-                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
-                >
-                    {exportingBuku ? "Mengexport..." : "Export Buku Kemajuan"}
-                </Button>
+                <Stack direction="row" spacing={1} flexWrap="wrap">
+                    <Button
+                        variant="outlined"
+                        color="error"
+                        startIcon={<Download />}
+                        disabled={!selectedExtraId || exportingBuku}
+                        onClick={handleExportBukuKemajuan}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                    >
+                        {exportingBuku ? "Mengexport..." : "Buku Kemajuan (PDF)"}
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        startIcon={<Download />}
+                        disabled={!selectedExtraId || exportingKehadiran}
+                        onClick={handleExportKehadiranPdf}
+                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                    >
+                        {exportingKehadiran ? "Mengexport..." : "Kehadiran Ekstra (PDF)"}
+                    </Button>
+                </Stack>
             </DashboardHeader>
 
             <Card variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 3, mb: 2.5 }}>

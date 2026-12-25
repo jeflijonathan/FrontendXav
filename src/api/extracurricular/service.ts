@@ -333,6 +333,14 @@ export default class ExtracurricularService {
         return await this.service.DOWNLOADBLOB(`${this.basePath}/${id}/attendance/export-buku-kemajuan`);
     }
 
+    async exportKehadiranPdf(id: string) {
+        return await this.service.DOWNLOADBLOB(`${this.basePath}/${id}/attendance/export-kehadiran`);
+    }
+
+    async exportGradesExcel(id: string) {
+        return await this.service.DOWNLOADBLOB(`${this.basePath}/${id}/grades/export-excel`);
+    }
+
     async scanAttendance(
         id: string,
         payload: {

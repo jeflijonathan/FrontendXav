@@ -225,10 +225,10 @@ export default class InternshipSupervisorService {
 
     async exportAttendanceDocx(id_registration: string): Promise<void> {
         await this.service.DOWNLOADBLOB(
-            `${this.basePath}/attendances/export-docx`,
+            `${this.basePath}/attendances/export-pdf`,
             { id_registration },
             undefined,
-            "Presensi_PKL.docx"
+            "Presensi_PKL.pdf"
         );
     }
 
@@ -248,6 +248,15 @@ export default class InternshipSupervisorService {
             { id_registration }
         );
         return res.data;
+    }
+
+    async exportLogbookPdf(id_registration: string): Promise<void> {
+        await this.service.DOWNLOADBLOB(
+            `${this.basePath}/logbooks/export-pdf`,
+            { id_registration },
+            undefined,
+            "Jurnal_Kegiatan_PKL.pdf"
+        );
     }
 
     async createLogbookEntry(

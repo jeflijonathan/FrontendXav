@@ -30,9 +30,11 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteOutlineIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import GradingIcon from "@mui/icons-material/Grading";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import SaveIcon from "@mui/icons-material/Save";
+import ExtracurricularService from "@api/extracurricular/service";
 import useAuthStore from "@common/store/useAuthStore";
 import { useExtracurricularList } from "../hook/useExtracurricularList";
 import { useExtracurricularParticipants } from "../hook/useExtracurricularParticipants";
@@ -45,11 +47,14 @@ import {
 import type { ExtracurricularPredikat } from "@api/extracurricular/model";
 import { snackbar } from "@utils/snackbar";
 
+const extraService = new ExtracurricularService();
+
 const InputNilaiPage: React.FC = () => {
     const { activeRole } = useAuthStore();
     const isTeacher = (activeRole || "").toLowerCase().trim() === "guru";
 
     const [activeStep, setActiveStep] = useState<"tp" | "grades">("tp");
+    const [exportingExcel, setExportingExcel] = useState(false);
 
     const {
         schoolInformations,
@@ -163,6 +168,22 @@ const InputNilaiPage: React.FC = () => {
         () => tps.find((t) => t.id_tp === selectedTpId) || null,
         [tps, selectedTpId]
     );
+
+    const handleExportExcel = async () => {
+        if (!selectedExtracurricularId) {
+            snackbar.warning("Pilih ekstrakurikuler terlebih dahulu.");
+            return;
+        }
+        setExportingExcel(true);
+        try {
+            await extraService.exportGradesExcel(selectedExtracurricularId);
+            snackbar.success("Daftar Nilai Ekstrakurikuler berhasil diunduh.");
+        } catch (err: any) {
+            snackbar.error(err?.message || "Gagal mengunduh Daftar Nilai Ekstrakurikuler.");
+        } finally {
+            setExportingExcel(false);
+        }
+    };
 
     return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
@@ -283,17 +304,43 @@ const InputNilaiPage: React.FC = () => {
                     </Stack>
 
                     {activeStep === "tp" ? (
-                        <Button
-                            variant="contained"
-                            endIcon={<ArrowForwardIcon />}
-                            disabled={!selectedExtracurricularId}
-                            onClick={() => setActiveStep("grades")}
-                            sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                        >
-                            Lanjut ke Nilai Deskripsi
-                        </Button>
-                    ) : (
                         <Stack direction="row" spacing={1.5}>
+                            <Button
+                                variant="outlined"
+                                color="success"
+                                startIcon={
+                                    exportingExcel ? <CircularProgress size={16} color="inherit" /> : <FileDownloadIcon />
+                                }
+                                disabled={!selectedExtracurricularId || exportingExcel}
+                                onClick={handleExportExcel}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                {exportingExcel ? "Mengunduh..." : "Export Excel"}
+                            </Button>
+                            <Button
+                                variant="contained"
+                                endIcon={<ArrowForwardIcon />}
+                                disabled={!selectedExtracurricularId}
+                                onClick={() => setActiveStep("grades")}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                Lanjut ke Nilai Deskripsi
+                            </Button>
+                        </Stack>
+                    ) : (
+                        <Stack direction="row" spacing={1.5} flexWrap="wrap">
+                            <Button
+                                variant="outlined"
+                                color="success"
+                                startIcon={
+                                    exportingExcel ? <CircularProgress size={16} color="inherit" /> : <FileDownloadIcon />
+                                }
+                                disabled={!selectedExtracurricularId || exportingExcel}
+                                onClick={handleExportExcel}
+                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                            >
+                                {exportingExcel ? "Mengunduh..." : "Export Excel"}
+                            </Button>
                             <Button
                                 variant="outlined"
                                 startIcon={<ArrowBackIcon />}

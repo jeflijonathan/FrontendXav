@@ -1,15 +1,19 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import {
     Alert,
     Box,
+    Button,
     Card,
     CircularProgress,
     MenuItem,
     Stack,
     TextField,
 } from "@mui/material";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useTheme } from "@mui/material/styles";
 import { DashboardHeader } from "@components/Headers";
+import InternshipSupervisorService from "@api/internshipSupervisor/service";
+import { snackbar } from "@utils/snackbar";
 import { usePklLogbook } from "./hooks/usePklLogbook";
 import { getEmptyLogbookRegMessage } from "./utils/logbookHelpers";
 import LogbookEntryForm from "./Create/LogbookEntryForm";
@@ -18,6 +22,8 @@ import LogbookHistoryList from "./List/LogbookHistoryList";
 const DashboardPklLogbook: React.FC = () => {
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
+    const service = useMemo(() => new InternshipSupervisorService(), []);
+    const [exportingPdf, setExportingPdf] = useState(false);
 
     const {
         isStudent,
@@ -32,12 +38,45 @@ const DashboardPklLogbook: React.FC = () => {
         handleUpdateDescription,
     } = usePklLogbook();
 
+    const handleExportPdf = async () => {
+        if (!selectedRegId) return;
+        setExportingPdf(true);
+        try {
+            await service.exportLogbookPdf(selectedRegId);
+            snackbar.success("Jurnal Kegiatan PKL (PDF) berhasil diunduh.");
+        } catch (err: any) {
+            snackbar.error(
+                err?.response?.data?.detail || err?.message || "Gagal mengunduh Jurnal Kegiatan PKL."
+            );
+        } finally {
+            setExportingPdf(false);
+        }
+    };
+
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
             <DashboardHeader
                 title="Logbook Harian Peserta PKL"
                 subtitle="Catat agenda dan keterangan kegiatan harian PKL sesuai tanggal kehadiran yang sudah tercatat di Presensi Peserta PKL."
-            />
+            >
+                <Button
+                    variant="contained"
+                    color="error"
+                    size="small"
+                    startIcon={
+                        exportingPdf ? (
+                            <CircularProgress size={16} color="inherit" />
+                        ) : (
+                            <PictureAsPdfIcon />
+                        )
+                    }
+                    disabled={!selectedRegId || exportingPdf}
+                    onClick={handleExportPdf}
+                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2, whiteSpace: "nowrap" }}
+                >
+                    {exportingPdf ? "Mengunduh..." : "Download Jurnal PKL (PDF)"}
+                </Button>
+            </DashboardHeader>
 
             <Stack spacing={2.5} sx={{ mt: 2 }}>
                 {!isStudent && (

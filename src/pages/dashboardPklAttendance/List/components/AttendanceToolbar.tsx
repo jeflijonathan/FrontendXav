@@ -104,7 +104,7 @@ export const AttendanceToolbar: React.FC<AttendanceToolbarProps> = ({
                         onClick={onExportDocx}
                         sx={{ fontWeight: 800, whiteSpace: "nowrap" }}
                     >
-                        {exporting ? "Mengekspor..." : "Export Dokumen (.docx)"}
+                        {exporting ? "Mengekspor..." : "Export Dokumen (.pdf)"}
                     </Button>
                 </Stack>
             </Stack>
