@@ -284,4 +284,22 @@ export default class ClassService {
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
+
+    async getMyGuardianClasses(id_school_information?: string): Promise<any[]> {
+        const params = id_school_information ? { id_school_information } : undefined;
+        const res = await this.service.GET<any[]>(`${this.basePath}/my-guardian-classes`, params);
+        return Array.isArray(res.data) ? res.data : [];
+    }
+
+    async setStudentPengurusKelas(
+        id_class: string,
+        student_id: string,
+        is_pengurus_kelas: boolean
+    ): Promise<{ id_student: string; id_class: string; is_pengurus_kelas: boolean; roles: string[] }> {
+        const res = await this.service.PUT<any>(
+            `${this.basePath}/${id_class}/students/${student_id}/pengurus-kelas`,
+            { is_pengurus_kelas }
+        );
+        return res.data;
+    }
 }

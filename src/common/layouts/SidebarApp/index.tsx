@@ -152,6 +152,9 @@ const SidebarApp = () => {
     ...(isWaliKelas
       ? [{ label: "Rapor PKL", href: "/pkl/rapor" }]
       : []),
+    ...(isGuruEkstra
+      ? [{ label: "Pengurus Kelas", href: "/pengurus-kelas" }]
+      : []),
     ...(isSiswaEkstra
       ? [{ label: "Nilai Akademik & PKL", href: "/nilai-siswa" }]
       : []),
