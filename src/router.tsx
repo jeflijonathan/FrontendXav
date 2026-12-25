@@ -388,11 +388,53 @@ const routes = createBrowserRouter([
       },
       {
         path: "/jadwal-guru-mengajar",
-        element: <JadwalGuruMengajarPage />,
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "guru",
+              "teacher",
+              "wali_kelas",
+              "walikelas",
+              "guru_piket",
+              "guru_pembimbing",
+              "kaprodi",
+              "kurikulum",
+              "waka_kurikulum",
+              "kepala_sekolah",
+              "tu",
+              "kesiswaan",
+              "admin",
+              "superadmin",
+            ]}
+          >
+            <JadwalGuruMengajarPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/jadwal-wali-kelas",
-        element: <JadwalWaliKelasPage />,
+        element: (
+          <ProtectedRoute
+            allowedRoles={[
+              "guru",
+              "teacher",
+              "wali_kelas",
+              "walikelas",
+              "guru_piket",
+              "guru_pembimbing",
+              "kaprodi",
+              "kurikulum",
+              "waka_kurikulum",
+              "kepala_sekolah",
+              "tu",
+              "kesiswaan",
+              "admin",
+              "superadmin",
+            ]}
+          >
+            <JadwalWaliKelasPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/ekstrakurikuler/registrasi",
