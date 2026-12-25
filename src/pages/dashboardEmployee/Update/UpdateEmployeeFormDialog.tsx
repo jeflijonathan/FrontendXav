@@ -32,7 +32,18 @@ const UpdateEmployeeFormDialog = () => {
     const formattedPreview = baseName ? `${depanStr}${baseName}${belakangStr}`.trim() : "";
 
     useEffect(() => {
-        const excludedRoles = new Set(["siswa", "student", "pengurus_kelas", "pembimbing_iduka"]);
+        const excludedRoles = new Set([
+            "siswa",
+            "student",
+            "pengurus_kelas",
+            "pembimbing_iduka",
+            "orang_tua",
+            "parent",
+            "staff",
+            "bidang_keuangan",
+            "wali_kelas",
+            "admin",
+        ]);
         new RoleService().getAll(
             {
                 onSuccess: (data) => {

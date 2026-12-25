@@ -95,7 +95,18 @@ const useCreateEmployee = () => {
     };
 
     const FetchUserRole = (params?: FilterParams) => {
-        const excludedRoles = new Set(["siswa", "student", "pengurus_kelas", "pembimbing_iduka"]);
+        const excludedRoles = new Set([
+            "siswa",
+            "student",
+            "pengurus_kelas",
+            "pembimbing_iduka",
+            "orang_tua",
+            "parent",
+            "staff",
+            "bidang_keuangan",
+            "wali_kelas",
+            "admin",
+        ]);
         return roleService.getAll(
             {
                 onSuccess: (data) => {
