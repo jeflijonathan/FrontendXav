@@ -50,6 +50,7 @@ import DashboardDailyAttendance from "@pages/dashboardDailyAttendance";
 import DashboardLeaveLetters from "@pages/dashboardLeaveLetters";
 import DashboardProfile from "@pages/dashboardProfile";
 import DashboardAcademicScore from "@pages/dashboardAcademicScore";
+import DashboardPengurusKelas from "@pages/dashboardPengurusKelas";
 import { ProtectedRoute } from "./common/components/Auth/ProtectedRoute";
 
 const routes = createBrowserRouter([
@@ -489,6 +490,14 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={["kurikulum", "waka_kurikulum", "admin", "superadmin"]}>
             <DataEkstrakurikulerPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/pengurus-kelas",
+        element: (
+          <ProtectedRoute allowedRoles={["guru", "teacher"]}>
+            <DashboardPengurusKelas />
           </ProtectedRoute>
         ),
       },
