@@ -295,7 +295,7 @@ const SidebarApp = () => {
           : []),
         { label: "Jadwal Pelajaran", href: "/jadwal-pelajaran" },
         { label: "Jadwal Piket", href: "/jadwal-piket" },
-        ...(!hasSidebarRole(["siswa", "student", "pengurus_kelas"])
+        ...(!hasSidebarRole(["siswa", "student", "pengurus_kelas", "guru_piket"])
           ? [
               { label: "Jadwal Guru Mengajar", href: "/jadwal-guru-mengajar" },
               { label: "Jadwal Wali Kelas", href: "/jadwal-wali-kelas" },
