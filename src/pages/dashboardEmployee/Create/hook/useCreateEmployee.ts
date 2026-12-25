@@ -31,7 +31,7 @@ const useCreateEmployee = () => {
                 const uploadResult = await validateAndUploadFile(state.profileFile, service.service);
                 if (!uploadResult.success) {
                     setState((prev) => ({ ...prev, isCreateLoading: false }));
-                    setError("root.serverError", { type: "server", message: "ini" });
+                    setError("root.serverError", { type: "server", message: uploadResult.message });
                     return;
                 }
                 payload.profile.profile_url = uploadResult.id;

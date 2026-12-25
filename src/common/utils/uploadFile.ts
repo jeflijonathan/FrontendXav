@@ -1,7 +1,7 @@
 import type { API } from "@api/index";
 
-const VALID_IMAGE_TYPES = ["image/jpeg", "image/png", "image/jpg"];
-const VALID_IMAGE_EXTS = ["jpg", "jpeg", "png"];
+const VALID_IMAGE_TYPES = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+const VALID_IMAGE_EXTS = ["jpg", "jpeg", "png", "webp"];
 
 export type UploadResult =
     | { success: true; id: string }
@@ -19,24 +19,24 @@ export async function validateAndUploadFile(
     if (!isTypeValid && !isExtValid) {
         return {
             success: false,
-            message: "File profil harus berupa gambar (jpg, jpeg, png)",
+            message: "File profil harus berupa gambar (jpg, jpeg, png, webp)",
         };
     }
 
     try {
         const formData = new FormData();
         formData.append("file", file);
-        const res = await apiService.POSTFORMDATA("/upload", formData);
+        const res = await apiService.POSTFORMDATA("/upload/", formData);
         if (res.data?.id) {
             return { success: true, id: res.data.id };
         }
         return { success: false, message: "Upload berhasil tapi tidak mendapat ID file" };
     } catch (err: any) {
-        const detail = err?.response?.data?.detail;
+        const detail = err?.response?.data?.detail ?? err?.detail;
         const msg =
             typeof detail === "string"
                 ? detail
-                : detail?.message || err?.message || "Failed to upload image";
+                : detail?.message || err?.message || "Gagal mengunggah foto profil";
         return { success: false, message: msg };
     }
 }
