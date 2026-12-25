@@ -21,6 +21,35 @@ interface AuthStore {
 
 const authService = new AuthService();
 
+export function getLoginPathByRole(
+  activeRole?: string | null,
+  user?: AuthUserModel | null
+): string {
+  const candidates: string[] = [];
+  if (activeRole) candidates.push(String(activeRole).toLowerCase().trim());
+  if (user?.active_role) candidates.push(String(user.active_role).toLowerCase().trim());
+  if (Array.isArray(user?.roles)) {
+    for (const r of user.roles) {
+      const name = typeof r === "string" ? r : r?.name;
+      if (name) candidates.push(String(name).toLowerCase().trim());
+    }
+  }
+
+  if (candidates.some((r) => r === "orang_tua" || r === "parent")) {
+    return "/login/orang-tua";
+  }
+  if (candidates.some((r) => r === "pembimbing_iduka" || r === "pembimbing_pkl")) {
+    return "/login/pkl";
+  }
+  if (candidates.some((r) => r === "siswa" || r === "student" || r === "pengurus_kelas")) {
+    return "/login/siswa";
+  }
+  if (candidates.length > 0) {
+    return "/login/pegawai";
+  }
+  return getCookie("last_login_path") || "/login/pegawai";
+}
+
 export const useAuthStore = create<AuthStore>((set, get) => ({
   user: getJSONCookie<AuthUserModel>("user") || null,
   activeRole: getCookie("active_role") || null,
@@ -33,6 +62,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   setUser: (user) => {
     if (user) {
       setJSONCookie("user", user, { maxAge: 7 * 24 * 3600 });
+      setCookie("last_login_path", getLoginPathByRole(get().activeRole, user), {
+        maxAge: 30 * 24 * 3600,
+      });
     } else {
       deleteCookie("user");
     }
@@ -44,6 +76,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   setActiveRole: (role) => {
     if (role) {
       setCookie("active_role", role, { maxAge: 7 * 24 * 3600 });
+      setCookie("last_login_path", getLoginPathByRole(role, get().user), {
+        maxAge: 30 * 24 * 3600,
+      });
     } else {
       deleteCookie("active_role");
     }
@@ -65,6 +100,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   setLoginSuccess: (user) => {
     setJSONCookie("user", user, { maxAge: 7 * 24 * 3600 });
+    setCookie("last_login_path", getLoginPathByRole(null, user), {
+      maxAge: 30 * 24 * 3600,
+    });
     deleteCookie("active_role");
     LocalStorage().removeItem("user");
     LocalStorage().removeItem("active_role");
@@ -78,6 +116,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   logout: async (navigate) => {
+    const targetLoginPath = getLoginPathByRole(get().activeRole, get().user);
+    setCookie("last_login_path", targetLoginPath, { maxAge: 30 * 24 * 3600 });
     set({ isLoading: true });
     await authService.logout({
       onSuccess: () => {
@@ -89,7 +129,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           isRoleModalOpen: false,
         });
         if (navigate) {
-          navigate("/login/pegawai");
+          navigate(targetLoginPath);
         }
       },
       onError: () => {
@@ -101,7 +141,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           isRoleModalOpen: false,
         });
         if (navigate) {
-          navigate("/login/pegawai");
+          navigate(targetLoginPath);
         }
       },
     });

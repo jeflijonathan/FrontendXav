@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import useAuthStore from "@common/store/useAuthStore";
+import { getCookie } from "@utils/cookie";
 import UnauthorizedPage from "./UnauthorizedPage";
 import RoleSelectionDialog from "./RoleSelectionDialog";
 import { Box, CircularProgress } from "@mui/material";
@@ -35,8 +36,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // 1. Check Authentication
   if (!isAuthenticated || !user) {
-    // Redirect to login page preserving the requested pathname
-    return <Navigate to="/login/pegawai" state={{ from: location }} replace />;
+    const loginPath = getCookie("last_login_path") || "/login/pegawai";
+    return <Navigate to={loginPath} state={{ from: location }} replace />;
   }
 
   // 2. Check Role Selection
