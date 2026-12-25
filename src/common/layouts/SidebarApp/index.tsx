@@ -295,8 +295,12 @@ const SidebarApp = () => {
           : []),
         { label: "Jadwal Pelajaran", href: "/jadwal-pelajaran" },
         { label: "Jadwal Piket", href: "/jadwal-piket" },
-        { label: "Jadwal Guru Mengajar", href: "/jadwal-guru-mengajar" },
-        { label: "Jadwal Wali Kelas", href: "/jadwal-wali-kelas" },
+        ...(!isSiswaEkstra
+          ? [
+              { label: "Jadwal Guru Mengajar", href: "/jadwal-guru-mengajar" },
+              { label: "Jadwal Wali Kelas", href: "/jadwal-wali-kelas" },
+            ]
+          : []),
       ],
     },
     ...(ekstraSubItems.length > 0
