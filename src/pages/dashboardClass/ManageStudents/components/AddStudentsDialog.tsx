@@ -202,28 +202,37 @@ export const AddStudentsDialog: React.FC<AddStudentsDialogProps> = ({
                                                 </Typography>
                                             </TableCell>
                                             <TableCell>
-                                                {hasOtherClass ? (
-                                                    <Chip
-                                                        icon={<School sx={{ fontSize: 14 }} />}
-                                                        label={`Kelas: ${student.current_class?.name}${
-                                                            student.current_class?.periode
-                                                                ? ` (${student.current_class.periode})`
-                                                                : ""
-                                                        }`}
-                                                        color="warning"
-                                                        size="small"
-                                                        variant="outlined"
-                                                        sx={{ fontSize: "0.75rem", fontWeight: 600 }}
-                                                    />
-                                                ) : (
-                                                    <Chip
-                                                        label="Tersedia"
-                                                        size="small"
-                                                        variant="outlined"
-                                                        color="success"
-                                                        sx={{ fontSize: "0.75rem", fontWeight: 500 }}
-                                                    />
-                                                )}
+                                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                                                    {hasOtherClass ? (
+                                                        <Chip
+                                                            icon={<School sx={{ fontSize: 14 }} />}
+                                                            label={`Kelas: ${student.current_class?.name}${
+                                                                student.current_class?.periode
+                                                                    ? ` (${student.current_class.periode})`
+                                                                    : ""
+                                                            }`}
+                                                            color="warning"
+                                                            size="small"
+                                                            variant="outlined"
+                                                            sx={{ fontSize: "0.75rem", fontWeight: 600 }}
+                                                        />
+                                                    ) : student.is_repeating ? (
+                                                        <Chip
+                                                            label={student.repeating_info || "Mengulang"}
+                                                            color="warning"
+                                                            size="small"
+                                                            sx={{ fontSize: "0.72rem", fontWeight: 700 }}
+                                                        />
+                                                    ) : (
+                                                        <Chip
+                                                            label="Tersedia"
+                                                            size="small"
+                                                            variant="outlined"
+                                                            color="success"
+                                                            sx={{ fontSize: "0.75rem", fontWeight: 500 }}
+                                                        />
+                                                    )}
+                                                </Box>
                                             </TableCell>
                                             <TableCell>
                                                 <Chip

@@ -184,12 +184,23 @@ export const EnrolledStudentsTable: React.FC<EnrolledStudentsTableProps> = ({
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Chip
-                                                label={student.status ? "Aktif" : "Non Aktif"}
-                                                size="small"
-                                                color={student.status ? "success" : "default"}
-                                                sx={{ fontSize: "0.75rem" }}
-                                            />
+                                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, alignItems: "center" }}>
+                                                <Chip
+                                                    label={student.status ? "Aktif" : "Non Aktif"}
+                                                    size="small"
+                                                    color={student.status ? "success" : "default"}
+                                                    sx={{ fontSize: "0.75rem" }}
+                                                />
+                                                {student.is_repeating && (
+                                                    <Chip
+                                                        label="Mengulang"
+                                                        title={student.repeating_info || "Mengulang"}
+                                                        size="small"
+                                                        color="warning"
+                                                        sx={{ fontSize: "0.72rem", fontWeight: 700 }}
+                                                    />
+                                                )}
+                                            </Box>
                                         </TableCell>
                                         <TableCell sx={{ textAlign: "center", width: 130 }}>
                                             <Button

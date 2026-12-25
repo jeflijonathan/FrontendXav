@@ -9,6 +9,8 @@ export interface StudentInClassModel {
     phone_number?: string | null;
     profile_url?: string | null;
     status?: boolean;
+    is_repeating?: boolean;
+    repeating_info?: string | null;
     current_class?: {
         id_class: string;
         name: string;
