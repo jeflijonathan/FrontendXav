@@ -55,20 +55,12 @@ const CreateEmployeeFormDialog = () => {
                         </ul>
                     </div>
                 )}
-                <div className="grid grid-cols-2 gap-4">
-                    <Controller name="user.username" control={control} render={({ field }) => (
-                        <TextField {...field} label="Username" fullWidth size="small"
-                            autoComplete="off"
-                            error={!!errors.user?.username}
-                            helperText={errors.user?.username?.message as string} />
-                    )} />
-                    <Controller name="user.password" control={control} render={({ field }) => (
-                        <TextField {...field} label="Password" type="password" fullWidth size="small"
-                            autoComplete="new-password"
-                            error={!!errors.user?.password}
-                            helperText={errors.user?.password?.message as string} />
-                    )} />
-                </div>
+                <Controller name="user.password" control={control} render={({ field }) => (
+                    <TextField {...field} label="Password" type="password" fullWidth size="small"
+                        autoComplete="new-password"
+                        error={!!errors.user?.password}
+                        helperText={errors.user?.password?.message as string} />
+                )} />
                 <div className="grid grid-cols-2 gap-4">
                     <Controller name="profile.first_name" control={control} render={({ field }) => (
                         <TextField {...field} label="First Name" fullWidth size="small"

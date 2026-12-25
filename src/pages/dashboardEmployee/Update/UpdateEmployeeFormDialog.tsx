@@ -128,15 +128,10 @@ const UpdateEmployeeFormDialog = () => {
                         {formattedPreview || <span className="font-normal italic text-slate-400">(Ketik nama depan & pilih gelar untuk melihat pratinjau)</span>}
                     </div>
                 </div>
-                {/* NIY & Username */}
-                <div className="grid grid-cols-2 gap-4">
-                    <Controller name="niy" control={control} render={({ field }) => (
-                        <TextField {...field} value={field.value ?? ""} label="NIY" fullWidth size="small" error={!!errors.niy} helperText={errors.niy?.message as string} />
-                    )} />
-                    <Controller name="username" control={control} render={({ field }) => (
-                        <TextField {...field} value={field.value ?? ""} label="Username" fullWidth size="small" error={!!errors.username} helperText={errors.username?.message as string} />
-                    )} />
-                </div>
+                {/* NIY */}
+                <Controller name="niy" control={control} render={({ field }) => (
+                    <TextField {...field} value={field.value ?? ""} label="NIY" fullWidth size="small" error={!!errors.niy} helperText={errors.niy?.message as string} />
+                )} />
                 {/* Email */}
                 <Controller name="email" control={control} render={({ field }) => (
                     <TextField {...field} value={field.value ?? ""} label="Email" type="email" fullWidth size="small" error={!!errors.email} helperText={errors.email?.message as string} />

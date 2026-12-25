@@ -44,10 +44,6 @@ const useUpdateEmployee = () => {
                     clientErrors.push("NIY tidak boleh kosong");
                 }
 
-                if (!payload.username || !payload.username.trim()) {
-                    clientErrors.push("Username tidak boleh kosong");
-                }
-
                 if (!payload.first_name || !payload.first_name.trim()) {
                     clientErrors.push("First name tidak boleh kosong");
                 }
@@ -83,7 +79,7 @@ const useUpdateEmployee = () => {
                     try {
                         const formData = new FormData();
                         formData.append("file", state.profileFile);
-                        const uploadRes = await service.service.POSTFORMDATA("/upload", formData);
+                        const uploadRes = await service.service.POSTFORMDATA("/upload/", formData);
                         if (uploadRes.data?.id) {
                             payload.profile_url = uploadRes.data.id;
                         }
@@ -102,8 +98,10 @@ const useUpdateEmployee = () => {
                 if (finalPayload.niy) {
                     finalPayload.niy = finalPayload.niy.trim();
                 }
-                if (finalPayload.username) {
+                if (finalPayload.username && finalPayload.username.trim()) {
                     finalPayload.username = finalPayload.username.trim();
+                } else {
+                    delete finalPayload.username;
                 }
                 if (finalPayload.first_name) {
                     finalPayload.first_name = finalPayload.first_name.trim();

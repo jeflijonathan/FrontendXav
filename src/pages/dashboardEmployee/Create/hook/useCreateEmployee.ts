@@ -27,6 +27,13 @@ const useCreateEmployee = () => {
             const belakangStr = payload.titles_belakang && payload.titles_belakang.length > 0 ? `, ${payload.titles_belakang.join(", ")}` : "";
             payload.user.full_name = `${depanStr}${baseName}${belakangStr}`.trim() || baseName;
 
+            // Auto-generate username dari NIY karena kolom username tidak ditampilkan di form
+            const rawNiy = (payload.profile.niy || "").trim().replace(/[^a-zA-Z0-9_.-]/g, "");
+            payload.user.username =
+                rawNiy.length >= 3
+                    ? rawNiy
+                    : `${rawNiy || "pegawai"}_${Date.now().toString().slice(-5)}`;
+
             if (state.profileFile) {
                 const uploadResult = await validateAndUploadFile(state.profileFile, service.service);
                 if (!uploadResult.success) {

@@ -6,7 +6,7 @@ import * as z from "zod";
 
 const UpdateEmployeeValidations = zodResolver(z.object({
     niy: z.string().min(1, { message: "NIY tidak boleh kosong" }),
-    username: z.string().min(1, { message: "Username tidak boleh kosong" }),
+    username: z.string().optional().nullable(),
     email: z.string().email({ message: "Format email tidak valid" }).min(1, { message: "Email tidak boleh kosong" }),
     password: z.string().optional().nullable(),
     first_name: z.string().min(1, { message: "First name tidak boleh kosong" }),
