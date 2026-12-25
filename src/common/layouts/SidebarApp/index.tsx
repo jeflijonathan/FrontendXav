@@ -57,6 +57,12 @@ const SidebarApp = () => {
     "teacher",
     "tu",
   ]);
+  const canAccessAkademik = hasSidebarRole([
+    "tu",
+    "kepala_sekolah",
+    "kurikulum",
+    "waka_kurikulum",
+  ]);
   const canAccessSchoolInfo = hasSidebarRole(["kurikulum", "kepala_sekolah", "tu", "admin", "superadmin"]);
   const canAccessAnnouncements = hasSidebarRole([
     "kurikulum",
@@ -238,17 +244,21 @@ const SidebarApp = () => {
       label: "Dashboard",
       href: "/dashboard",
     },
-    {
-      icon: <SchoolIcon fontSize="small" />,
-      label: "Akademik",
-      subItems: [
-        { label: "Jurusan", href: "/majors" },
-        { label: "Kelas", href: "/classes" },
-        { label: "Kategori Mapel", href: "/category-subjects" },
-        { label: "Mapel", href: "/subjects" },
-        { label: "Kategori Ekstra", href: "/category-extras" },
-      ],
-    },
+    ...(canAccessAkademik
+      ? [
+          {
+            icon: <SchoolIcon fontSize="small" />,
+            label: "Akademik",
+            subItems: [
+              { label: "Jurusan", href: "/majors" },
+              { label: "Kelas", href: "/classes" },
+              { label: "Kategori Mapel", href: "/category-subjects" },
+              { label: "Mapel", href: "/subjects" },
+              { label: "Kategori Ekstra", href: "/category-extras" },
+            ],
+          },
+        ]
+      : []),
     ...(kbmSubItems.length > 0
       ? [
           {

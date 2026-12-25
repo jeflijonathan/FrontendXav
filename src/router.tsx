@@ -281,7 +281,11 @@ const routes = createBrowserRouter([
       },
       {
         path: "/majors",
-        element: <DashboardMajor />,
+        element: (
+          <ProtectedRoute allowedRoles={["tu", "kepala_sekolah", "kurikulum", "waka_kurikulum"]}>
+            <DashboardMajor />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/uploads",
@@ -289,7 +293,11 @@ const routes = createBrowserRouter([
       },
       {
         path: "/classes",
-        element: <DashboardClass />,
+        element: (
+          <ProtectedRoute allowedRoles={["tu", "kepala_sekolah", "kurikulum", "waka_kurikulum"]}>
+            <DashboardClass />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/teaching-staff",
@@ -301,15 +309,27 @@ const routes = createBrowserRouter([
       },
       {
         path: "/category-subjects",
-        element: <DashboardCategorySubject />,
+        element: (
+          <ProtectedRoute allowedRoles={["tu", "kepala_sekolah", "kurikulum", "waka_kurikulum"]}>
+            <DashboardCategorySubject />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/category-extras",
-        element: <DashboardCategoryExtra />,
+        element: (
+          <ProtectedRoute allowedRoles={["tu", "kepala_sekolah", "kurikulum", "waka_kurikulum"]}>
+            <DashboardCategoryExtra />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/subjects",
-        element: <DashboardSubject />,
+        element: (
+          <ProtectedRoute allowedRoles={["tu", "kepala_sekolah", "kurikulum", "waka_kurikulum"]}>
+            <DashboardSubject />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/school-informations",
