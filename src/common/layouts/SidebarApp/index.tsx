@@ -56,6 +56,8 @@ const SidebarApp = () => {
     "guru",
     "teacher",
     "tu",
+    "siswa",
+    "student",
   ]);
   const canAccessAkademik = hasSidebarRole([
     "tu",

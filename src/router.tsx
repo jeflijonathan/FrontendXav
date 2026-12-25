@@ -533,8 +533,6 @@ const routes = createBrowserRouter([
         element: (
           <ProtectedRoute
             allowedRoles={[
-              "siswa",
-              "student",
               "orang_tua",
               "parent",
               "pengurus_kelas",

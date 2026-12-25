@@ -25,6 +25,7 @@ import DoneAllIcon from "@mui/icons-material/DoneAll";
 import SaveIcon from "@mui/icons-material/Save";
 import DownloadIcon from "@mui/icons-material/Download";
 import { useTheme } from "@mui/material/styles";
+import useAuthStore from "@common/store/useAuthStore";
 import dailyAttendanceService from "@api/dailyAttendance/service";
 import { snackbar } from "@utils/snackbar";
 import useDashboardDailyAttendanceStore, {
@@ -48,6 +49,9 @@ import DailyAttendanceEditDialog from "../Update/DailyAttendanceEditDialog";
 export const DailyAttendanceView: React.FC = () => {
     const theme = useTheme();
     const isDark = theme.palette.mode === "dark";
+    const { activeRole, user } = useAuthStore();
+    const roleKey = String(activeRole || user?.roles?.[0]?.name || "").toLowerCase().trim();
+    const isStudent = roleKey === "siswa" || roleKey === "student";
     const [isMeetingPickerOpen, setIsMeetingPickerOpen] = useState(false);
     const [exportingType, setExportingType] = useState<"monthly" | "cards" | null>(null);
 
@@ -386,42 +390,44 @@ export const DailyAttendanceView: React.FC = () => {
                                 label="Daftar Absensi Harian (S / I / Alpa)"
                             />
                         </Tabs>
-                        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="primary"
-                                startIcon={
-                                    exportingType === "monthly" ? (
-                                        <CircularProgress size={15} color="inherit" />
-                                    ) : (
-                                        <DownloadIcon />
-                                    )
-                                }
-                                disabled={exportingType !== null}
-                                onClick={handleExportMonthlyDocx}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Export Buku Absensi Murid (.docx)
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                color="secondary"
-                                startIcon={
-                                    exportingType === "cards" ? (
-                                        <CircularProgress size={15} color="inherit" />
-                                    ) : (
-                                        <DownloadIcon />
-                                    )
-                                }
-                                disabled={exportingType !== null}
-                                onClick={handleExportDailyCardsDocx}
-                                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
-                            >
-                                Export Daftar Absensi Harian (.docx)
-                            </Button>
-                        </Stack>
+                        {!isStudent && (
+                            <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="primary"
+                                    startIcon={
+                                        exportingType === "monthly" ? (
+                                            <CircularProgress size={15} color="inherit" />
+                                        ) : (
+                                            <DownloadIcon />
+                                        )
+                                    }
+                                    disabled={exportingType !== null}
+                                    onClick={handleExportMonthlyDocx}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                                >
+                                    Export Buku Absensi Murid (.docx)
+                                </Button>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    color="secondary"
+                                    startIcon={
+                                        exportingType === "cards" ? (
+                                            <CircularProgress size={15} color="inherit" />
+                                        ) : (
+                                            <DownloadIcon />
+                                        )
+                                    }
+                                    disabled={exportingType !== null}
+                                    onClick={handleExportDailyCardsDocx}
+                                    sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                                >
+                                    Export Daftar Absensi Harian (.docx)
+                                </Button>
+                            </Stack>
+                        )}
                     </Stack>
 
                     {effectiveTab === "input" ? (
