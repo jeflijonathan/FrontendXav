@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import type { CategoryExtraResponseModel } from "@api/schedule/service";
 import type { EmployeeResponseModel } from "@api/employee/model";
-import type { SchoolInformationResponseModel } from "@api/schoolInformation/model";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import type {
     ExtracurricularCreateRequest,
     ExtracurricularResponseModel,

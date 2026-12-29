@@ -4,8 +4,8 @@ import type {
     ExtracurricularResponseModel,
     ExtracurricularSemester,
 } from "@api/extracurricular/model";
-import SchoolInformationService from "@api/schoolInformation/service";
-import type { SchoolInformationResponseModel } from "@api/schoolInformation/model";
+import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import { useExtracurricularStore } from "../store";
 import { snackbar } from "@utils/snackbar";
 

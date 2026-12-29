@@ -27,8 +27,8 @@ import BadgeIcon from "@mui/icons-material/Badge";
 import SchoolIcon from "@mui/icons-material/School";
 import { DashboardHeader } from "@components/Headers";
 import ClassService from "@api/class/service";
-import SchoolInformationService from "@api/schoolInformation/service";
-import type { SchoolInformationResponseModel } from "@api/schoolInformation/model";
+import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import { snackbar } from "@utils/snackbar";
 
 interface GuardianStudent {

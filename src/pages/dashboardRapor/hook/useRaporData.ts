@@ -5,8 +5,8 @@ import type {
     RaporDecisionSaveRequest,
     StudentRaporResponse,
 } from "@api/rapor/model";
-import SchoolInformationService from "@api/schoolInformation/service";
-import type { SchoolInformationResponseModel } from "@api/schoolInformation/model";
+import SchoolInformationService from "@api/schoolinformation/service";
+import type { SchoolInformationResponseModel } from "@api/schoolinformation/model";
 import { snackbar } from "@utils/snackbar";
 
 const raporService = new RaporService();
