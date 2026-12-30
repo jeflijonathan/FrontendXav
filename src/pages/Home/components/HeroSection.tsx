@@ -1,6 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ScrollReveal } from "@components/Stitch/ScrollReveal";
+import useAuthStore from "@common/store/useAuthStore";
+import { getCookie } from "@utils/cookie";
 import heroImg from "../../../assets/stitch/stitch_asset_2.png";
 
 interface HeroSectionProps {
@@ -19,6 +21,18 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   onSubmitSearch,
 }) => {
   const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuthStore();
+
+  const handlePortalClick = (loginPath: string) => {
+    const hasSession =
+      (isAuthenticated && Boolean(user)) ||
+      Boolean(getCookie("access_token") || getCookie("accessToken") || getCookie("refresh_token") || getCookie("refreshToken"));
+    if (hasSession) {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+    navigate(loginPath);
+  };
 
   return (
     <section
@@ -114,7 +128,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="grid gap-2.5 grid-cols-2">
                 <button
                   type="button"
-                  onClick={() => navigate("/login/orang-tua")}
+                  onClick={() => handlePortalClick("/login/orang-tua")}
                   className="inline-flex items-center justify-center gap-1.5 bg-[#eff4ff] dark:bg-[#192f4d] text-[#001631] dark:text-[#d5e3ff] border border-[#c4c6cf]/70 dark:border-[#2e486c] px-3 py-2.5 rounded-lg text-[12px] font-semibold hover:bg-[#0d2b4e] hover:text-white dark:hover:bg-[#fdba45] dark:hover:text-[#001631] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[16px]">
@@ -124,7 +138,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/login/siswa")}
+                  onClick={() => handlePortalClick("/login/siswa")}
                   className="inline-flex items-center justify-center gap-1.5 bg-[#0d2b4e] dark:bg-[#fdba45] text-white dark:text-[#001631] px-3 py-2.5 rounded-lg text-[12px] font-semibold hover:bg-[#001631] dark:hover:bg-[#ffdeae] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[16px]">school</span>
@@ -132,7 +146,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/login/pegawai")}
+                  onClick={() => handlePortalClick("/login/pegawai")}
                   className="inline-flex items-center justify-center gap-1.5 bg-[#eff4ff] dark:bg-[#192f4d] text-[#001631] dark:text-[#d5e3ff] border border-[#c4c6cf]/70 dark:border-[#2e486c] px-3 py-2.5 rounded-lg text-[12px] font-semibold hover:bg-[#0d2b4e] hover:text-white dark:hover:bg-[#fdba45] dark:hover:text-[#001631] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[16px]">badge</span>
@@ -140,7 +154,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/login/pkl")}
+                  onClick={() => handlePortalClick("/login/pkl")}
                   className="inline-flex items-center justify-center gap-1.5 bg-[#eff4ff] dark:bg-[#192f4d] text-[#001631] dark:text-[#d5e3ff] border border-[#c4c6cf]/70 dark:border-[#2e486c] px-3 py-2.5 rounded-lg text-[12px] font-semibold hover:bg-[#0d2b4e] hover:text-white dark:hover:bg-[#fdba45] dark:hover:text-[#001631] transition-all duration-200 active:scale-95 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[16px]">business_center</span>
