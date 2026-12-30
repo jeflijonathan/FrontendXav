@@ -30,6 +30,7 @@ export const useUpdateAllocation = () => {
           id_subject: payload.id_subject,
           id_major: idMajors[0] || null,
           id_majors: idMajors,
+          kelas: payload.kelas,
           Alokasi_Intrakurikuler: Number(payload.Alokasi_Intrakurikuler || 0),
           Alokasi_Kokurikuler: Number(payload.Alokasi_Kokurikuler || 0),
           rombel: `Kelas ${payload.kelas}`,

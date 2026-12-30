@@ -39,6 +39,7 @@ export interface CreateEffectiveWeekRequest {
     id_majors?: string[] | null;
     Alokasi_Intrakurikuler?: number;
     Alokasi_Kokurikuler?: number;
+    kelas?: string;
     rombel?: string;
 }
 
@@ -50,5 +51,6 @@ export interface UpdateEffectiveWeekRequest {
     id_majors?: string[] | null;
     Alokasi_Intrakurikuler?: number;
     Alokasi_Kokurikuler?: number;
+    kelas?: string;
     rombel?: string;
 }

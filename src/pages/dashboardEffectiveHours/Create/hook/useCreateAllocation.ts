@@ -44,6 +44,7 @@ export const useCreateAllocation = () => {
             id_school_information: state.selectedSchoolInfoId || undefined,
             id_major: selectedMajors[0] || null,
             id_majors: selectedMajors,
+            kelas: payload.kelas,
             Alokasi_Intrakurikuler: Number(payload.Alokasi_Intrakurikuler ?? 0),
             Alokasi_Kokurikuler: Number(payload.Alokasi_Kokurikuler ?? 0),
             rombel: `Kelas ${payload.kelas}`,
