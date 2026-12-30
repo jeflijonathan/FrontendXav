@@ -262,6 +262,41 @@ export class MatrixScheduleService {
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
+
+    async shuffleKbm(
+        idSchoolInformation: string,
+        payload: {
+            rows: any[];
+            classes: any[];
+            teachers: any[];
+            teacher_requests?: any[];
+            guru_piket?: any[];
+            effective_allocations?: any[];
+            prioritize_requests?: boolean;
+            balance_distribution?: boolean;
+            randomize_teachers?: boolean;
+            max_daily_jp_per_subject?: number;
+        },
+        callback: FetchCallback<{
+            success: boolean;
+            message?: string;
+            total_filled: number;
+            requests_fulfilled: number;
+            generated_rows: any[];
+        }>
+    ) {
+        try {
+            const res = await this.service.POST<any>(`${this.basePath}/${idSchoolInformation}/shuffle`, payload);
+            if (res.status === "SUCCESS") {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Gagal mengacak jadwal KBM di server", detail: res.details });
+            }
+        } catch (err: any) {
+            callback.onError({ message: err?.message || "Gagal mengacak jadwal KBM di server" });
+        }
+        if (callback.onFullfilled) callback.onFullfilled();
+    }
 }
 
 // ── TeacherScheduleRequest Service ───────────────────────────

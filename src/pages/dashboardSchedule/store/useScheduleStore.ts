@@ -169,6 +169,7 @@ export interface ScheduleActions {
         generatedRows: ScheduleRow[];
     };
     applyGeneratedRows: (rows: ScheduleRow[]) => Promise<void>;
+    shuffleScheduleFromBackend: () => Promise<void>;
 
     // Cell Operations
     setCellTeacher: (
@@ -2718,6 +2719,48 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
             // Auto-save to database MySQL & sync relational schedules
             await get().saveSchedule();
             snackbar.success('Jadwal acak bebas bentrok berhasil diterapkan dan disimpan ke database MySQL!');
+        },
+
+        shuffleScheduleFromBackend: async () => {
+            const state = get();
+            const schoolInfoId = state.selectedSchoolInfoId || state.idSchoolInformation;
+            if (!schoolInfoId) {
+                snackbar.error('Pilih Tahun Ajaran / Periode Sekolah terlebih dahulu.');
+                return;
+            }
+            if (state.classes.length === 0 || state.teachers.length === 0) {
+                snackbar.error('Data kelas atau pengajar belum tersedia!');
+                return;
+            }
+
+            const matrixService = new MatrixScheduleService();
+            await matrixService.shuffleKbm(
+                schoolInfoId,
+                {
+                    rows: state.rows,
+                    classes: state.classes,
+                    teachers: state.teachers,
+                    teacher_requests: state.teacherRequests,
+                    guru_piket: state.guruPiket,
+                    effective_allocations: state.effectiveWeekAllocations,
+                    prioritize_requests: true,
+                    balance_distribution: true,
+                    randomize_teachers: true,
+                    max_daily_jp_per_subject: 3,
+                },
+                {
+                    onSuccess: async (res) => {
+                        if (!res?.success || !Array.isArray(res.generated_rows)) {
+                            snackbar.error(res?.message || 'Gagal menyusun jadwal KBM dari server.');
+                            return;
+                        }
+                        await get().applyGeneratedRows(res.generated_rows as ScheduleRow[]);
+                    },
+                    onError: (err) => {
+                        snackbar.error(err?.message || 'Gagal mengacak jadwal KBM dari server.');
+                    },
+                }
+            );
         },
     })
 );

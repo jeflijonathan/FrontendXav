@@ -74,8 +74,7 @@ const ScheduleControlBar: React.FC = () => {
         isSaving,
         saveSchedule,
         setPrintDialogOpen,
-        generateRandomConflictFreeSchedule,
-        applyGeneratedRows,
+        shuffleScheduleFromBackend,
         clearScheduleSlots,
         approvalData,
     } = useScheduleStore();
@@ -86,15 +85,7 @@ const ScheduleControlBar: React.FC = () => {
         if (isShuffling || isSaving) return;
         setIsShuffling(true);
         try {
-            const result = generateRandomConflictFreeSchedule({
-                prioritizeRequests: true,
-                includeSpecialActivities: false, // Hanya KBM, tidak mengotomatiskan Ekstrakurikuler
-                balanceDistribution: true,
-                randomizeTeachers: true,
-            });
-            if (result.success) {
-                await applyGeneratedRows(result.generatedRows);
-            }
+            await shuffleScheduleFromBackend();
         } finally {
             setIsShuffling(false);
         }
