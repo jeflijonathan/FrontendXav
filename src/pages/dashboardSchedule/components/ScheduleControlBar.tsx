@@ -23,6 +23,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import TableChartIcon from '@mui/icons-material/TableChart';
@@ -43,6 +44,7 @@ import { snackbar } from '@utils/snackbar';
 import axios from 'axios';
 import { getCookie } from '@utils/cookie';
 import type { DayName } from '../types';
+import ClassSubjectDistributionDialog from './ClassSubjectDistributionDialog';
 
 const DAYS: DayName[] = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -80,12 +82,14 @@ const ScheduleControlBar: React.FC = () => {
     } = useScheduleStore();
 
     const [isShuffling, setIsShuffling] = useState(false);
+    const [isDistDialogOpen, setIsDistDialogOpen] = useState(false);
 
     const handleDirectShuffleSchedule = async () => {
         if (isShuffling || isSaving) return;
         setIsShuffling(true);
         try {
             await shuffleScheduleFromBackend();
+            setIsDistDialogOpen(true);
         } finally {
             setIsShuffling(false);
         }
@@ -622,6 +626,31 @@ const ScheduleControlBar: React.FC = () => {
                                 {isSaving ? 'Menyimpan...' : 'Simpan Jadwal'}
                             </Button>
 
+                            <Tooltip title="Lihat daftar lengkap kelas yang kebagian mata pelajaran dan pembagian JP hariannya">
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    startIcon={<FactCheckOutlinedIcon />}
+                                    onClick={() => setIsDistDialogOpen(true)}
+                                    sx={{
+                                        borderColor: isDark ? '#3f3f46' : '#cbd5e1',
+                                        color: isDark ? '#e4e4e7' : '#334155',
+                                        textTransform: 'none',
+                                        fontWeight: 600,
+                                        borderRadius: 2,
+                                        height: 36,
+                                        whiteSpace: 'nowrap',
+                                        '&:hover': {
+                                            borderColor: '#0284c7',
+                                            color: '#0284c7',
+                                            bgcolor: isDark ? 'rgba(2, 132, 199, 0.12)' : '#f0f9ff',
+                                        },
+                                    }}
+                                >
+                                    Info Mapel Kelas
+                                </Button>
+                            </Tooltip>
+
                             <Tooltip title="Acak dan susun slot KBM bebas bentrok secara otomatis (hanya KBM, tidak mengubah Ekstra)">
                                 <span>
                                     <Button
@@ -803,6 +832,11 @@ const ScheduleControlBar: React.FC = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            <ClassSubjectDistributionDialog
+                open={isDistDialogOpen}
+                onClose={() => setIsDistDialogOpen(false)}
+            />
         </Box>
     );
 };
