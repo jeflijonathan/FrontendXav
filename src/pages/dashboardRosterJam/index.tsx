@@ -91,7 +91,7 @@ const DashboardRosterJam: React.FC = () => {
                     {/* Daily Schedule Grid */}
                     <Grid container spacing={2.5}>
                         {activeDays.map((day) => (
-                            <Grid size={{ xs: 12, md: 6, lg: 4 }} key={day}>
+                            <Grid size={{ xs: 12, md: 6, xl: 4 }} key={day}>
                                 <DayScheduleCard day={day} />
                             </Grid>
                         ))}

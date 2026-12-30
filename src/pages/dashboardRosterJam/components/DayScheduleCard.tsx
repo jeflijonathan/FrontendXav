@@ -5,6 +5,7 @@ import {
     Chip,
     IconButton,
     Table,
+    TableContainer,
     TableHead,
     TableBody,
     TableRow,
@@ -238,7 +239,8 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                 </Box>
             )}
 
-            <Table size="small" sx={{ minWidth: 320 }}>
+            <TableContainer sx={{ width: '100%', overflowX: 'auto' }}>
+                <Table size="small" sx={{ minWidth: 380 }}>
                 <TableHead>
                     <TableRow sx={{ backgroundColor: 'action.hover' }}>
                         <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 0.8, width: 56, textAlign: 'center' }}>
@@ -373,7 +375,12 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                                 border: `1px solid ${style.border}`,
                                                 '& .MuiSelect-select': {
                                                     py: 0.3,
-                                                    px: 1,
+                                                    pl: 0.85,
+                                                    pr: '24px !important',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: 0.6,
+                                                    whiteSpace: 'nowrap',
                                                 },
                                                 '& fieldset': {
                                                     border: 'none',
@@ -463,6 +470,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                     )}
                 </TableBody>
             </Table>
+            </TableContainer>
         </BaseCard>
     );
 };
