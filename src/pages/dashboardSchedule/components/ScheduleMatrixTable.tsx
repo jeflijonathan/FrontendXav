@@ -54,6 +54,7 @@ const ScheduleMatrixTable: React.FC = () => {
         applySpecialActivityToRow,
         setClassExtraActivity,
         categoryExtras,
+        effectiveWeekAllocations,
         draggedItem,
         setDraggedItem,
     } = useScheduleStore();
@@ -70,8 +71,146 @@ const ScheduleMatrixTable: React.FC = () => {
 
     const [selectedTeacherCode, setSelectedTeacherCode] = useState<number | ''>('');
     const [selectedSubjectCode, setSelectedSubjectCode] = useState<string>('');
+    const [showAllTeachers, setShowAllTeachers] = useState(false);
     const [fillDown, setFillDown] = useState(false);
     const [fillDownCount, setFillDownCount] = useState(1);
+
+    // Filter daftar guru sesuai tingkat kelas & jurusan pada slot yang sedang diedit
+    const filteredTeachersForSlot = useMemo(() => {
+        if (!selectedCellTarget || showAllTeachers) return teachers;
+
+        const targetClassName = selectedCellTarget.className.trim().toUpperCase();
+        const targetClassObj = classes.find((c) => c.name.trim().toUpperCase() === targetClassName);
+
+        const normGrade = (val?: string | null): string => {
+            const raw = (val || '').trim().toUpperCase().replace(/KELAS/g, '').trim();
+            const first = raw.split(/\s+/)[0] || '';
+            if (first === '10' || first === 'X') return 'X';
+            if (first === '11' || first === 'XI') return 'XI';
+            if (first === '12' || first === 'XII') return 'XII';
+            return first;
+        };
+
+        const genericMajors = new Set(['GENERAL (ALL MAJORS)', 'UMUM', 'SEMUA', 'ALL', 'ALL MAJORS']);
+        const stopWords = new Set(['DAN', 'DI', 'KE', 'DARI', 'YANG', 'OF', 'AND', '&', '-']);
+
+        const getMajorTokens = (text?: string | null): Set<string> => {
+            const norm = (text || '').trim().toUpperCase();
+            const tokens = new Set<string>();
+            if (!norm) return tokens;
+            tokens.add(norm);
+            const words = norm.replace(/[()]/g, ' ').split(/\s+/).filter((w) => w && !stopWords.has(w));
+            if (words.length >= 2) {
+                const acronym = words.map((w) => w[0]).filter((ch) => /[A-Z]/.test(ch)).join('');
+                if (acronym.length >= 2) tokens.add(acronym);
+            }
+            words.forEach((w) => {
+                if (w.length >= 2 && !/^\d+$/.test(w) && !['X', 'XI', 'XII', 'KELAS'].includes(w)) {
+                    tokens.add(w);
+                }
+            });
+            return tokens;
+        };
+
+        const classGrade = normGrade(targetClassObj?.grade || targetClassName);
+        const extractedMajor = targetClassName.split(/\s+/).slice(1).join(' ');
+        const classTokens = new Set<string>([
+            ...getMajorTokens(targetClassObj?.major),
+            ...getMajorTokens(extractedMajor),
+        ]);
+
+        const majorsMatch = (allocMajors: string[]): boolean => {
+            for (const am of allocMajors) {
+                const amTokens = getMajorTokens(am);
+                for (const at of amTokens) {
+                    if (classTokens.has(at)) return true;
+                    for (const ct of classTokens) {
+                        if (at.length >= 3 && ct.length >= 3 && (at.includes(ct) || ct.includes(at))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        };
+
+        const isSubjectEligibleByAlloc = (subjCode?: string, subjName?: string): boolean => {
+            if (!effectiveWeekAllocations || effectiveWeekAllocations.length === 0) return true;
+            const matchingAllocs = effectiveWeekAllocations.filter((alloc: any) => {
+                const codeMatch =
+                    alloc?.code_subject &&
+                    subjCode &&
+                    String(alloc.code_subject).trim().toUpperCase() === subjCode.trim().toUpperCase();
+                const nameMatch =
+                    alloc?.subject_name &&
+                    subjName &&
+                    String(alloc.subject_name).trim().toLowerCase() === subjName.trim().toLowerCase();
+                return codeMatch || nameMatch;
+            });
+            if (matchingAllocs.length === 0) return false;
+
+            return matchingAllocs.some((alloc: any) => {
+                const allocKelasRaw = String(alloc?.kelas || alloc?.subject?.kelas || '').trim().toUpperCase();
+                if (allocKelasRaw && allocKelasRaw !== 'SEMUA') {
+                    const allocGrade = normGrade(allocKelasRaw);
+                    if (classGrade && allocGrade && allocGrade !== classGrade) return false;
+                }
+                const allocMajors: string[] = [];
+                if (Array.isArray(alloc?.major_names)) {
+                    alloc.major_names.forEach((m: any) => {
+                        const n = String(m || '').trim().toUpperCase();
+                        if (n && !genericMajors.has(n)) allocMajors.push(n);
+                    });
+                }
+                if (allocMajors.length === 0 && Array.isArray(alloc?.majors)) {
+                    alloc.majors.forEach((m: any) => {
+                        const n = String(typeof m === 'string' ? m : m?.name || '').trim().toUpperCase();
+                        if (n && !genericMajors.has(n)) allocMajors.push(n);
+                    });
+                }
+                if (allocMajors.length === 0 && alloc?.major_name) {
+                    String(alloc.major_name)
+                        .split(',')
+                        .forEach((part) => {
+                            const n = part.trim().toUpperCase();
+                            if (n && !genericMajors.has(n)) allocMajors.push(n);
+                        });
+                }
+                if (allocMajors.length > 0 && !majorsMatch(allocMajors)) return false;
+                return true;
+            });
+        };
+
+        const filtered = teachers.filter((t) => {
+            // Selalu tampilkan guru yang sedang terpilih di sel ini agar Select tetap sinkron
+            if (selectedTeacherCode !== '' && t.code === Number(selectedTeacherCode)) return true;
+
+            const subjectsToCheck =
+                t.subjects && t.subjects.length > 0
+                    ? t.subjects
+                    : [{ subjectCode: t.subjectCode, subjectName: t.subjectName, assignedClassNames: t.assignedClassNames }];
+
+            return subjectsToCheck.some((s: any) => {
+                const allocOk = isSubjectEligibleByAlloc(s.subjectCode, s.subjectName);
+                if (!allocOk) return false;
+                if (Array.isArray(s.assignedClassNames) && s.assignedClassNames.length > 0) {
+                    return s.assignedClassNames.some((cn: string) => {
+                        const clean = cn.trim().toUpperCase();
+                        return clean === targetClassName || clean.includes(targetClassName) || targetClassName.includes(clean);
+                    });
+                }
+                return true;
+            });
+        });
+
+        // Urutkan guru yang eksplisit ditugaskan di kelas ini di bagian atas
+        return [...filtered].sort((a, b) => {
+            const aAssigned = a.assignedClassNames?.some((c) => c.trim().toUpperCase() === targetClassName) ? 1 : 0;
+            const bAssigned = b.assignedClassNames?.some((c) => c.trim().toUpperCase() === targetClassName) ? 1 : 0;
+            if (bAssigned !== aAssigned) return bAssigned - aAssigned;
+            return a.name.localeCompare(b.name);
+        });
+    }, [selectedCellTarget, showAllTeachers, teachers, classes, effectiveWeekAllocations, selectedTeacherCode]);
 
     // Calculate JP usage for a given teacher + subject in the active target class
     const getJpUsage = useMemo(() => {
@@ -102,9 +241,10 @@ const ScheduleMatrixTable: React.FC = () => {
     const jpUsedForSubject = selectedTeacher && selectedSubject
         ? getJpUsage(selectedTeacher.code, selectedSubject.subjectCode, selectedCellTarget?.className)
         : 0;
-    const jpTargetForSubject = selectedSubject?.targetJp || 0;
-    const jpRemainingForSubject = jpTargetForSubject - jpUsedForSubject;
-    const isJpExceeded = jpTargetForSubject > 0 && jpRemainingForSubject <= 0;
+    const jpTargetForSubject = Math.round(Number(selectedSubject?.targetJp) || 0);
+    const jpRemainingForSubject = Math.max(0, jpTargetForSubject - jpUsedForSubject);
+    const isJpFulfilled = jpTargetForSubject > 0 && jpUsedForSubject === jpTargetForSubject;
+    const isJpExceeded = jpTargetForSubject > 0 && jpUsedForSubject > jpTargetForSubject;
 
     // Get KBM rows after current row for fill-down calculation
     const getKbmRowsAfter = (rowId: string, _className?: string): ScheduleRow[] => {
@@ -1112,35 +1252,55 @@ const ScheduleMatrixTable: React.FC = () => {
                                 </Typography>
                             </Box>
 
-                            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, color: isDark ? '#f4f4f5' : '#0f172a' }}>
-                                Pilih Guru / Nomor Kode:
-                            </Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1, gap: 1 }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: isDark ? '#f4f4f5' : '#0f172a' }}>
+                                    Pilih Guru / Nomor Kode:
+                                </Typography>
+                                {teachers.length > 0 && (
+                                    <Button
+                                        size="small"
+                                        variant="text"
+                                        onClick={() => setShowAllTeachers((prev) => !prev)}
+                                        sx={{ py: 0, px: 0.75, minWidth: 0, fontSize: '0.72rem', fontWeight: 700, textTransform: 'none' }}
+                                    >
+                                        {showAllTeachers
+                                            ? `Filter sesuai ${selectedCellTarget.className}`
+                                            : `Tampilkan Semua (${teachers.length})`}
+                                    </Button>
+                                )}
+                            </Box>
                             {teachers.length === 0 ? (
                                 <Alert severity="warning" sx={{ mb: 2, fontSize: '12px' }}>
                                     ⚠️ Belum ada pengajar yang diinput pada periode ini. Silakan input penugasan mengajar di menu <strong>Pengajaran</strong> terlebih dahulu.
                                 </Alert>
                             ) : (
-                                <Select
-                                    fullWidth
-                                    size="small"
-                                    value={selectedTeacherCode}
-                                    onChange={(e) => {
-                                        const val = e.target.value as any;
-                                        setSelectedTeacherCode(val);
-                                        if (val !== '') {
-                                            const t = teachers.find((item) => item.code === Number(val));
-                                            if (t && t.subjects && t.subjects.length > 0) {
-                                                setSelectedSubjectCode(t.subjects[0].subjectCode);
+                                <>
+                                    {!showAllTeachers && filteredTeachersForSlot.length === 0 && (
+                                        <Alert severity="info" sx={{ mb: 1.5, py: 0.25, fontSize: '12px' }}>
+                                            Belum ada guru yang cocok dengan alokasi kelas &amp; jurusan <strong>{selectedCellTarget.className}</strong>. Klik <strong>Tampilkan Semua</strong> jika ingin memilih guru lain.
+                                        </Alert>
+                                    )}
+                                    <Select
+                                        fullWidth
+                                        size="small"
+                                        value={selectedTeacherCode}
+                                        onChange={(e) => {
+                                            const val = e.target.value as any;
+                                            setSelectedTeacherCode(val);
+                                            if (val !== '') {
+                                                const t = teachers.find((item) => item.code === Number(val));
+                                                if (t && t.subjects && t.subjects.length > 0) {
+                                                    setSelectedSubjectCode(t.subjects[0].subjectCode);
+                                                }
                                             }
-                                        }
-                                    }}
-                                    displayEmpty
-                                    sx={{ mb: 2 }}
-                                >
-                                    <MenuItem value="">
-                                        <em>-- Kosongkan Slot (Tanpa Guru) --</em>
-                                    </MenuItem>
-                                    {teachers.map((t) => {
+                                        }}
+                                        displayEmpty
+                                        sx={{ mb: 2 }}
+                                    >
+                                        <MenuItem value="">
+                                            <em>-- Kosongkan Slot (Tanpa Guru) --</em>
+                                        </MenuItem>
+                                        {filteredTeachersForSlot.map((t) => {
                                         const isAssignedToThisClass = selectedCellTarget?.className &&
                                             t.assignedClassNames &&
                                             t.assignedClassNames.some((c) =>
@@ -1177,7 +1337,8 @@ const ScheduleMatrixTable: React.FC = () => {
                                             </MenuItem>
                                         );
                                     })}
-                                </Select>
+                                    </Select>
+                                </>
                             )}
 
                             {/* Pilihan Mata Pelajaran Pengajaran */}
@@ -1200,7 +1361,7 @@ const ScheduleMatrixTable: React.FC = () => {
                                                     </Typography>
                                                     <Chip
                                                         size="small"
-                                                        label={`${s.targetJp || 4} JP`}
+                                                        label={`${Math.round(Number(s.targetJp) || 4)} JP`}
                                                         sx={{ height: 20, fontSize: '10px', fontWeight: 700 }}
                                                     />
                                                 </Box>
@@ -1230,8 +1391,10 @@ const ScheduleMatrixTable: React.FC = () => {
                                             size="small"
                                             label={
                                                 isJpExceeded
-                                                    ? `0 JP Sisa (Terpenuhi: ${jpUsedForSubject}/${jpTargetForSubject} JP)`
-                                                    : `Sisa ${jpRemainingForSubject} JP (Terpakai ${jpUsedForSubject}/${jpTargetForSubject} JP)`
+                                                    ? `Kelebihan (${jpUsedForSubject}/${jpTargetForSubject} JP)`
+                                                    : isJpFulfilled
+                                                        ? `Terpenuhi Pas (${jpUsedForSubject}/${jpTargetForSubject} JP)`
+                                                        : `Sisa ${jpRemainingForSubject} JP (${jpUsedForSubject}/${jpTargetForSubject} JP)`
                                             }
                                             sx={{
                                                 fontWeight: 800,
@@ -1244,7 +1407,12 @@ const ScheduleMatrixTable: React.FC = () => {
 
                                     {isJpExceeded && (
                                         <Alert severity="error" sx={{ mt: 1, py: 0.25, fontSize: '12px' }}>
-                                            ⚠️ Target JP untuk mapel ini minggu ini sudah terpenuhi (0 JP tersisa)!
+                                            ⚠️ Kelebihan JP! Terpakai {jpUsedForSubject} JP dari target {jpTargetForSubject} JP.
+                                        </Alert>
+                                    )}
+                                    {isJpFulfilled && (
+                                        <Alert severity="success" sx={{ mt: 1, py: 0.25, fontSize: '12px' }}>
+                                            Target JP untuk mapel ini minggu ini sudah terpenuhi pas ({jpUsedForSubject}/{jpTargetForSubject} JP).
                                         </Alert>
                                     )}
                                 </Box>

@@ -522,7 +522,7 @@ const mapTeachingStaffToTeacherEntries = (staffList: TeachingTeacherRowModel[]):
                 subjectName: subj.subject_name || 'Mata Pelajaran',
                 subjectCode: subj.code_subject || `MP-${sIdx + 1}`,
                 category: isKejuruan ? 'KEJURUAN' : 'UMUM',
-                targetJp: subj.jp_amount || 4,
+                targetJp: Math.round(Number(subj.jp_amount)) || 4,
                 assignedClassNames,
                 allowedMajors: Array.from(allowedMajorsSet),
                 allowedGrades: Array.from(allowedGradesSet),
