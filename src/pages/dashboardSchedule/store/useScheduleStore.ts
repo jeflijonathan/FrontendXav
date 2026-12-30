@@ -2468,6 +2468,7 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                             matchingRows.forEach((row) => {
                                 // Jika guru sudah terpakai di slot ini pada kelas lain, jangan bentrok
                                 if (slotTeacherOccupied[row.id].has(req.teacherCode)) return;
+                                if (teacherInfo.targetJp && teacherInfo.targetJp > 0 && (teacherAssignedHours[req.teacherCode] || 0) >= teacherInfo.targetJp) return;
 
                                 // Cari kelas yang belum terisi di jam ini, belum tembus target mingguan, dan belum 3 JP hari ini
                                 const availableClass = candidateClasses.find((cn) => {
@@ -2571,10 +2572,15 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                         if (dailyCount >= MAX_DAILY_JP_PER_SUBJECT) return false;
                         if (dailyCount > 0 && !isChainedWithPreviousJp(t)) return false;
 
-                        // 5. Cek pemenuhan target JP mingguan (TIDAK BOLEH LEBIH dari targetJp)
+                        // 5. Cek pemenuhan target JP mingguan mapel di kelas ini (TIDAK BOLEH LEBIH dari targetJp)
                         const targetJp = getSubjectTargetJp(t, subjCode);
                         const assignedJpInThisClass = classSubjectAssigned[className][subjCode] || 0;
                         if (assignedJpInThisClass >= targetJp) return false;
+
+                        // 5b. Cek batas total JP mingguan guru di seluruh kelas (TIDAK BOLEH MELEBIHI targetJp guru)
+                        if (t.targetJp && t.targetJp > 0 && (teacherAssignedHours[t.code] || 0) >= t.targetJp) {
+                            return false;
+                        }
 
                         // 6. Validasi 1 Mapel = 1 Guru per Kelas
                         const existingTeacher = classSubjectTeacher[className]?.[subjCode];
@@ -2583,29 +2589,9 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                         return true;
                     });
 
-                    let candidatePool = [...eligibleCandidates];
-
-                    if (candidatePool.length === 0) {
-                        // Fallback jika semua mapel di kelas ini sudah mencapai target JP:
-                        // tetap taat batas maksimal 3 JP berdekatan per hari & bebas bentrok
-                        candidatePool = currentTeachers.filter((t) => {
-                            const subjCode = t.subjectCode || `SUBJ-${t.code}`;
-                            if (classObj && !isTeacherEligibleForClass(t, classObj, effectiveAllocations, subjCode)) {
-                                return false;
-                            }
-                            if (slotTeacherOccupied[row.id].has(t.code)) return false;
-                            if (isBusyPiket(t)) return false;
-
-                            const dailyCount = classSubjectDailyAssigned[className]?.[row.day]?.[subjCode] || 0;
-                            if (dailyCount >= MAX_DAILY_JP_PER_SUBJECT) return false;
-                            if (dailyCount > 0 && !isChainedWithPreviousJp(t)) return false;
-
-                            const existingTeacher = classSubjectTeacher[className]?.[subjCode];
-                            if (existingTeacher !== undefined && existingTeacher !== t.code) return false;
-
-                            return true;
-                        });
-                    }
+                    // Strict: jangan pakai fallback yang melampaui kuota JP.
+                    // Jika semua mapel/guru sudah penuh kuota JP-nya, biarkan slot kosong agar tidak kelebihan JP.
+                    const candidatePool = [...eligibleCandidates];
 
                     if (candidatePool.length > 0) {
                         // Prioritaskan guru yang merekomendasikan slot ini pada request jadwal
