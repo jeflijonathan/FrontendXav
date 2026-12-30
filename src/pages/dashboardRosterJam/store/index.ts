@@ -44,6 +44,7 @@ export interface RosterJamStore {
     moveSlotUp: (day: DayName, slotId: string) => void;
     moveSlotDown: (day: DayName, slotId: string) => void;
     addSlot: (day: DayName, slot: Omit<ScheduleSlot, 'id'>) => void;
+    addSlotsBulk: (days: DayName[], slot: Omit<ScheduleSlot, 'id'>, count: number) => void;
     updateSlot: (day: DayName, slotId: string, updates: Partial<Omit<ScheduleSlot, 'id'>>) => void;
     updateSlotDuration: (day: DayName, slotId: string, minutes: number) => void;
     updateSlotCategory: (day: DayName, slotId: string, category: string) => void;
@@ -520,6 +521,38 @@ export const useRosterJamStore = create<RosterJamStore>((set, get) => ({
             list.push(newSlot);
             const updated = resequenceAndCascadeSlots(list);
             const newSchedules = { ...prev.state.schedules, [day]: updated };
+            const key = prev.state.selectedSchoolInfoId || prev.state.periode;
+            const newPeriods = { ...prev.state.periodSchedules, [key]: newSchedules };
+
+            return {
+                state: {
+                    ...prev.state,
+                    schedules: newSchedules,
+                    periodSchedules: newPeriods,
+                },
+            };
+        });
+    },
+
+    addSlotsBulk: (days, slot, count) => {
+        const safeCount = Math.max(1, Math.min(20, Math.floor(count) || 1));
+        if (!days || days.length === 0) return;
+
+        set((prev) => {
+            const newSchedules = { ...prev.state.schedules };
+            const baseTs = Date.now();
+
+            days.forEach((day, dayIdx) => {
+                const list = [...(newSchedules[day] || [])];
+                for (let i = 0; i < safeCount; i++) {
+                    list.push({
+                        ...slot,
+                        id: `${day.toLowerCase()}-${baseTs}-${dayIdx}-${i}`,
+                    });
+                }
+                newSchedules[day] = resequenceAndCascadeSlots(list);
+            });
+
             const key = prev.state.selectedSchoolInfoId || prev.state.periode;
             const newPeriods = { ...prev.state.periodSchedules, [key]: newSchedules };
 
