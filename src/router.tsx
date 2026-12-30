@@ -57,11 +57,7 @@ import { GuestRoute } from "./common/components/Auth/GuestRoute";
 const routes = createBrowserRouter([
   {
     path: "/",
-    element: (
-      <GuestRoute>
-        <Home />
-      </GuestRoute>
-    ),
+    element: <Home />,
   },
   {
     path: "/login",
