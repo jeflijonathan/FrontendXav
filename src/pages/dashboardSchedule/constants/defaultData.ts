@@ -403,50 +403,7 @@ export const JP_RECOMMENDATION_RULES: JpRecommendationRule[] = [
     },
 ];
 
-export const DEFAULT_GURU_PIKET: GuruPiketEntry[] = [
-    {
-        id: 'piket-1',
-        name: 'Admin Xaverius',
-        teacherCode: 1,
-        hari: 'Senin',
-        jumlahJp: 4,
-        role: 'Koordinator Piket',
-        notes: 'Piket gerbang & koordinasi KBM 1-4',
-    },
-    {
-        id: 'piket-2',
-        name: 'Jefli Jonathan',
-        teacherCode: 2,
-        hari: 'Selasa',
-        jumlahJp: 4,
-        role: 'Anggota Piket',
-        notes: 'Piket ketertiban & presensi KBM 1-4',
-    },
-    {
-        id: 'piket-3',
-        name: 'Martince Sirait, S.Pd.',
-        hari: 'Rabu',
-        jumlahJp: 4,
-        role: 'Anggota Piket',
-        notes: 'Piket keliling KBM 1-4',
-    },
-    {
-        id: 'piket-4',
-        name: 'Magdalena Sri Asih, S.Pd.',
-        hari: 'Kamis',
-        jumlahJp: 4,
-        role: 'Anggota Piket',
-        notes: 'Piket perizinan & piket harian KBM 1-4',
-    },
-    {
-        id: 'piket-5',
-        name: 'Anastasia Maria Rosa, S.E.',
-        hari: 'Jumat',
-        jumlahJp: 3,
-        role: 'Anggota Piket',
-        notes: 'Piket Jumat bersih & literasi KBM 1-3',
-    },
-];
+export const DEFAULT_GURU_PIKET: GuruPiketEntry[] = [];
 
 /**
  * Helper untuk membangun baris jadwal awal (Senin - Jumat) persis seperti pada dokumen foto resmi SMK Xaverius Palembang
