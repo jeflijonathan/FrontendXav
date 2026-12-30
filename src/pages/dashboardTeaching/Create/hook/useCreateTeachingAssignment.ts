@@ -82,7 +82,7 @@ const useCreateTeachingAssignment = () => {
                                     id_subject: subId,
                                     id_class: cId,
                                     id_school_information: payload.id_school_information,
-                                    jp_amount: Number(subJp) || 0,
+                                    jp_amount: Math.round(Number(subJp) || 0),
                                     status: payload.status,
                                 },
                                 {

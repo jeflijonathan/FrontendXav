@@ -32,7 +32,7 @@ const useUpdateTeachingAssignment = (seed: TeachingRowSeed) => {
                     id_subject: payload.id_subject,
                     id_class: payload.id_class,
                     id_school_information: payload.id_school_information,
-                    jp_amount: Number(payload.jp_amount) || 0,
+                    jp_amount: Math.round(Number(payload.jp_amount) || 0),
                     status: payload.status,
                 },
                 {
