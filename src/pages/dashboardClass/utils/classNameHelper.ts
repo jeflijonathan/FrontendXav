@@ -28,13 +28,13 @@ export const abbreviateMajor = (name: string): string => {
 /**
  * Membuat nama kelas otomatis dari tingkat + singkatan jurusan.
  * Aturan penamaan:
- * - Jika kelas dengan tingkat & jurusan tsb belum ada: "10 TKJT" (tanpa suffix)
- * - Jika sudah ada: "10 TKJT (1)", "10 TKJT (2)", dst.
+ * - Jika hanya ada 1 kelas pada tingkat & jurusan tsb: "XI RPL" (tanpa angka 1)
+ * - Jika ditambah kelas ke-2, ke-3, dst.: "XI RPL 2", "XI RPL 3", dst.
  *
  * Contoh:
- *   Pertama kali dibuat → "10 TKJT"
- *   Kedua kali dibuat  → "10 TKJT (1)"
- *   Ketiga kali dibuat → "10 TKJT (2)"
+ *   Kelas pertama → "XI RPL"
+ *   Kelas kedua   → "XI RPL 2"
+ *   Kelas ketiga  → "XI RPL 3"
  */
 export const generateClassName = (
     kelas: string,
@@ -52,7 +52,7 @@ export const generateClassName = (
         return baseName;
     }
 
-    // Filter kelas yang memiliki tingkat & jurusan yang sama dalam periode yang sama
+    // Filter kelas yang memiliki tingkat & jurusan yang sama
     const sameGroup = existingClasses.filter(
         (c) => c.kelas === kelas && c.id_major === majorId && c.id_class !== excludeClassId
     );
@@ -63,16 +63,16 @@ export const generateClassName = (
 
     const existingNames = new Set(sameGroup.map((c) => c.name?.trim()));
 
-    // Jika baseName belum ada (dan belum ada data lama dengan spasi 1 seperti "10 TKJT 1"), gunakan baseName
+    // Jika baseName belum dipakai (dan tidak ada nama lama "... 1"), pakai baseName tanpa angka
     if (!existingNames.has(baseName) && !existingNames.has(`${baseName} 1`)) {
         return baseName;
     }
 
-    // Jika sudah ada, cari urutan berikutnya: "10 TKJT (1)", "10 TKJT (2)", dst.
-    let index = 1;
-    while (existingNames.has(`${baseName} (${index})`)) {
+    // Jika sudah ada kelas pertama, kelas berikutnya mulai dari angka 2: "XI RPL 2", "XI RPL 3", dst.
+    let index = 2;
+    while (existingNames.has(`${baseName} ${index}`) || existingNames.has(`${baseName} (${index})`)) {
         index++;
     }
 
-    return `${baseName} (${index})`;
+    return `${baseName} ${index}`;
 };
