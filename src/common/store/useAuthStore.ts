@@ -1,3 +1,4 @@
+import axios from "axios";
 import { create } from "zustand";
 import type { AuthUserModel } from "@api/auth/model";
 import AuthService from "@api/auth/service";
@@ -54,7 +55,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   user: getJSONCookie<AuthUserModel>("user") || null,
   activeRole: getCookie("active_role") || null,
   isAuthenticated: Boolean(
-    getCookie("access_token") || getCookie("accessToken")
+    getCookie("access_token") ||
+      getCookie("accessToken") ||
+      getCookie("refresh_token") ||
+      getCookie("refreshToken")
   ),
   isLoading: true,
   isRoleModalOpen: false,
@@ -148,38 +152,86 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   initAuth: async () => {
-    const hasToken = Boolean(
-      getCookie("access_token") || getCookie("accessToken")
-    );
-    if (!hasToken) {
+    const accessToken = getCookie("access_token") || getCookie("accessToken");
+    const refreshToken = getCookie("refresh_token") || getCookie("refreshToken");
+
+    if (!accessToken && !refreshToken) {
       set({ isLoading: false, isAuthenticated: false, user: null, activeRole: null });
       return;
     }
 
-    await authService.getMe({
-      onSuccess: (userData) => {
-        const storedRole =
-          getCookie("active_role") ||
-          userData.active_role ||
-          (userData.roles.length === 1 ? userData.roles[0].name : null);
+    const tryRefreshToken = async (): Promise<boolean> => {
+      if (!refreshToken) return false;
+      try {
+        const res = await axios.post(
+          `${import.meta.env.VITE_BACKEND_URL}/api/auth/refresh`,
+          { refresh_token: refreshToken },
+          { withCredentials: true }
+        );
+        const newAccessToken = res.data?.data?.access_token;
+        const expiresIn = res.data?.data?.expires_in || 3600;
+        if (newAccessToken) {
+          setCookie("access_token", newAccessToken, { maxAge: expiresIn });
+          setCookie("accessToken", newAccessToken, { maxAge: expiresIn });
+          return true;
+        }
+      } catch {
+        // Refresh token sudah kedaluwarsa / tidak valid
+      }
+      return false;
+    };
 
-        set({
-          user: userData,
-          activeRole: storedRole,
-          isAuthenticated: true,
-          isLoading: false,
-          isRoleModalOpen: !storedRole,
-        });
-      },
-      onError: () => {
-        set({
-          user: null,
-          activeRole: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
-      },
-    });
+    // Jika access_token sudah habis tapi refresh_token masih ada, perbarui dulu diam-diam
+    if (!accessToken && refreshToken) {
+      const refreshed = await tryRefreshToken();
+      if (!refreshed) {
+        deleteCookie("refresh_token");
+        deleteCookie("refreshToken");
+        deleteCookie("active_role");
+        deleteCookie("user");
+        set({ user: null, activeRole: null, isAuthenticated: false, isLoading: false });
+        return;
+      }
+    }
+
+    const fetchMe = async (allowRetryRefresh: boolean) => {
+      await authService.getMe({
+        onSuccess: (userData) => {
+          const storedRole =
+            getCookie("active_role") ||
+            userData.active_role ||
+            (userData.roles.length === 1 ? userData.roles[0].name : null);
+
+          set({
+            user: userData,
+            activeRole: storedRole,
+            isAuthenticated: true,
+            isLoading: false,
+            isRoleModalOpen: !storedRole,
+          });
+        },
+        onError: async () => {
+          if (allowRetryRefresh && (await tryRefreshToken())) {
+            await fetchMe(false);
+            return;
+          }
+          deleteCookie("access_token");
+          deleteCookie("accessToken");
+          deleteCookie("refresh_token");
+          deleteCookie("refreshToken");
+          deleteCookie("active_role");
+          deleteCookie("user");
+          set({
+            user: null,
+            activeRole: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+        },
+      });
+    };
+
+    await fetchMe(true);
   },
 }));
 

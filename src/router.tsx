@@ -52,39 +52,72 @@ import DashboardProfile from "@pages/dashboardProfile";
 import DashboardAcademicScore from "@pages/dashboardAcademicScore";
 import DashboardPengurusKelas from "@pages/dashboardPengurusKelas";
 import { ProtectedRoute } from "./common/components/Auth/ProtectedRoute";
+import { GuestRoute } from "./common/components/Auth/GuestRoute";
 
 const routes = createBrowserRouter([
   {
     path: "/",
-    element: <Home />,
+    element: (
+      <GuestRoute>
+        <Home />
+      </GuestRoute>
+    ),
   },
   {
     path: "/login",
-    element: <Login />,
+    element: (
+      <GuestRoute>
+        <Login />
+      </GuestRoute>
+    ),
   },
   {
     path: "/login/pegawai",
-    element: <LoginPegawai />,
+    element: (
+      <GuestRoute>
+        <LoginPegawai />
+      </GuestRoute>
+    ),
   },
   {
     path: "/login/siswa",
-    element: <LoginSiswa />,
+    element: (
+      <GuestRoute>
+        <LoginSiswa />
+      </GuestRoute>
+    ),
   },
   {
     path: "/login/orang-tua",
-    element: <LoginOrangTua />,
+    element: (
+      <GuestRoute>
+        <LoginOrangTua />
+      </GuestRoute>
+    ),
   },
   {
     path: "/login/pkl",
-    element: <LoginPkl />,
+    element: (
+      <GuestRoute>
+        <LoginPkl />
+      </GuestRoute>
+    ),
   },
   {
     path: "/forgot-password",
-    element: <ForgotPassword />,
+    element: (
+      <GuestRoute>
+        <ForgotPassword />
+      </GuestRoute>
+    ),
   },
   {
     path: "/reset-password",
-    element: <ForgotPassword />,
+    element: (
+      <GuestRoute>
+        <ForgotPassword />
+      </GuestRoute>
+    ),
   },
   {
     path: "/",
