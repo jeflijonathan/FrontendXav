@@ -43,6 +43,7 @@ export interface RosterJamStore {
     deleteSlot: (day: DayName, slotId: string) => void;
     moveSlotUp: (day: DayName, slotId: string) => void;
     moveSlotDown: (day: DayName, slotId: string) => void;
+    reorderSlot: (day: DayName, fromIndex: number, toIndex: number) => void;
     addSlot: (day: DayName, slot: Omit<ScheduleSlot, 'id'>) => void;
     addSlotsBulk: (days: DayName[], slot: Omit<ScheduleSlot, 'id'>, count: number) => void;
     updateSlot: (day: DayName, slotId: string, updates: Partial<Omit<ScheduleSlot, 'id'>>) => void;
@@ -497,6 +498,29 @@ export const useRosterJamStore = create<RosterJamStore>((set, get) => ({
             list[index + 1] = temp;
 
             const updated = resequenceAndCascadeSlots(list);
+            const newSchedules = { ...prev.state.schedules, [day]: updated };
+            const key = prev.state.selectedSchoolInfoId || prev.state.periode;
+            const newPeriods = { ...prev.state.periodSchedules, [key]: newSchedules };
+
+            return {
+                state: {
+                    ...prev.state,
+                    schedules: newSchedules,
+                    periodSchedules: newPeriods,
+                },
+            };
+        });
+    },
+
+    reorderSlot: (day, fromIndex, toIndex) => {
+        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+        set((prev) => {
+            const list = [...(prev.state.schedules[day] || [])];
+            if (fromIndex >= list.length || toIndex >= list.length) return prev;
+            const originalStart = parseStartTimeFromRange(list[0]?.jam) || '07:00';
+            const [moved] = list.splice(fromIndex, 1);
+            list.splice(toIndex, 0, moved);
+            const updated = resequenceAndCascadeSlots(list, originalStart);
             const newSchedules = { ...prev.state.schedules, [day]: updated };
             const key = prev.state.selectedSchoolInfoId || prev.state.periode;
             const newPeriods = { ...prev.state.periodSchedules, [key]: newSchedules };

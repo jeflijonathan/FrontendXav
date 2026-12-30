@@ -18,8 +18,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { BaseCard } from '@components/Card';
@@ -85,8 +84,7 @@ const STANDARD_CATEGORIES = ['KBM', 'Upacara', 'Senam', 'Literasi', 'Istirahat',
 const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
     const {
         state,
-        moveSlotUp,
-        moveSlotDown,
+        reorderSlot,
         deleteSlot,
         openAddDialog,
         openEditDialog,
@@ -94,7 +92,6 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
         updateSlotCategory,
         setDayStartTime,
         setDayAllKbmDuration,
-        setState,
     } = useRosterJamStore();
 
     const slots = state.schedules[day] || [];
@@ -104,6 +101,10 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
     const currentStartTime = slots[0]?.jam ? slots[0].jam.split('-')[0].trim() : (day === 'Rabu' ? '06:40' : '07:00');
     const [editStartTime, setEditStartTime] = useState<string>(currentStartTime);
     const [showDayTools, setShowDayTools] = useState<boolean>(false);
+
+    // Drag & Drop state
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+    const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
     // Kategori gabungan (standar + jenis jam dari API)
     const availableCategories = Array.from(
@@ -243,6 +244,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                 <Table size="small" sx={{ minWidth: 380 }}>
                 <TableHead>
                     <TableRow sx={{ backgroundColor: 'action.hover' }}>
+                        <TableCell sx={{ py: 1, px: 0.4, width: 28 }} />
                         <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 0.8, width: 56, textAlign: 'center' }}>
                             Menit
                         </TableCell>
@@ -255,7 +257,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                         <TableCell sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 1, width: 110 }}>
                             Kategori Jam
                         </TableCell>
-                        <TableCell align="center" sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 0.5, width: 88 }}>
+                        <TableCell align="center" sx={{ fontWeight: 700, fontSize: '0.72rem', color: 'text.secondary', py: 1, px: 0.5, width: 68 }}>
                             Aksi
                         </TableCell>
                     </TableRow>
@@ -263,7 +265,7 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                 <TableBody>
                     {slots.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                            <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
                                 <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1, fontSize: '0.82rem' }}>
                                     Belum ada jadwal KBM pada periode ini
                                 </Typography>
@@ -283,18 +285,79 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                     ) : (
                         slots.map((slot, index) => {
                             const style = getJenisJamStyle(slot.jenisJam);
-                            const isFirst = index === 0;
-                            const isLast = index === slots.length - 1;
+                            const isDragging = draggedIndex === index;
+                            const isDragOver = dragOverIndex === index && draggedIndex !== null && draggedIndex !== index;
+                            const dropPosition = isDragOver && draggedIndex !== null ? (draggedIndex > index ? 'top' : 'bottom') : null;
 
                             return (
                                 <TableRow
                                     key={slot.id}
                                     hover
+                                    draggable
+                                    onDragStart={(e) => {
+                                        const tag = (e.target as HTMLElement)?.tagName;
+                                        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+                                            e.preventDefault();
+                                            return;
+                                        }
+                                        setDraggedIndex(index);
+                                        e.dataTransfer.effectAllowed = 'move';
+                                        e.dataTransfer.setData('text/plain', String(index));
+                                    }}
+                                    onDragOver={(e) => {
+                                        e.preventDefault();
+                                        e.dataTransfer.dropEffect = 'move';
+                                        if (dragOverIndex !== index) {
+                                            setDragOverIndex(index);
+                                        }
+                                    }}
+                                    onDragLeave={() => {
+                                        if (dragOverIndex === index) {
+                                            setDragOverIndex(null);
+                                        }
+                                    }}
+                                    onDrop={(e) => {
+                                        e.preventDefault();
+                                        if (draggedIndex !== null && draggedIndex !== index) {
+                                            reorderSlot(day, draggedIndex, index);
+                                        }
+                                        setDraggedIndex(null);
+                                        setDragOverIndex(null);
+                                    }}
+                                    onDragEnd={() => {
+                                        setDraggedIndex(null);
+                                        setDragOverIndex(null);
+                                    }}
                                     sx={{
                                         '&:last-child td, &:last-child th': { border: 0 },
-                                        transition: 'background-color 0.15s ease',
+                                        transition: 'background-color 0.15s ease, opacity 0.15s ease',
+                                        opacity: isDragging ? 0.4 : 1,
+                                        backgroundColor: isDragOver ? 'action.selected' : undefined,
+                                        '& td': {
+                                            borderTop: dropPosition === 'top' ? '2px solid' : undefined,
+                                            borderBottom: dropPosition === 'bottom' ? '2px solid' : undefined,
+                                            borderTopColor: dropPosition === 'top' ? 'primary.main' : undefined,
+                                            borderBottomColor: dropPosition === 'bottom' ? 'primary.main' : undefined,
+                                        },
                                     }}
                                 >
+                                    {/* 0. Drag Handle */}
+                                    <TableCell sx={{ py: 0.5, px: 0.4, textAlign: 'center', width: 28 }}>
+                                        <Tooltip title="Tahan & geser untuk mengubah urutan">
+                                            <Box
+                                                sx={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    color: 'text.disabled',
+                                                    cursor: isDragging ? 'grabbing' : 'grab',
+                                                    '&:hover': { color: 'primary.main' },
+                                                }}
+                                            >
+                                                <DragIndicatorIcon sx={{ fontSize: 16 }} />
+                                            </Box>
+                                        </Tooltip>
+                                    </TableCell>
                                     {/* 1. Input Menit Kolom (Sebelum JP) */}
                                     <TableCell sx={{ py: 0.85, px: 0.8, textAlign: 'center' }}>
                                         <TextField
@@ -417,47 +480,23 @@ const DayScheduleCard: React.FC<DayScheduleCardProps> = ({ day }) => {
                                         </Select>
                                     </TableCell>
 
-                                    {/* 5. Aksi: Edit, Move Up, Move Down, Delete */}
+                                    {/* 5. Aksi: Edit & Delete (urutan via Drag & Drop) */}
                                     <TableCell align="center" sx={{ py: 0.5, px: 0.5 }}>
-                                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.1 }}>
+                                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25 }}>
                                             <Tooltip title="Edit Rinci">
                                                 <IconButton
                                                     size="small"
                                                     onClick={() => openEditDialog(day, slot)}
-                                                    sx={{ p: 0.35, color: 'primary.main', '&:hover': { bgcolor: 'primary.50' } }}
+                                                    sx={{ p: 0.4, color: 'primary.main', '&:hover': { bgcolor: 'primary.50' } }}
                                                 >
                                                     <EditOutlinedIcon sx={{ fontSize: 15 }} />
                                                 </IconButton>
-                                            </Tooltip>
-                                            <Tooltip title="Pindahkan ke atas (urutan jam menyesuaikan otomatis)">
-                                                <span>
-                                                    <IconButton
-                                                        size="small"
-                                                        disabled={isFirst}
-                                                        onClick={() => moveSlotUp(day, slot.id)}
-                                                        sx={{ p: 0.3, color: isFirst ? 'text.disabled' : 'text.secondary' }}
-                                                    >
-                                                        <ArrowUpwardIcon sx={{ fontSize: 15 }} />
-                                                    </IconButton>
-                                                </span>
-                                            </Tooltip>
-                                            <Tooltip title="Pindahkan ke bawah (urutan jam menyesuaikan otomatis)">
-                                                <span>
-                                                    <IconButton
-                                                        size="small"
-                                                        disabled={isLast}
-                                                        onClick={() => moveSlotDown(day, slot.id)}
-                                                        sx={{ p: 0.3, color: isLast ? 'text.disabled' : 'text.secondary' }}
-                                                    >
-                                                        <ArrowDownwardIcon sx={{ fontSize: 15 }} />
-                                                    </IconButton>
-                                                </span>
                                             </Tooltip>
                                             <Tooltip title="Hapus slot">
                                                 <IconButton
                                                     size="small"
                                                     onClick={() => deleteSlot(day, slot.id)}
-                                                    sx={{ p: 0.3, color: 'error.main', '&:hover': { bgcolor: 'error.50' } }}
+                                                    sx={{ p: 0.4, color: 'error.main', '&:hover': { bgcolor: 'error.50' } }}
                                                 >
                                                     <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />
                                                 </IconButton>
