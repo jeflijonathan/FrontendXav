@@ -23,7 +23,7 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import ShuffleIcon from '@mui/icons-material/Shuffle';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
@@ -74,10 +74,31 @@ const ScheduleControlBar: React.FC = () => {
         isSaving,
         saveSchedule,
         setPrintDialogOpen,
-        setIsGenerateScheduleDialogOpen,
+        generateRandomConflictFreeSchedule,
+        applyGeneratedRows,
         clearScheduleSlots,
         approvalData,
     } = useScheduleStore();
+
+    const [isShuffling, setIsShuffling] = useState(false);
+
+    const handleDirectShuffleSchedule = async () => {
+        if (isShuffling || isSaving) return;
+        setIsShuffling(true);
+        try {
+            const result = generateRandomConflictFreeSchedule({
+                prioritizeRequests: true,
+                includeSpecialActivities: false, // Hanya KBM, tidak mengotomatiskan Ekstrakurikuler
+                balanceDistribution: true,
+                randomizeTeachers: true,
+            });
+            if (result.success) {
+                await applyGeneratedRows(result.generatedRows);
+            }
+        } finally {
+            setIsShuffling(false);
+        }
+    };
 
     const currentApproval =
         selectedSemester === 'Genap'
@@ -610,25 +631,30 @@ const ScheduleControlBar: React.FC = () => {
                                 {isSaving ? 'Menyimpan...' : 'Simpan Jadwal'}
                             </Button>
 
-                            <Button
-                                variant="contained"
-                                size="small"
-                                startIcon={<AutoAwesomeIcon />}
-                                onClick={() => setIsGenerateScheduleDialogOpen(true)}
-                                sx={{
-                                    bgcolor: '#0284c7',
-                                    color: '#ffffff',
-                                    textTransform: 'none',
-                                    fontWeight: 700,
-                                    borderRadius: 2,
-                                    height: 36,
-                                    whiteSpace: 'nowrap',
-                                    boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
-                                    '&:hover': { bgcolor: '#0369a1' },
-                                }}
-                            >
-                                Generate Jadwal Acak
-                            </Button>
+                            <Tooltip title="Acak dan susun slot KBM bebas bentrok secara otomatis (hanya KBM, tidak mengubah Ekstra)">
+                                <span>
+                                    <Button
+                                        variant="contained"
+                                        size="small"
+                                        disabled={isShuffling || isSaving}
+                                        startIcon={isShuffling ? <CircularProgress size={14} color="inherit" /> : <ShuffleIcon />}
+                                        onClick={handleDirectShuffleSchedule}
+                                        sx={{
+                                            bgcolor: '#0284c7',
+                                            color: '#ffffff',
+                                            textTransform: 'none',
+                                            fontWeight: 700,
+                                            borderRadius: 2,
+                                            height: 36,
+                                            whiteSpace: 'nowrap',
+                                            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.25)',
+                                            '&:hover': { bgcolor: '#0369a1' },
+                                        }}
+                                    >
+                                        {isShuffling ? 'Mengacak KBM...' : 'Shuffle Jadwal KBM'}
+                                    </Button>
+                                </span>
+                            </Tooltip>
 
                             <Tooltip title={filledSlotsCount > 0 ? 'Kosongkan seluruh atau sebagian slot jadwal KBM' : 'Belum ada slot KBM yang terisi'}>
                                 <span>

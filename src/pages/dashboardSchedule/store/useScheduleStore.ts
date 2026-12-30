@@ -1543,7 +1543,7 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
         autoScheduleSmart: () => {
             const result = get().generateRandomConflictFreeSchedule({
                 prioritizeRequests: true,
-                includeSpecialActivities: true,
+                includeSpecialActivities: false,
                 balanceDistribution: true,
                 randomizeTeachers: true,
             });

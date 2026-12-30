@@ -26,57 +26,13 @@ const DashboardRosterJam: React.FC = () => {
     return (
         <Box sx={{ p: { xs: 2, sm: 3 } }}>
             {/* Page Header */}
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexDirection: { xs: 'column', sm: 'row' },
-                    justifyContent: 'space-between',
-                    alignItems: { xs: 'flex-start', sm: 'center' },
-                    gap: 2,
-                    mb: 3,
-                }}
-            >
-                <Box>
-                    <Typography variant="h5" sx={{ fontWeight: 800 }} color="text.primary">
-                        Roster Jam Belajar
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        Konfigurasi struktur jam pembelajaran (JP), alokasi durasi menit, serta jadwal harian SMK Xaverius Palembang.
-                    </Typography>
-                </Box>
-                <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>
-                    <BaseButton
-                        variant="outlined"
-                        colorScheme="secondary"
-                        startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
-                        disabled={state.isLoading}
-                        onClick={handleExport}
-                        sx={(theme) => ({
-                            whiteSpace: 'nowrap',
-                            backgroundColor: theme.palette.mode === 'dark' ? '#18181b' : '#ffffff',
-                            borderColor: 'divider',
-                            color: 'text.primary',
-                            '&:hover': {
-                                backgroundColor: 'action.hover',
-                                borderColor: 'text.secondary',
-                            },
-                        })}
-                    >
-                        Export Format
-                    </BaseButton>
-                    <BaseButton
-                        variant="contained"
-                        colorScheme="primary"
-                        customColor="#4f46e5"
-                        startIcon={<CheckIcon fontSize="small" />}
-                        isLoading={state.isSaving}
-                        disabled={state.isLoading}
-                        onClick={handleSaveAll}
-                        sx={{ whiteSpace: 'nowrap' }}
-                    >
-                        Simpan Perubahan
-                    </BaseButton>
-                </Stack>
+            <Box sx={{ mb: 3 }}>
+                <Typography variant="h5" sx={{ fontWeight: 800 }} color="text.primary">
+                    Roster Jam Belajar
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    Konfigurasi struktur jam pembelajaran (JP), alokasi durasi menit, serta jadwal harian SMK Xaverius Palembang.
+                </Typography>
             </Box>
 
             {/* Content or Skeleton Loader */}
@@ -89,6 +45,55 @@ const DashboardRosterJam: React.FC = () => {
 
                     {/* Metric Summary Cards */}
                     <RosterSummary />
+
+                    {/* Action Bar right above Daily Schedule Cards */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: { xs: 'column', sm: 'row' },
+                            justifyContent: 'space-between',
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+                            gap: 1.5,
+                            mb: 2,
+                        }}
+                    >
+                        <Typography variant="subtitle1" sx={{ fontWeight: 800 }} color="text.primary">
+                            Jadwal Harian ({activeDays.length} Hari)
+                        </Typography>
+                        <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>
+                            <BaseButton
+                                variant="outlined"
+                                colorScheme="secondary"
+                                startIcon={<FileDownloadOutlinedIcon fontSize="small" />}
+                                disabled={state.isLoading}
+                                onClick={handleExport}
+                                sx={(theme) => ({
+                                    whiteSpace: 'nowrap',
+                                    backgroundColor: theme.palette.mode === 'dark' ? '#18181b' : '#ffffff',
+                                    borderColor: 'divider',
+                                    color: 'text.primary',
+                                    '&:hover': {
+                                        backgroundColor: 'action.hover',
+                                        borderColor: 'text.secondary',
+                                    },
+                                })}
+                            >
+                                Export Format
+                            </BaseButton>
+                            <BaseButton
+                                variant="contained"
+                                colorScheme="primary"
+                                customColor="#4f46e5"
+                                startIcon={<CheckIcon fontSize="small" />}
+                                isLoading={state.isSaving}
+                                disabled={state.isLoading}
+                                onClick={handleSaveAll}
+                                sx={{ whiteSpace: 'nowrap' }}
+                            >
+                                Simpan Perubahan
+                            </BaseButton>
+                        </Stack>
+                    </Box>
 
                     {/* Daily Schedule Grid */}
                     <Grid container spacing={2.5}>

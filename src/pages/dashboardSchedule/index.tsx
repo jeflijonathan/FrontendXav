@@ -9,7 +9,6 @@ import StudentScheduleView from './components/StudentScheduleView';
 import GuruPiketAndApprovalCard from './components/GuruPiketAndApprovalCard';
 import ClassListConflictDialog from './components/ClassListConflictDialog';
 import InputScheduleRequestDialog from './components/InputScheduleRequestDialog';
-import AutoGenerateScheduleDialog from './components/AutoGenerateScheduleDialog';
 import JpRecommendationModal from './components/JpRecommendationModal';
 import SchedulePrintDialog from './components/SchedulePrintDialog';
 import { useScheduleStore } from './store/useScheduleStore';
@@ -81,7 +80,6 @@ const DashboardSchedule: React.FC = () => {
             {/* Dialogs */}
             <ClassListConflictDialog />
             <InputScheduleRequestDialog />
-            <AutoGenerateScheduleDialog />
             <JpRecommendationModal />
             <SchedulePrintDialog />
         </Box>
