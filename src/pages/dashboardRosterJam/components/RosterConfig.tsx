@@ -59,17 +59,17 @@ const RosterConfig: React.FC = () => {
 
     return (
         <BaseCard sx={{ mb: 3 }}>
-            <Grid container spacing={2.5} sx={{ alignItems: 'flex-start' }}>
+            <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
                 {/* 1. Periode / Tahun Ajaran dari Table School Information */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <FormControl fullWidth size="small">
-                        <InputLabel id="periode-select-label">Periode Akademik (Info Sekolah)</InputLabel>
+                        <InputLabel id="periode-select-label">Periode Akademik</InputLabel>
                         <Select
                             labelId="periode-select-label"
                             value={state.selectedSchoolInfoId || (state.schoolInfoList[0]?.id_school_information || '')}
-                            label="Periode Akademik (Info Sekolah)"
+                            label="Periode Akademik"
                             onChange={(e) => selectPeriod(e.target.value)}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 2, height: 48 }}
                         >
                             {state.schoolInfoList.length > 0 ? (
                                 state.schoolInfoList.map((school) => (
@@ -91,81 +91,79 @@ const RosterConfig: React.FC = () => {
                             )}
                         </Select>
                     </FormControl>
-                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75, display: 'block', lineHeight: 1.35 }}>
                         Tersimpan spesifik per ID periode sekolah
                     </Typography>
                 </Grid>
 
                 {/* 2. Hari Kerja (Read-Only dari School Information) */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <Box
                         sx={{
                             border: '1px solid',
                             borderColor: 'divider',
                             backgroundColor: 'action.hover',
                             borderRadius: 2,
-                            p: 1,
-                            minHeight: 40,
+                            px: 1.5,
+                            height: 48,
                             display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'center',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 1,
                         }}
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                <SchoolIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
-                                <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
-                                    {state.hariKerja}
-                                </Typography>
-                            </Box>
-                            <Chip
-                                label="Terkunci"
-                                size="small"
-                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600 }}
-                            />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                            <SchoolIcon sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }} />
+                            <Typography variant="body2" noWrap sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
+                                {state.hariKerja}
+                            </Typography>
                         </Box>
+                        <Chip
+                            label="Terkunci"
+                            size="small"
+                            sx={{ height: 20, fontSize: '0.64rem', fontWeight: 600, flexShrink: 0 }}
+                        />
                     </Box>
-                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75, display: 'block', lineHeight: 1.35 }}>
                         Ditetapkan dari Tabel Informasi Sekolah
                     </Typography>
                 </Grid>
 
                 {/* 3. Durasi JP Standar (Read-Only dari School Information) */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <Box
                         sx={{
                             border: '1px solid',
                             borderColor: 'divider',
                             backgroundColor: 'action.hover',
                             borderRadius: 2,
-                            p: 1,
-                            minHeight: 40,
+                            px: 1.5,
+                            height: 48,
                             display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'center',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 1,
                         }}
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                                <AccessTimeIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
-                                <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
-                                    {state.jpDuration || 45} Menit / JP
-                                </Typography>
-                            </Box>
-                            <Chip
-                                label="Standar SMK"
-                                size="small"
-                                sx={{ height: 18, fontSize: '0.62rem', fontWeight: 600 }}
-                            />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                            <AccessTimeIcon sx={{ color: 'text.secondary', fontSize: 18, flexShrink: 0 }} />
+                            <Typography variant="body2" noWrap sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.82rem' }}>
+                                {state.jpDuration || 45} Menit / JP
+                            </Typography>
                         </Box>
+                        <Chip
+                            label="Standar SMK"
+                            size="small"
+                            sx={{ height: 20, fontSize: '0.64rem', fontWeight: 600, flexShrink: 0 }}
+                        />
                     </Box>
-                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75, display: 'block', lineHeight: 1.35 }}>
                         Regulasi standar Kemendikdasmen (Info Sekolah)
                     </Typography>
                 </Grid>
 
                 {/* 4. Status Sinkronisasi & Alokasi Pengurangan Jam Lainnya */}
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
                     <Box
                         sx={(theme) => ({
                             border: '1px solid',
@@ -176,45 +174,58 @@ const RosterConfig: React.FC = () => {
                                 ? (theme.palette.mode === 'dark' ? 'rgba(234, 88, 12, 0.14)' : '#fff7ed')
                                 : (theme.palette.mode === 'dark' ? 'rgba(22, 163, 74, 0.14)' : '#f0fdf4'),
                             borderRadius: 2,
-                            p: 1,
+                            px: 1.5,
+                            height: 48,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
+                            gap: 1,
                         })}
                     >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                             {isScheduleEmpty ? (
-                                <InfoOutlinedIcon sx={{ color: '#ea580c', fontSize: 18 }} />
+                                <InfoOutlinedIcon sx={{ color: '#ea580c', fontSize: 18, flexShrink: 0 }} />
                             ) : (
-                                <CheckCircleOutlinedIcon sx={{ color: '#16a34a', fontSize: 18 }} />
+                                <CheckCircleOutlinedIcon sx={{ color: '#16a34a', fontSize: 18, flexShrink: 0 }} />
                             )}
-                            <Box>
+                            <Box sx={{ minWidth: 0 }}>
                                 <Typography
                                     variant="body2"
+                                    noWrap
                                     fontWeight={700}
                                     color={isScheduleEmpty ? '#c2410c' : '#15803d'}
                                     sx={{ fontSize: '0.78rem', lineHeight: 1.2 }}
                                 >
                                     {isScheduleEmpty ? 'Jadwal Kosong' : 'Tersinkronisasi'}
                                 </Typography>
-                                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+                                <Typography variant="caption" noWrap sx={{ color: 'text.secondary', fontSize: '0.66rem', display: 'block', lineHeight: 1.2 }}>
                                     {isScheduleEmpty
                                         ? 'Belum dikonfigurasi'
-                                        : `Penyesuaian -${compressedReduction + totalNonKbmMinutes}m jam lainnya`}
+                                        : `Penyesuaian -${compressedReduction + totalNonKbmMinutes}m`}
                                 </Typography>
                             </Box>
                         </Box>
                         <Button
-                            variant="text"
+                            variant="outlined"
                             size="small"
                             onClick={toggleShowSabtu}
-                            sx={{ p: 0.5, minWidth: 'auto', fontSize: '0.72rem', fontWeight: 700 }}
+                            sx={{
+                                py: 0.25,
+                                px: 1,
+                                minWidth: 'auto',
+                                fontSize: '0.7rem',
+                                fontWeight: 700,
+                                textTransform: 'none',
+                                whiteSpace: 'nowrap',
+                                flexShrink: 0,
+                                borderRadius: 1.5,
+                            }}
                         >
                             {state.showSabtu ? '5 Hari' : '6 Hari'}
                         </Button>
                     </Box>
                     <Tooltip title="Sinkronisasi memperhitungkan alokasi waktu non-KBM (Upacara, Senam, Literasi, Istirahat) yang mengurangi durasi tatap muka reguler">
-                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block', cursor: 'help' }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75, display: 'block', cursor: 'help', lineHeight: 1.35 }}>
                             {state.showSabtu ? 'Tampil: Senin - Sabtu (6 Hari)' : 'Tampil: Senin - Jumat (5 Hari)'}
                         </Typography>
                     </Tooltip>

@@ -44,7 +44,7 @@ const DashboardRosterJam: React.FC = () => {
                         Konfigurasi struktur jam pembelajaran (JP), alokasi durasi menit, serta jadwal harian SMK Xaverius Palembang.
                     </Typography>
                 </Box>
-                <Stack sx={{ flexWrap: "wrap", direction: "row", alignItems: "center" }} spacing={1.5}>
+                <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 }}>
                     <BaseButton
                         variant="outlined"
                         colorScheme="secondary"
@@ -52,6 +52,7 @@ const DashboardRosterJam: React.FC = () => {
                         disabled={state.isLoading}
                         onClick={handleExport}
                         sx={(theme) => ({
+                            whiteSpace: 'nowrap',
                             backgroundColor: theme.palette.mode === 'dark' ? '#18181b' : '#ffffff',
                             borderColor: 'divider',
                             color: 'text.primary',
@@ -71,6 +72,7 @@ const DashboardRosterJam: React.FC = () => {
                         isLoading={state.isSaving}
                         disabled={state.isLoading}
                         onClick={handleSaveAll}
+                        sx={{ whiteSpace: 'nowrap' }}
                     >
                         Simpan Perubahan
                     </BaseButton>
