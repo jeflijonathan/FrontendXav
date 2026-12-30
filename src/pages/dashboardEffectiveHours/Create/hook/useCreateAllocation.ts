@@ -19,6 +19,19 @@ export const useCreateAllocation = () => {
 
         const selectedMajors = payload.id_majors;
 
+        // Validasi kesesuaian tingkat kelas dengan master mata pelajaran
+        const selectedSubject = state.subjectsList.find((s) => s.id === payload.id_subject);
+        const normKelas = (val?: string) =>
+          (val || "").trim().toUpperCase().replace(/KELAS/g, "").trim();
+        const subjKelas = normKelas(selectedSubject?.kelas);
+        const reqKelas = normKelas(payload.kelas);
+        if (subjKelas && reqKelas && subjKelas !== reqKelas) {
+          snackbar.error(
+            `${selectedSubject?.name || "Mata pelajaran ini"} dikhususkan untuk Kelas ${subjKelas}, tidak dapat dimasukkan ke Kelas ${reqKelas}.`
+          );
+          return;
+        }
+
         // Cek duplikat: subject yang sama + kelas yang sama
         const existing = state.data.find(
           (d) =>

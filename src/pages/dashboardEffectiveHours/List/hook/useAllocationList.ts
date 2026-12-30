@@ -247,6 +247,7 @@ export const useAllocationList = (): ReturnAllocationListHook => {
               id: s.id_subject || s.id,
               name: s.name,
               code: s.code_subject || "",
+              kelas: s.kelas || "",
               fase: s.fase || "E",
               majorName: s.major?.name || "",
             })),

@@ -23,16 +23,45 @@ const KELAS_OPTIONS = [
   { value: "XII", label: "Kelas XII (Fase F)" },
 ];
 
+const normalizeKelasValue = (val?: string | null): string => {
+  const raw = (val || "").trim().toUpperCase().replace(/KELAS/g, "").trim();
+  if (raw === "10" || raw === "X") return "X";
+  if (raw === "11" || raw === "XI") return "XI";
+  if (raw === "12" || raw === "XII") return "XII";
+  return raw;
+};
+
 export const CreateAllocationFormDialog: React.FC = () => {
   const {
     control,
     watch,
+    setValue,
     formState: { errors },
   } = useFormContext();
   const { state } = useDashboardEffectiveHoursStore();
 
+  const selectedKelas = normalizeKelasValue(watch("kelas") || "X");
+  const selectedSubjectId = watch("id_subject");
   const intraValue = Number(watch("Alokasi_Intrakurikuler") || 0);
   const kokuValue = Number(watch("Alokasi_Kokurikuler") || 0);
+
+  // Filter daftar mata pelajaran sesuai tingkat Kelas yang dipilih
+  const filteredSubjects = React.useMemo(() => {
+    return state.subjectsList.filter((s) => {
+      const subjKelas = normalizeKelasValue(s.kelas);
+      if (!subjKelas) return true; // Jika master mapel belum diset kelas, tetap tampil
+      return subjKelas === selectedKelas;
+    });
+  }, [state.subjectsList, selectedKelas]);
+
+  // Reset pilihan mapel jika user mengganti kelas dan mapel lama tidak cocok dengan kelas baru
+  React.useEffect(() => {
+    if (!selectedSubjectId) return;
+    const stillValid = filteredSubjects.some((s) => s.id === selectedSubjectId);
+    if (!stillValid) {
+      setValue("id_subject", "", { shouldValidate: false });
+    }
+  }, [selectedKelas, filteredSubjects, selectedSubjectId, setValue]);
 
   // Live auto-computed values
   const intraWeekly = calculateIntraWeekly(intraValue);
@@ -43,17 +72,44 @@ export const CreateAllocationFormDialog: React.FC = () => {
   return (
     <DialogBody>
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 1 }}>
-        {/* 1. Pilih Mata Pelajaran (dengan fitur pencarian) */}
+        {/* 1. Pilih Kelas terlebih dahulu (sebagai filter Mata Pelajaran) */}
+        <Controller
+          name="kelas"
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              select
+              label="Kelas (Filter Mata Pelajaran)"
+              fullWidth
+              size="small"
+              error={!!errors.kelas}
+              helperText={
+                (errors.kelas?.message as string) ||
+                `Menampilkan ${filteredSubjects.length} mata pelajaran khusus Kelas ${selectedKelas}`
+              }
+            >
+              {KELAS_OPTIONS.map((opt) => (
+                <MenuItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+        />
+
+        {/* 2. Pilih Mata Pelajaran (terfilter otomatis sesuai Kelas) */}
         <Controller
           name="id_subject"
           control={control}
           render={({ field }) => (
             <Autocomplete
-              options={state.subjectsList}
+              options={filteredSubjects}
+              noOptionsText={`Tidak ada mata pelajaran khusus Kelas ${selectedKelas}`}
               getOptionLabel={(option) =>
                 `${option.name}${option.code ? ` (${option.code})` : option.fase ? ` (Fase ${option.fase})` : ""}`
               }
-              value={state.subjectsList.find((s) => s.id === field.value) || null}
+              value={filteredSubjects.find((s) => s.id === field.value) || null}
               isOptionEqualToValue={(option, val) => option.id === val.id}
               onChange={(_, newValue) => {
                 field.onChange(newValue ? newValue.id : "");
@@ -61,8 +117,8 @@ export const CreateAllocationFormDialog: React.FC = () => {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  label="Mata Pelajaran"
-                  placeholder="Cari mata pelajaran..."
+                  label={`Mata Pelajaran (Kelas ${selectedKelas})`}
+                  placeholder={`Cari mata pelajaran Kelas ${selectedKelas}...`}
                   size="small"
                   fullWidth
                   error={!!errors.id_subject}
@@ -73,7 +129,7 @@ export const CreateAllocationFormDialog: React.FC = () => {
           )}
         />
 
-        {/* Jurusan / Major (Bisa Pilih > 1 atau kosongkan untuk Semua Jurusan) */}
+        {/* 3. Jurusan / Major */}
         <Controller
           name="id_majors"
           control={control}
@@ -110,32 +166,6 @@ export const CreateAllocationFormDialog: React.FC = () => {
                 />
               )}
             />
-          )}
-        />
-
-        {/* 2. Kelas (X, XI, XII) */}
-        <Controller
-          name="kelas"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              {...field}
-              select
-              label="Kelas"
-              fullWidth
-              size="small"
-              error={!!errors.kelas}
-              helperText={
-                (errors.kelas?.message as string) ||
-                "Pilih tingkat kelas untuk alokasi ini"
-              }
-            >
-              {KELAS_OPTIONS.map((opt) => (
-                <MenuItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </MenuItem>
-              ))}
-            </TextField>
           )}
         />
 

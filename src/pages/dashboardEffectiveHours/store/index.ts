@@ -45,7 +45,7 @@ export interface DashboardEffectiveHoursStateType {
   /** Daftar opsi kelas / rombel */
   classesList: Array<{ id: string; name: string; fase: string }>;
   /** Daftar opsi mata pelajaran */
-  subjectsList: Array<{ id: string; name: string; code: string; fase: string; majorName?: string }>;
+  subjectsList: Array<{ id: string; name: string; code: string; kelas?: string; fase: string; majorName?: string }>;
   /** Daftar jurusan (majors) */
   majorsList: MajorResponseModel[];
   /** Nama rombel aktif terpilih */

@@ -31,9 +31,13 @@ export default class EffectiveWeekService {
     async create(data: CreateEffectiveWeekRequest, callback: FetchCallback<EffectiveWeekResponseModel>) {
         try {
             const res = await this.service.POST<EffectiveWeekResponseModel>(this.basePath, data);
-            callback.onSuccess(res.data);
+            if (res.status === "SUCCESS" || res.status_code === 200 || res.status_code === 201) {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Gagal menyimpan alokasi", detail: res.details });
+            }
         } catch (err: any) {
-            callback.onError(err.message || "Failed to create effective week");
+            callback.onError({ message: err?.message || "Gagal menyimpan alokasi" });
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
@@ -41,9 +45,13 @@ export default class EffectiveWeekService {
     async update(id: string, data: UpdateEffectiveWeekRequest, callback: FetchCallback<EffectiveWeekResponseModel>) {
         try {
             const res = await this.service.PATCH<EffectiveWeekResponseModel>(`${this.basePath}/${id}`, data);
-            callback.onSuccess(res.data);
+            if (res.status === "SUCCESS" || res.status_code === 200) {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Gagal memperbarui alokasi", detail: res.details });
+            }
         } catch (err: any) {
-            callback.onError(err.message || "Failed to update effective week");
+            callback.onError({ message: err?.message || "Gagal memperbarui alokasi" });
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
@@ -51,9 +59,13 @@ export default class EffectiveWeekService {
     async delete(id: string, callback: FetchCallback<any>) {
         try {
             const res = await this.service.DELETE(`${this.basePath}/${id}`);
-            callback.onSuccess(res.data);
+            if (res.status === "SUCCESS" || res.status_code === 200) {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Gagal menghapus alokasi", detail: res.details });
+            }
         } catch (err: any) {
-            callback.onError(err.message || "Failed to delete effective week");
+            callback.onError({ message: err?.message || "Gagal menghapus alokasi" });
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
