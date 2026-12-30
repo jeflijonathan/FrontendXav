@@ -39,6 +39,7 @@ const TeachingAssignmentFields = () => {
     const selectedTeacherId = watch("id_teacher");
     const selectedSubjectId = watch("id_subject");
     const selectedSubjectIds = watch("id_subjects") || [];
+    const selectedClassIds = watch("id_classes") || [];
     const selectedPeriodId = watch("id_school_information");
 
     const selectedTeacher =
@@ -84,17 +85,106 @@ const TeachingAssignmentFields = () => {
         });
     }, [state.subjects, activeSelectedSubjectIds]);
 
-    // Calculate details for each selected subject (JP is auto from allocation, non-editable)
+    // Helper normalisasi tingkat kelas & kecocokan jurusan terhadap Alokasi Minggu Efektif
+    const classMatchesAlloc = (cls: any, alloc: any): boolean => {
+        const normGrade = (v?: string | null) => {
+            const raw = (v || "").trim().toUpperCase().replace(/KELAS/g, "").trim();
+            const first = raw.split(/\s+/)[0] || "";
+            if (first === "10" || first === "X") return "X";
+            if (first === "11" || first === "XI") return "XI";
+            if (first === "12" || first === "XII") return "XII";
+            return first;
+        };
+
+        const clsGrade = normGrade(cls.kelas || cls.name);
+        const allocGradeRaw = (alloc?.kelas || alloc?.subject?.kelas || "").trim().toUpperCase();
+        if (allocGradeRaw && allocGradeRaw !== "SEMUA") {
+            const allocGrade = normGrade(allocGradeRaw);
+            if (clsGrade && allocGrade && clsGrade !== allocGrade) return false;
+        }
+
+        // Cek kecocokan id_major / id_majors dari alokasi
+        const allocMajorIds: string[] = [];
+        if (Array.isArray(alloc?.id_majors)) {
+            alloc.id_majors.forEach((m: any) => {
+                if (m) allocMajorIds.push(String(m).trim());
+            });
+        }
+        if (allocMajorIds.length === 0 && alloc?.id_major) {
+            allocMajorIds.push(String(alloc.id_major).trim());
+        }
+
+        // Jika alokasi spesifik ke jurusan tertentu, kelas harus cocok jurusannya
+        if (allocMajorIds.length > 0) {
+            const clsMajorId = String(cls.id_major || cls.major?.id_major || cls.major?.id || "").trim();
+            if (clsMajorId && allocMajorIds.includes(clsMajorId)) return true;
+
+            // Fallback cek nama jurusan
+            const genericLabels = new Set(["GENERAL (ALL MAJORS)", "UMUM", "SEMUA", "ALL"]);
+            const allocMajorNames = (Array.isArray(alloc?.major_names) ? alloc.major_names : [])
+                .map((m: any) => String(m || "").trim().toUpperCase())
+                .filter((m: string) => m && !genericLabels.has(m));
+            const clsMajorName = String(cls.major?.name || "").trim().toUpperCase();
+            if (allocMajorNames.length > 0 && clsMajorName) {
+                return allocMajorNames.some(
+                    (am: string) => am === clsMajorName || am.includes(clsMajorName) || clsMajorName.includes(am)
+                );
+            }
+            return false;
+        }
+
+        return true;
+    };
+
+    // Filter daftar kelas sesuai Alokasi Minggu Efektif (tingkat & jurusan) dari mapel yang dipilih
+    const availableClasses = useMemo(() => {
+        const periodClasses = state.classes.filter(
+            (c) =>
+                !selectedPeriodId ||
+                !c.id_school_information ||
+                c.id_school_information === selectedPeriodId
+        );
+
+        if (activeSelectedSubjectIds.length === 0) return [];
+
+        const relevantAllocs = state.effectiveWeeks.filter(
+            (ew) =>
+                activeSelectedSubjectIds.includes(ew.id_subject) &&
+                (!selectedPeriodId ||
+                    !ew.id_school_information ||
+                    ew.id_school_information === selectedPeriodId)
+        );
+
+        if (relevantAllocs.length === 0) return periodClasses;
+
+        return periodClasses.filter((cls) =>
+            relevantAllocs.some((alloc) => classMatchesAlloc(cls, alloc))
+        );
+    }, [state.classes, state.effectiveWeeks, activeSelectedSubjectIds, selectedPeriodId]);
+
+    // Bersihkan pilihan kelas yang sudah tidak cocok saat mapel / periode berubah
+    useEffect(() => {
+        if (selectedClassIds.length === 0) return;
+        const validIds = new Set(availableClasses.map((c) => c.id_class));
+        const filtered = selectedClassIds.filter((id) => validIds.has(id));
+        if (filtered.length !== selectedClassIds.length) {
+            setValue("id_classes", filtered, { shouldValidate: true });
+            setValue("id_class", filtered[0] || "", { shouldValidate: true });
+        }
+    }, [availableClasses, selectedClassIds, setValue]);
+
+    // Calculate details for each selected subject (JP is auto from allocation, rounded to integer)
     const subjectJpDetails = useMemo(() => {
         return selectedSubjectsObjects.map((subject) => {
             const id = subject.id_subject || subject.id;
-            const jp = getSubjectJpFromEffectiveWeeks(
+            const rawJp = getSubjectJpFromEffectiveWeeks(
                 state.effectiveWeeks,
                 id,
                 selectedPeriodId
             );
+            const jp = Math.round(Number(rawJp) || 0);
 
-            // Cari kelas-kelas yang terdaftar untuk mapel ini di alokasi
+            // Cari kelas-kelas yang cocok untuk mapel ini
             const matchingAllocs = state.effectiveWeeks.filter(
                 (ew) =>
                     ew.id_subject === id &&
@@ -105,7 +195,9 @@ const TeachingAssignmentFields = () => {
 
             const registeredClasses = Array.from(
                 new Set(
-                    matchingAllocs.map((a) => a.rombel || `Kelas ${a.kelas || "X"}`).filter(Boolean)
+                    matchingAllocs
+                        .map((a) => `Kelas ${a.kelas || "X"}${a.major_name && !a.major_name.toLowerCase().includes("general") ? ` (${a.major_name})` : ""}`)
+                        .filter(Boolean)
                 )
             );
 
@@ -121,12 +213,13 @@ const TeachingAssignmentFields = () => {
     }, [selectedSubjectsObjects, state.effectiveWeeks, selectedPeriodId]);
 
     const totalJpSelected = useMemo(() => {
+        const classMultiplier = Math.max(1, selectedClassIds.length);
         const sum = subjectJpDetails.reduce((acc, curr) => acc + (Number(curr.jp) || 0), 0);
-        return Math.round(sum * 10) / 10;
-    }, [subjectJpDetails]);
+        return Math.round(sum * classMultiplier);
+    }, [subjectJpDetails, selectedClassIds.length]);
 
     // Total JP akumulasi guru setelah penugasan ini
-    const totalAccumulatedJp = Math.round((teacherCurrentTotalJp + totalJpSelected) * 10) / 10;
+    const totalAccumulatedJp = Math.round(teacherCurrentTotalJp + totalJpSelected);
 
     // Sync total JP ke form value jp_amount
     useEffect(() => {
@@ -263,6 +356,54 @@ const TeachingAssignmentFields = () => {
                                         (availableSubjects.length === 0
                                             ? "Belum ada mata pelajaran yang dialokasikan pada periode ini."
                                             : `Maksimal 4 mata pelajaran. Terpilih: ${selectedSubjectsObjects.length}/4 mapel.`)
+                                    }
+                                />
+                            )}
+                        />
+                    )}
+                />
+
+                {/* 3b. Pilih Kelas yang Diampu (terfilter otomatis sesuai Alokasi Minggu Efektif & Jurusan) */}
+                <Controller
+                    name="id_classes"
+                    control={control}
+                    render={({ field }) => (
+                        <Autocomplete
+                            multiple
+                            options={availableClasses}
+                            disabled={activeSelectedSubjectIds.length === 0}
+                            noOptionsText={
+                                activeSelectedSubjectIds.length === 0
+                                    ? "Pilih mata pelajaran terlebih dahulu"
+                                    : "Tidak ada kelas yang cocok dengan tingkat & jurusan alokasi mapel ini"
+                            }
+                            getOptionLabel={(option) =>
+                                `${option.name || option.kelas}${option.major?.name ? ` — ${option.major.name}` : ""}`
+                            }
+                            value={availableClasses.filter((c) =>
+                                (field.value || []).includes(c.id_class)
+                            )}
+                            isOptionEqualToValue={(option, val) => option.id_class === val.id_class}
+                            onChange={(_, newValues) => {
+                                const ids = newValues.map((c) => c.id_class);
+                                field.onChange(ids);
+                                setValue("id_class", ids[0] || "", { shouldValidate: true });
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Kelas yang Diampu (Sesuai Alokasi Minggu Efektif)"
+                                    placeholder={
+                                        activeSelectedSubjectIds.length === 0
+                                            ? "Pilih mata pelajaran dulu..."
+                                            : "Pilih 1 atau lebih kelas..."
+                                    }
+                                    size="small"
+                                    error={!!errors.id_classes || !!errors.id_class}
+                                    helperText={
+                                        activeSelectedSubjectIds.length === 0
+                                            ? "Daftar kelas otomatis difilter sesuai tingkat kelas & jurusan dari Alokasi Minggu Efektif."
+                                            : `Tersedia ${availableClasses.length} kelas yang cocok dengan alokasi mapel terpilih.`
                                     }
                                 />
                             )}

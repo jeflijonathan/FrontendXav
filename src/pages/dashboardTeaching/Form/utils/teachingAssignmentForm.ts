@@ -7,6 +7,7 @@ export interface TeachingAssignmentFormValues {
     id_subject: string;
     id_subjects?: string[];
     id_class: string;
+    id_classes?: string[];
     id_school_information: string;
     jp_amount: number;
     jp_amounts?: Record<string, number>;
@@ -18,6 +19,7 @@ export const TeachingAssignmentDefaultValues: TeachingAssignmentFormValues = {
     id_subject: "",
     id_subjects: [],
     id_class: "",
+    id_classes: [],
     id_school_information: "",
     jp_amount: 0,
     jp_amounts: {},
@@ -31,6 +33,7 @@ export const TeachingAssignmentValidations = zodResolver(
             id_subject: z.string().optional(),
             id_subjects: z.array(z.string()).max(4, { message: "Maksimal 4 mata pelajaran" }).optional(),
             id_class: z.string().optional(),
+            id_classes: z.array(z.string()).optional(),
             id_school_information: z.string().min(1, { message: "Periode wajib dipilih" }),
             jp_amount: z
                 .number({ message: "JP harus berupa angka" })
@@ -64,6 +67,7 @@ export const teachingAssignmentFromSeed = (
     id_subject: seed.subject.id_subject,
     id_subjects: [seed.subject.id_subject],
     id_class: seed.placement.id_class || "",
+    id_classes: seed.placement.id_class ? [seed.placement.id_class] : [],
     id_school_information: seed.placement.id_school_information || "",
     jp_amount: seed.subject.jp_amount ?? 0,
     status: seed.placement.status ?? true,

@@ -33,9 +33,24 @@ const useCreateTeachingAssignment = () => {
                 return;
             }
 
+            const selectedClassIds =
+                payload.id_classes && payload.id_classes.length > 0
+                    ? payload.id_classes
+                    : payload.id_class
+                    ? [payload.id_class]
+                    : [];
+
+            if (selectedClassIds.length === 0) {
+                setState((prev) => ({ ...prev, isSubmitting: false }));
+                setError("root.serverError", {
+                    type: "validation",
+                    message: "Minimal pilih 1 kelas yang diampu",
+                });
+                return;
+            }
+
             try {
                 const effectiveWeeksList = useDashboardTeachingStore.getState().state.effectiveWeeks;
-                const classesList = useDashboardTeachingStore.getState().state.classes;
 
                 for (const subId of subjectIds) {
                     const subJp = getSubjectJpFromEffectiveWeeks(
@@ -44,37 +59,7 @@ const useCreateTeachingAssignment = () => {
                         payload.id_school_information
                     );
 
-                    const matchingAllocs = effectiveWeeksList.filter(
-                        (ew) =>
-                            ew.id_subject === subId &&
-                            (!payload.id_school_information ||
-                                ew.id_school_information === payload.id_school_information)
-                    );
-
-                    const allocClassIds = Array.from(
-                        new Set(
-                            matchingAllocs
-                                .map((a) => a.id_class)
-                                .filter((c): c is string => Boolean(c))
-                        )
-                    );
-
-                    const targetClassIds =
-                        allocClassIds.length > 0
-                            ? allocClassIds
-                            : payload.id_class
-                            ? [payload.id_class]
-                            : [
-                                  classesList.find(
-                                      (c) =>
-                                          !payload.id_school_information ||
-                                          c.id_school_information === payload.id_school_information
-                                  )?.id_class ||
-                                      classesList[0]?.id_class ||
-                                      "",
-                              ];
-
-                    for (const cId of targetClassIds) {
+                    for (const cId of selectedClassIds) {
                         await new Promise<void>((resolve, reject) => {
                             service.create(
                                 {
