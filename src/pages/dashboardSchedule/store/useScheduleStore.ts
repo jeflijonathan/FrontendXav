@@ -2469,13 +2469,13 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                                 // Jika guru sudah terpakai di slot ini pada kelas lain, jangan bentrok
                                 if (slotTeacherOccupied[row.id].has(req.teacherCode)) return;
 
-                                // Cari kelas yang belum terisi di jam ini, belum tembus target mingguan, dan belum 4 JP hari ini
+                                // Cari kelas yang belum terisi di jam ini, belum tembus target mingguan, dan belum 3 JP hari ini
                                 const availableClass = candidateClasses.find((cn) => {
                                     const existingCell = row.classCells[cn];
                                     if (existingCell && existingCell.teacherCode) return false;
                                     const weeklyCount = classSubjectAssigned[cn][subjCode] || 0;
                                     const dailyCount = classSubjectDailyAssigned[cn]?.[row.day]?.[subjCode] || 0;
-                                    if (weeklyCount >= targetJp || dailyCount >= 4) return false;
+                                    if (weeklyCount >= targetJp || dailyCount >= 3) return false;
                                     // 1 Mapel = 1 Guru per Kelas
                                     const existingTeacher = classSubjectTeacher[cn]?.[subjCode];
                                     if (existingTeacher !== undefined && existingTeacher !== req.teacherCode) return false;
@@ -2495,6 +2495,8 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
             }
 
             // Step 2: Strict Zero-Conflict & Target JP Enforcement Allocation untuk KBM slots
+            // Aturan blok berdekatan: maksimal 3 JP berurutan per mapel per hari (misal 5 JP -> 3 JP di hari A + 2 JP di hari B)
+            const MAX_DAILY_JP_PER_SUBJECT = 3;
             const currentGuruPiket = get().guruPiket || [];
 
             generatedRows.forEach((row) => {
@@ -2502,6 +2504,11 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
 
                 const jpNum = Number(row.jp) || 1;
                 const isAfternoonSlot = jpNum >= 5;
+
+                // Cari baris KBM tepat sebelum jpNum pada hari yang sama (untuk cek kesinambungan blok)
+                const prevKbmRow = generatedRows.find(
+                    (r) => !r.specialActivity && r.day === row.day && Number(r.jp) === jpNum - 1
+                );
 
                 const shuffledClassNames = randomizeTeachers
                     ? [...classNames].sort(() => Math.random() - 0.5)
@@ -2511,12 +2518,38 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                     const existing = row.classCells[className];
                     if (existing && existing.teacherCode) return; // Slot ini sudah terisi
 
+                    const prevCell = prevKbmRow?.classCells[className];
+                    const prevTeacherCode = prevCell?.teacherCode ?? null;
+                    const prevSubjectCode = prevCell?.subjectCode ?? null;
+
+                    const isChainedWithPreviousJp = (t: TeacherCodeEntry): boolean => {
+                        if (!prevTeacherCode || prevTeacherCode !== t.code) return false;
+                        const subjCode = t.subjectCode || `SUBJ-${t.code}`;
+                        return !prevSubjectCode || prevSubjectCode === subjCode;
+                    };
+
+                    // Helper cek bentrok piket
+                    const isBusyPiket = (t: TeacherCodeEntry): boolean =>
+                        currentGuruPiket.some((p) => {
+                            if (p.hari !== row.day) return false;
+                            const matches =
+                                (p.teacherCode && p.teacherCode === t.code) ||
+                                (p.name &&
+                                    (p.name.toLowerCase().includes(t.name.toLowerCase()) ||
+                                        t.name.toLowerCase().includes(p.name.toLowerCase())));
+                            if (!matches) return false;
+                            return p.slots && p.slots.length > 0
+                                ? p.slots.includes(jpNum)
+                                : jpNum <= (Number(p.jumlahJp) || 4);
+                        });
+
                     // Filter kandidat guru:
                     // 1. Jurusan & tingkat kelas sesuai aturan Alokasi JP
                     // 2. Belum bentrok mengajar di kelas lain pada jam/slot yang sama
                     // 3. Tidak sedang bertugas piket (KBM 1 s/d jumlahJp piket)
-                    // 4. Batasan harian: MAKSIMAL 4 JP per hari untuk mapel ini di kelas ini
-                    // 5. Batasan mingguan: BELUM memenuhi kuota target JP (misal 4 JP per minggu)
+                    // 4. Batasan harian: MAKSIMAL 3 JP berdekatan per hari untuk mapel ini di kelas ini
+                    //    (jika mapel sudah muncul di hari ini, hanya boleh lanjut jika langsung berdekatan dengan JP sebelumnya)
+                    // 5. Batasan mingguan: BELUM memenuhi kuota target JP (misal 5 JP -> 3 JP hari A + 2 JP hari B)
                     const classObj = currentClasses.find((c) => c.name === className);
 
                     const eligibleCandidates = currentTeachers.filter((t) => {
@@ -2531,79 +2564,47 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                         if (slotTeacherOccupied[row.id].has(t.code)) return false;
 
                         // 3. Cek bentrok tugas piket
-                        const isPiketBusy = currentGuruPiket.some((p) => {
-                            if (p.hari !== row.day) return false;
-                            const matches =
-                                (p.teacherCode && p.teacherCode === t.code) ||
-                                (p.name &&
-                                    (p.name.toLowerCase().includes(t.name.toLowerCase()) ||
-                                        t.name.toLowerCase().includes(p.name.toLowerCase())));
-                            if (!matches) return false;
-                            return p.slots && p.slots.length > 0
-                                ? p.slots.includes(jpNum)
-                                : jpNum <= (Number(p.jumlahJp) || 4);
-                        });
-                        if (isPiketBusy) return false;
+                        if (isBusyPiket(t)) return false;
 
-                        // 4. Batasan harian: maksimal 4 JP per hari
+                        // 4. Batasan harian: maksimal 3 JP per hari & harus berdekatan (tidak terpecah di hari yang sama)
                         const dailyCount = classSubjectDailyAssigned[className]?.[row.day]?.[subjCode] || 0;
-                        if (dailyCount >= 4) return false;
+                        if (dailyCount >= MAX_DAILY_JP_PER_SUBJECT) return false;
+                        if (dailyCount > 0 && !isChainedWithPreviousJp(t)) return false;
 
                         // 5. Cek pemenuhan target JP mingguan (TIDAK BOLEH LEBIH dari targetJp)
                         const targetJp = getSubjectTargetJp(t, subjCode);
                         const assignedJpInThisClass = classSubjectAssigned[className][subjCode] || 0;
-
                         if (assignedJpInThisClass >= targetJp) return false;
 
                         // 6. Validasi 1 Mapel = 1 Guru per Kelas
-                        // Jika mapel ini sudah diajar guru lain di kelas ini, tolak
                         const existingTeacher = classSubjectTeacher[className]?.[subjCode];
                         if (existingTeacher !== undefined && existingTeacher !== t.code) return false;
 
                         return true;
                     });
 
-                    // Urutkan prioritas:
-                    // - Rekomendasi slot request pengajar
-                    // - Kesinambungan jam (chaining 2-4 JP berurutan)
-                    // - Siang prioritaskan kejuruan, pagi prioritaskan umum
-                    // - Keseimbangan beban jam mengajar guru
                     let candidatePool = [...eligibleCandidates];
 
                     if (candidatePool.length === 0) {
-                        // Jika semua mapel di kelas ini sudah mencapai target JP, cari guru yang jurusannya cocok
-                        // dan tidak bentrok (sebagai rekomendasi pengisi slot sisa) dengan tetap taat batas 4 JP/hari
-                        const nonConflictTeachers = currentTeachers.filter((t) => {
+                        // Fallback jika semua mapel di kelas ini sudah mencapai target JP:
+                        // tetap taat batas maksimal 3 JP berdekatan per hari & bebas bentrok
+                        candidatePool = currentTeachers.filter((t) => {
                             const subjCode = t.subjectCode || `SUBJ-${t.code}`;
                             if (classObj && !isTeacherEligibleForClass(t, classObj, effectiveAllocations, subjCode)) {
                                 return false;
                             }
                             if (slotTeacherOccupied[row.id].has(t.code)) return false;
+                            if (isBusyPiket(t)) return false;
+
                             const dailyCount = classSubjectDailyAssigned[className]?.[row.day]?.[subjCode] || 0;
-                            if (dailyCount >= 4) return false;
+                            if (dailyCount >= MAX_DAILY_JP_PER_SUBJECT) return false;
+                            if (dailyCount > 0 && !isChainedWithPreviousJp(t)) return false;
 
-                            const isPiketBusy = currentGuruPiket.some((p) => {
-                                if (p.hari !== row.day) return false;
-                                const matches =
-                                    (p.teacherCode && p.teacherCode === t.code) ||
-                                    (p.name &&
-                                        (p.name.toLowerCase().includes(t.name.toLowerCase()) ||
-                                            t.name.toLowerCase().includes(p.name.toLowerCase())));
-                                if (!matches) return false;
-                                return p.slots && p.slots.length > 0
-                                    ? p.slots.includes(jpNum)
-                                    : jpNum <= (Number(p.jumlahJp) || 4);
-                            });
-                            if (isPiketBusy) return false;
-
-                            // Validasi 1 Mapel = 1 Guru per Kelas (fallback pool)
                             const existingTeacher = classSubjectTeacher[className]?.[subjCode];
                             if (existingTeacher !== undefined && existingTeacher !== t.code) return false;
 
                             return true;
                         });
-
-                        candidatePool = nonConflictTeachers;
                     }
 
                     if (candidatePool.length > 0) {
@@ -2624,55 +2625,45 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                             });
                         };
 
-                        // Prioritaskan kesinambungan jam pelajaran di kelas ini (blok 2-4 JP berurutan)
-                        const isChainedWithPreviousJp = (t: TeacherCodeEntry): boolean => {
-                            const prevRow = generatedRows.find(
-                                (r) => r.day === row.day && Number(r.jp) === jpNum - 1
-                            );
-                            return prevRow?.classCells[className]?.teacherCode === t.code;
-                        };
-
-                        candidatePool.sort((a, b) => {
-                            const reqA = isRequested(a) ? 1 : 0;
-                            const reqB = isRequested(b) ? 1 : 0;
-                            if (reqB !== reqA) return reqB - reqA;
-
-                            const chainA = isChainedWithPreviousJp(a) ? 1 : 0;
-                            const chainB = isChainedWithPreviousJp(b) ? 1 : 0;
-                            if (chainB !== chainA) return chainB - chainA;
-
-                            return 0;
+                        // Pre-compute skor acak per kandidat agar urutan stabil dalam 1 comparator
+                        const randomScores = new Map<number, number>();
+                        candidatePool.forEach((t) => {
+                            randomScores.set(t.code, randomizeTeachers ? Math.random() : 0);
                         });
 
-                        if (randomizeTeachers) {
-                            candidatePool.sort((a, b) => {
-                                if (isRequested(a) || isRequested(b)) return 0;
-                                if (isChainedWithPreviousJp(a) || isChainedWithPreviousJp(b)) return 0;
-                                return Math.random() - 0.5;
-                            });
-                        }
+                        // Satu comparator terpadu agar prioritas blok berdekatan (maks 3 JP) TIDAK pernah tertimpa
+                        candidatePool.sort((a, b) => {
+                            // 1. Request jadwal pengajar
+                            const reqDiff = (isRequested(b) ? 1 : 0) - (isRequested(a) ? 1 : 0);
+                            if (reqDiff !== 0) return reqDiff;
 
-                        if (balanceDistribution) {
-                            candidatePool.sort((a, b) => {
-                                if (isRequested(a) || isRequested(b)) return 0;
+                            // 2. WAJIB lanjutkan blok mapel sebelumnya (membentuk blok 2-3 JP berurutan)
+                            const chainDiff = (isChainedWithPreviousJp(b) ? 1 : 0) - (isChainedWithPreviousJp(a) ? 1 : 0);
+                            if (chainDiff !== 0) return chainDiff;
+
+                            // 3. Saat memulai blok baru, prioritaskan mapel dengan sisa target JP lebih banyak
+                            const remA = getSubjectTargetJp(a, a.subjectCode || `SUBJ-${a.code}`) - (classSubjectAssigned[className][a.subjectCode || `SUBJ-${a.code}`] || 0);
+                            const remB = getSubjectTargetJp(b, b.subjectCode || `SUBJ-${b.code}`) - (classSubjectAssigned[className][b.subjectCode || `SUBJ-${b.code}`] || 0);
+                            const multiA = remA >= 2 ? 1 : 0;
+                            const multiB = remB >= 2 ? 1 : 0;
+                            if (multiB !== multiA) return multiB - multiA;
+
+                            // 4. Preferensi pagi (umum) / siang (kejuruan)
+                            const prefA = isAfternoonSlot ? (a.category === 'KEJURUAN' ? 1 : 0) : (a.category === 'UMUM' ? 1 : 0);
+                            const prefB = isAfternoonSlot ? (b.category === 'KEJURUAN' ? 1 : 0) : (b.category === 'UMUM' ? 1 : 0);
+                            if (prefB !== prefA) return prefB - prefA;
+
+                            // 5. Keseimbangan jam guru + variasi acak saat Shuffle
+                            if (randomizeTeachers) {
+                                return (randomScores.get(b.code) || 0) - (randomScores.get(a.code) || 0);
+                            }
+                            if (balanceDistribution) {
                                 const diffA = (a.targetJp || 24) - (teacherAssignedHours[a.code] || 0);
                                 const diffB = (b.targetJp || 24) - (teacherAssignedHours[b.code] || 0);
                                 return diffB - diffA;
-                            });
-                        }
-
-                        // Preferensi jam: kejuruan di jam siang, umum di jam pagi
-                        if (isAfternoonSlot) {
-                            candidatePool.sort((a, b) => {
-                                if (isRequested(a) || isRequested(b)) return 0;
-                                return (b.category === 'KEJURUAN' ? 1 : 0) - (a.category === 'KEJURUAN' ? 1 : 0);
-                            });
-                        } else {
-                            candidatePool.sort((a, b) => {
-                                if (isRequested(a) || isRequested(b)) return 0;
-                                return (b.category === 'UMUM' ? 1 : 0) - (a.category === 'UMUM' ? 1 : 0);
-                            });
-                        }
+                            }
+                            return 0;
+                        });
 
                         const chosenTeacher = candidatePool[0];
                         if (chosenTeacher) {
