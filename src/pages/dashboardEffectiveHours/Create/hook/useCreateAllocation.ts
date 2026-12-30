@@ -32,19 +32,27 @@ export const useCreateAllocation = () => {
           return;
         }
 
-        // Cek duplikat: subject yang sama + kelas yang sama
-        const existing = state.data.find(
-          (d) =>
-            d.id_subject === payload.id_subject &&
-            (d.kelas || "").toUpperCase().trim() === (payload.kelas || "").toUpperCase().trim()
-        );
+        // Cek duplikat: hanya blokir jika (mapel sama + kelas sama + ada jurusan yang sama/bentrok)
+        const selectedMajorSet = new Set(selectedMajors.map((m) => String(m).trim()));
+        const existing = state.data.find((d) => {
+          if (d.id_subject !== payload.id_subject) return false;
+          if (normKelas(d.kelas) !== reqKelas) return false;
+          const existingMajors =
+            Array.isArray(d.id_majors) && d.id_majors.length > 0
+              ? d.id_majors.map((m) => String(m).trim())
+              : d.id_major
+              ? [String(d.id_major).trim()]
+              : [];
+          if (existingMajors.length === 0 && selectedMajorSet.size === 0) return true;
+          return existingMajors.some((m) => selectedMajorSet.has(m));
+        });
 
         if (existing) {
           const subjectName =
             state.subjectsList.find((s) => s.id === payload.id_subject)?.name ||
             "Mata pelajaran ini";
           snackbar.error(
-            `${subjectName} di Kelas ${payload.kelas} sudah ada dalam alokasi. Gunakan tabel untuk mengubah alokasinya.`
+            `${subjectName} di Kelas ${payload.kelas} untuk jurusan yang dipilih sudah ada dalam alokasi. Gunakan tabel untuk mengubah alokasinya.`
           );
           return;
         }
