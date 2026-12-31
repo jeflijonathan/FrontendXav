@@ -293,21 +293,33 @@ const JadwalWaliKelasPage: React.FC = () => {
             <Paper
                 elevation={0}
                 sx={{
-                    p: 2.5,
+                    p: { xs: 2, sm: 2.5 },
                     mb: 3,
                     borderRadius: 3,
                     border: "1px solid",
                     borderColor: "divider",
                 }}
             >
-                <Stack
-                    direction={{ xs: "column", md: "row" }}
-                    spacing={2}
-                    alignItems={{ xs: "stretch", md: "center" }}
-                    justifyContent="space-between"
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                    }}
                 >
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={2} flexWrap="wrap" flex={1}>
-                        <FormControl size="small" sx={{ minWidth: 200 }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            gap: 1.5,
+                            flex: "1 1 auto",
+                            minWidth: 0,
+                        }}
+                    >
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 180 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                             <InputLabel>Tahun Ajaran</InputLabel>
                             <Select
                                 label="Tahun Ajaran"
@@ -323,7 +335,7 @@ const JadwalWaliKelasPage: React.FC = () => {
                         </FormControl>
 
                         {isKurikulum && (
-                            <FormControl size="small" sx={{ minWidth: 220 }}>
+                            <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 195 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                                 <InputLabel>Wali Kelas</InputLabel>
                                 <Select
                                     label="Wali Kelas"
@@ -340,7 +352,7 @@ const JadwalWaliKelasPage: React.FC = () => {
                             </FormControl>
                         )}
 
-                        <FormControl size="small" sx={{ minWidth: 240 }}>
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 215 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                             <InputLabel>Kelas</InputLabel>
                             <Select
                                 label="Kelas"
@@ -356,7 +368,7 @@ const JadwalWaliKelasPage: React.FC = () => {
                             </Select>
                         </FormControl>
 
-                        <FormControl size="small" sx={{ minWidth: 160 }}>
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 145 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                             <InputLabel>Semester</InputLabel>
                             <Select
                                 label="Semester"
@@ -367,7 +379,7 @@ const JadwalWaliKelasPage: React.FC = () => {
                                 <MenuItem value="2 (Genap)">2 (Genap)</MenuItem>
                             </Select>
                         </FormControl>
-                    </Stack>
+                    </Box>
 
                     <Button
                         variant="contained"
@@ -381,11 +393,20 @@ const JadwalWaliKelasPage: React.FC = () => {
                         }
                         disabled={isDownloading || isLoadingDatabase || !selectedClassName}
                         onClick={handleDownloadPdf}
-                        sx={{ borderRadius: 2, textTransform: "none", fontWeight: 600, px: 3, py: 1 }}
+                        sx={{
+                            borderRadius: 2,
+                            textTransform: "none",
+                            fontWeight: 700,
+                            height: 40,
+                            px: 2.5,
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            width: { xs: "100%", sm: "auto" },
+                        }}
                     >
-                        {isDownloading ? "Mengunduh PDF..." : "Download Jadwal Wali Kelas (PDF)"}
+                        {isDownloading ? "Mengunduh..." : "Unduh PDF"}
                     </Button>
-                </Stack>
+                </Box>
             </Paper>
 
             {selectedClassName && (

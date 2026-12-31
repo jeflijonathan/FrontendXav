@@ -18,16 +18,15 @@ export const calculateTeacherTotalJp = (
     subjects: TeachingSubjectRowModel[] = []
 ): number => {
     const total = subjects.reduce((sum, subj) => sum + (Number(subj.jp_amount) || 0), 0);
-    return Math.round(total * 10) / 10;
+    return Math.round(total);
 };
 
 /**
- * Format angka JP ke format tampilan (e.g. 3 -> "3 JP", 1.5 -> "1,5 JP").
+ * Format angka JP ke format tampilan bilangan bulat (e.g. 3 -> "3 JP").
  */
 export const formatJpLabel = (jp: number | undefined | null): string => {
     if (jp === undefined || jp === null || isNaN(jp)) return "0 JP";
-    const formatted = jp.toString().replace(".", ",");
-    return `${formatted} JP`;
+    return `${Math.round(jp)} JP`;
 };
 
 /**
@@ -97,7 +96,7 @@ export const getSubjectJpFromEffectiveWeeks = (
         (match.Alokasi_Intrakurikuler || 0) + (match.Alokasi_Kokurikuler || 0);
     if (!totalYearly) return 0;
     const weekly = totalYearly / 36;
-    return Math.round(weekly * 10) / 10;
+    return Math.ceil(Math.round(weekly * 10000) / 10000);
 };
 
 /**
@@ -160,7 +159,7 @@ export const calculateSelectedSubjectsTotalJp = (
     });
     return {
         details,
-        totalJp: Math.round(total * 10) / 10,
+        totalJp: Math.round(total),
     };
 };
 

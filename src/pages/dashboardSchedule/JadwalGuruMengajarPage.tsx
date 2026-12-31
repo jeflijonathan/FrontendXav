@@ -212,14 +212,26 @@ const JadwalGuruMengajarPage: React.FC = () => {
 
             {/* Toolbar Filter & Download */}
             <Paper variant="outlined" sx={{ p: 2, mb: 2.5, borderRadius: 2.5 }}>
-                <Stack
-                    direction={{ xs: "column", md: "row" }}
-                    spacing={1.5}
-                    alignItems={{ xs: "stretch", md: "center" }}
-                    justifyContent="space-between"
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                    }}
                 >
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ flex: 1 }}>
-                        <FormControl size="small" sx={{ minWidth: 190 }}>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            gap: 1.5,
+                            flex: "1 1 auto",
+                            minWidth: 0,
+                        }}
+                    >
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 185 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                             <InputLabel>Tahun Ajaran</InputLabel>
                             <Select
                                 value={selectedSchoolInfoId || ""}
@@ -234,7 +246,7 @@ const JadwalGuruMengajarPage: React.FC = () => {
                             </Select>
                         </FormControl>
 
-                        <FormControl size="small" sx={{ minWidth: 240 }} disabled={isTeacherOnly}>
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 220 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }} disabled={isTeacherOnly}>
                             <InputLabel>Nama Guru</InputLabel>
                             <Select
                                 value={selectedTeacherCode}
@@ -249,7 +261,7 @@ const JadwalGuruMengajarPage: React.FC = () => {
                             </Select>
                         </FormControl>
 
-                        <FormControl size="small" sx={{ minWidth: 150 }}>
+                        <FormControl size="small" sx={{ minWidth: { xs: "100%", sm: 145 }, flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
                             <InputLabel>Semester</InputLabel>
                             <Select
                                 value={semester}
@@ -260,7 +272,7 @@ const JadwalGuruMengajarPage: React.FC = () => {
                                 <MenuItem value="2 (Genap)">2 (Genap)</MenuItem>
                             </Select>
                         </FormControl>
-                    </Stack>
+                    </Box>
 
                     <Button
                         variant="contained"
@@ -269,17 +281,19 @@ const JadwalGuruMengajarPage: React.FC = () => {
                         startIcon={isDownloading ? <CircularProgress size={16} color="inherit" /> : <DownloadIcon />}
                         onClick={handleDownloadPdf}
                         sx={{
-                            borderRadius: "8px",
+                            borderRadius: 2,
                             textTransform: "none",
                             fontWeight: 700,
                             height: 40,
                             px: 2.5,
                             whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            width: { xs: "100%", sm: "auto" },
                         }}
                     >
-                        {isDownloading ? "Mengunduh..." : "Download Jadwal Mengajar (PDF)"}
+                        {isDownloading ? "Mengunduh..." : "Unduh PDF"}
                     </Button>
-                </Stack>
+                </Box>
             </Paper>
 
             {selectedTeacherCode !== "" && (

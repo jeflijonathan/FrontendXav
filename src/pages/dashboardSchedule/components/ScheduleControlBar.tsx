@@ -454,22 +454,29 @@ const ScheduleControlBar: React.FC = () => {
                 </Grid>
             </Grid>
 
-            {/* Baris 3: Tahun Ajaran, Cetak, Simpan Jadwal, Generate Jadwal Acak, Kosongkan Slot */}
+            {/* Baris 3: Tahun Ajaran, Semester, Salin Jadwal + Tombol Aksi */}
             <Box
                 sx={{
                     mt: 1.75,
                     pt: 1.75,
                     borderTop: isDark ? '1px solid #27272a' : '1px solid #f1f5f9',
                     display: 'flex',
-                    flexDirection: { xs: 'column', md: 'row' },
-                    alignItems: { xs: 'stretch', md: 'center' },
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 1.5,
                 }}
             >
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25} sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 1.25,
+                    }}
+                >
                     {schoolInformations.length > 0 && (
-                        <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 210 } }}>
+                        <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 195 } }}>
                             <InputLabel id="control-school-info-label">Tahun Ajaran</InputLabel>
                             <Select
                                 labelId="control-school-info-label"
@@ -487,7 +494,7 @@ const ScheduleControlBar: React.FC = () => {
                         </FormControl>
                     )}
 
-                    <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 165 } }}>
+                    <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 155 } }}>
                         <InputLabel id="control-semester-label">Semester</InputLabel>
                         <Select
                             labelId="control-semester-label"
@@ -526,18 +533,15 @@ const ScheduleControlBar: React.FC = () => {
                                     '&:hover': { bgcolor: isDark ? '#27272a' : '#f8fafc' },
                                 }}
                             >
-                                {selectedSemester === 'Genap'
-                                    ? 'Salin Jadwal Ganjil'
-                                    : 'Salin Jadwal Genap'}
+                                {selectedSemester === 'Genap' ? 'Salin Ganjil' : 'Salin Genap'}
                             </Button>
                         </Tooltip>
                     )}
-                </Stack>
+                </Box>
 
-                <Stack
-                    direction="row"
-                    spacing={1}
+                <Box
                     sx={{
+                        display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
                         justifyContent: { xs: 'flex-start', md: 'flex-end' },
@@ -562,7 +566,7 @@ const ScheduleControlBar: React.FC = () => {
                                 '&:hover': { bgcolor: isDark ? '#27272a' : '#f8fafc' },
                             }}
                         >
-                            {isExportingPdf ? 'Mengunduh...' : 'Cetak / Ekspor'}
+                            {isExportingPdf ? 'Mengunduh...' : 'Cetak'}
                         </Button>
                     ) : isScheduleApproved ? (
                         <Button
@@ -623,7 +627,7 @@ const ScheduleControlBar: React.FC = () => {
                                     '&:hover': { bgcolor: '#4338ca' },
                                 }}
                             >
-                                {isSaving ? 'Menyimpan...' : 'Simpan Jadwal'}
+                                {isSaving ? 'Menyimpan...' : 'Simpan'}
                             </Button>
 
                             <Tooltip title="Lihat daftar lengkap kelas yang kebagian mata pelajaran dan pembagian JP hariannya">
@@ -647,7 +651,7 @@ const ScheduleControlBar: React.FC = () => {
                                         },
                                     }}
                                 >
-                                    Info Mapel Kelas
+                                    Info Mapel
                                 </Button>
                             </Tooltip>
 
@@ -671,7 +675,7 @@ const ScheduleControlBar: React.FC = () => {
                                             '&:hover': { bgcolor: '#0369a1' },
                                         }}
                                     >
-                                        {isShuffling ? 'Mengacak KBM...' : 'Shuffle Jadwal KBM'}
+                                        {isShuffling ? 'Mengacak...' : 'Shuffle KBM'}
                                     </Button>
                                 </span>
                             </Tooltip>
@@ -703,13 +707,13 @@ const ScheduleControlBar: React.FC = () => {
                                             },
                                         }}
                                     >
-                                        Kosongkan Slot
+                                        Kosongkan
                                     </Button>
                                 </span>
                             </Tooltip>
                         </>
                     )}
-                </Stack>
+                </Box>
             </Box>
 
             {/* Dialog Konfirmasi Kosongkan Slot Jadwal */}

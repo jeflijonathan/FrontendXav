@@ -144,14 +144,18 @@ export const calculateKokuWeekly = (
 };
 
 /**
- * Formula 3: TOTAL BEBAN MINGGUAN
- * Total/Mgg = Intra/Mgg + Koku/Mgg
+ * Formula 3: TOTAL BEBAN MINGGUAN (SLOT JP BULAT)
+ * Total/Mgg = Math.ceil(Intra/Mgg + Koku/Mgg)
+ * Slot jam pelajaran sekolah selalu bilangan bulat (tidak ada pecahan seperti 3,5 JP)
+ * dan dibulatkan ke atas agar proyeksi JP riil selalu memenuhi target minimal kurikulum.
  */
 export const calculateTotalWeekly = (
   intraWeekly: number,
   kokuWeekly: number
 ): number => {
-  return roundToDecimal(intraWeekly + kokuWeekly, 1);
+  const raw = roundToDecimal(intraWeekly + kokuWeekly, 4);
+  if (raw <= 0) return 0;
+  return Math.ceil(raw);
 };
 
 /**
