@@ -7,6 +7,30 @@ interface AttendanceResultModalProps {
   onClose: () => void;
 }
 
+const maskName = (name?: string | null): string => {
+  if (!name || name === "-") return "-";
+  if (name.includes("*")) return name;
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((p) => {
+      if (p.length <= 1) return "*";
+      if (p.length === 2) return `${p[0]}*`;
+      return `${p.slice(0, 2)}${"*".repeat(p.length - 2)}`;
+    })
+    .join(" ");
+};
+
+const maskNisn = (nisn?: string | null): string => {
+  if (!nisn || nisn === "-") return "-";
+  if (nisn.includes("*")) return nisn;
+  const val = nisn.trim();
+  if (val.length >= 6) {
+    return `${val.slice(0, 3)}${"*".repeat(Math.max(val.length - 6, 3))}${val.slice(-3)}`;
+  }
+  return `${val.slice(0, 2)}${"*".repeat(Math.max(val.length - 2, 2))}`;
+};
+
 const AttendanceResultModal: React.FC<AttendanceResultModalProps> = ({ result, onClose }) => {
   const navigate = useNavigate();
 
@@ -88,11 +112,11 @@ const AttendanceResultModal: React.FC<AttendanceResultModalProps> = ({ result, o
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#f8f9ff] dark:bg-[#132540] border border-[#c4c6cf]/60 dark:border-[#2e486c] p-4">
             <div>
               <div className="text-[18px] font-bold text-[#001631] dark:text-white">
-                {result.student.name}
+                {maskName(result.student.name)}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#43474e] dark:text-[#aec8f3]">
                 <span>Kelas: <strong className="text-[#001631] dark:text-white">{result.student.class_name}</strong></span>
-                <span>NISN: <strong className="text-[#001631] dark:text-white">{result.student.nisn}</strong></span>
+                <span>NISN: <strong className="text-[#001631] dark:text-white">{maskNisn(result.student.nisn)}</strong></span>
                 {result.student.nik_masked && (
                   <span>NIK: <strong className="text-[#001631] dark:text-white">{result.student.nik_masked}</strong></span>
                 )}
