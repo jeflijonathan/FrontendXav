@@ -21,6 +21,7 @@ import {
     formatJpLabel,
     calculateTeacherTotalJp,
 } from "../utils/teachingBusinessLogic";
+import { resolveFilterPeriodId } from "../List/utils/teachingHelper";
 import type { TeachingAssignmentFormValues } from "./utils/teachingAssignmentForm";
 
 const TeachingAssignmentFields = () => {
@@ -41,6 +42,21 @@ const TeachingAssignmentFields = () => {
     const selectedSubjectIds = watch("id_subjects") || [];
     const selectedClassIds = watch("id_classes") || [];
     const selectedPeriodId = watch("id_school_information");
+
+    // Pastikan Periode tidak pernah kosong/null: ikuti filter luar, atau periode aktif, atau periode terbaru
+    useEffect(() => {
+        if (selectedPeriodId || state.schoolInformations.length === 0) return;
+        const activePeriod =
+            state.schoolInformations.find((school) => school.status) ||
+            state.schoolInformations[0];
+        const fallbackPeriodId =
+            resolveFilterPeriodId(state.filters.periode, state.schoolInformations) ||
+            activePeriod?.id_school_information ||
+            "";
+        if (fallbackPeriodId) {
+            setValue("id_school_information", fallbackPeriodId, { shouldValidate: true });
+        }
+    }, [selectedPeriodId, state.filters.periode, state.schoolInformations, setValue]);
 
     const selectedTeacher =
         state.employees.find((employee) => employee.id === selectedTeacherId) || null;

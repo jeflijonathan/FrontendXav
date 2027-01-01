@@ -44,7 +44,12 @@ export const resolveFilterPeriodId = (
     schoolInformations: Array<{ id_school_information: string; periode: string | null }>
 ): string => {
     if (!periode) return "";
+    const norm = periode.trim().toLowerCase();
     return (
-        schoolInformations.find((item) => item.periode === periode)?.id_school_information || ""
+        schoolInformations.find(
+            (item) =>
+                item.id_school_information === periode ||
+                (item.periode || "").trim().toLowerCase() === norm
+        )?.id_school_information || ""
     );
 };
