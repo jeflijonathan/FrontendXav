@@ -36,7 +36,6 @@ export const useLoginOrangTua = () => {
         setUser(res.user);
         setActiveRole("orang_tua");
         setIsRoleModalOpen(false);
-        enqueueSnackbar("Login orang tua berhasil!", { variant: "success" });
 
         const from = (location.state as any)?.from?.pathname || "/dashboard";
         navigate(from, { replace: true });

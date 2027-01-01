@@ -40,10 +40,6 @@ export const useLoginPegawai = () => {
         setActiveRole(null);
         setLoginSuccess(res.user);
 
-        enqueueSnackbar("Login berhasil! Silakan pilih role untuk melanjutkan.", {
-          variant: "success",
-        });
-
         // Arahkan ke dashboard — ProtectedRoute akan memunculkan dialog pilih role
         // karena activeRole masih null (mandatory role selection)
         const from = (location.state as any)?.from?.pathname || "/dashboard";

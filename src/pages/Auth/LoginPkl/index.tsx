@@ -37,7 +37,6 @@ export const LoginPkl: React.FC = () => {
           setUser(res.user);
           setActiveRole("pembimbing_iduka");
           setIsRoleModalOpen(false);
-          enqueueSnackbar("Login Pembimbing PKL / IDUKA berhasil!", { variant: "success" });
 
           const from = (location.state as any)?.from?.pathname || "/dashboard";
           navigate(from, { replace: true });

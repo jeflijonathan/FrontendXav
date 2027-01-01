@@ -36,9 +36,6 @@ export const useLoginSiswa = () => {
 
         // Selalu reset activeRole agar user wajib memilih role sebelum masuk dashboard
         setLoginSuccess(res.user);
-        enqueueSnackbar("Login berhasil! Silakan pilih role untuk melanjutkan.", {
-          variant: "success",
-        });
 
         const from = (location.state as any)?.from?.pathname || "/dashboard";
         navigate(from, { replace: true });

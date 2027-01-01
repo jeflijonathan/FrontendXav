@@ -2036,8 +2036,6 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                             console.warn('Batch save extra error:', err);
                         }
                     }
-
-                    snackbar.success('Jadwal pelajaran & data ekstra per kelas berhasil disimpan ke database MySQL!');
                 } else {
                     snackbar.error('Pilih Periode / Tahun Ajaran terlebih dahulu!');
                 }
@@ -2724,7 +2722,6 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
 
             // Auto-save to database MySQL & sync relational schedules
             await get().saveSchedule();
-            snackbar.success('Jadwal acak bebas bentrok berhasil diterapkan dan disimpan ke database MySQL!');
         },
 
         shuffleScheduleFromBackend: async () => {
