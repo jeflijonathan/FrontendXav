@@ -27,7 +27,6 @@ import {
     Security as SecurityIcon,
     Save as SaveIcon,
     Refresh as RefreshIcon,
-    PhotoCamera as PhotoCameraIcon,
     UploadFile as UploadFileIcon,
     Visibility,
     VisibilityOff,
@@ -79,25 +78,13 @@ const EmployeeProfile: React.FC = () => {
     const [tabIndex, setTabIndex] = useState(0);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const profileFileRef = useRef<HTMLInputElement>(null);
     const ktpFileRef = useRef<HTMLInputElement>(null);
 
     const genderValue = watch("gender") || "L";
-    const profileUrlValue = watch("profile_url");
     const ktpValue = watch("ktp") || "";
     const ktpPhotoIdValue = watch("ktp_photo_id");
     const titlesDepanValue = watch("titles_depan") || [];
     const titlesBelakangValue = watch("titles_belakang") || [];
-
-    const handleProfileFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const uploadedId = await uploadImageFile(file);
-        if (uploadedId) {
-            setValue("profile_url", uploadedId, { shouldDirty: true });
-        }
-        e.target.value = "";
-    };
 
     const handleKtpFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -161,41 +148,22 @@ const EmployeeProfile: React.FC = () => {
                         textAlign: { xs: "center", sm: "left" },
                     }}
                 >
-                    <Box sx={{ position: "relative", display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-                        <Avatar
-                            src={getProfilePhotoUrl(profileUrlValue || employeeProfileData?.profile_url)}
-                            sx={{
-                                width: 88,
-                                height: 88,
-                                bgcolor: "secondary.main",
-                                fontSize: "2rem",
-                                fontWeight: "bold",
-                                boxShadow: (theme) =>
-                                    theme.palette.mode === "dark"
-                                        ? "0 4px 14px rgba(0,0,0,0.4)"
-                                        : "0 4px 14px rgba(0,0,0,0.1)",
-                            }}
-                        >
-                            {initialName}
-                        </Avatar>
-                        <input
-                            ref={profileFileRef}
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            hidden
-                            onChange={handleProfileFileChange}
-                        />
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={isUploadingPhoto ? <CircularProgress size={14} /> : <PhotoCameraIcon sx={{ fontSize: 15 }} />}
-                            disabled={isUploadingPhoto || isSaving}
-                            onClick={() => profileFileRef.current?.click()}
-                            sx={{ textTransform: "none", fontSize: "0.72rem", py: 0.25, px: 1.25, borderRadius: 2 }}
-                        >
-                            Ganti Foto
-                        </Button>
-                    </Box>
+                    <Avatar
+                        src={getProfilePhotoUrl(employeeProfileData?.profile_url)}
+                        sx={{
+                            width: 88,
+                            height: 88,
+                            bgcolor: "secondary.main",
+                            fontSize: "2rem",
+                            fontWeight: "bold",
+                            boxShadow: (theme) =>
+                                theme.palette.mode === "dark"
+                                    ? "0 4px 14px rgba(0,0,0,0.4)"
+                                    : "0 4px 14px rgba(0,0,0,0.1)",
+                        }}
+                    >
+                        {initialName}
+                    </Avatar>
 
                     <Box sx={{ flex: 1 }}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", justifyContent: { xs: "center", sm: "flex-start" } }}>
