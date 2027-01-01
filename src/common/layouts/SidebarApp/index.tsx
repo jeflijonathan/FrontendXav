@@ -75,6 +75,7 @@ const SidebarApp = () => {
     "superadmin",
   ]);
   const hideUsersMenu = hasSidebarRole([
+    "kepala_sekolah",
     "guru",
     "teacher",
     "guru_piket",
