@@ -53,14 +53,16 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     const [initialMeta, setInitialMeta] = useState<{ isPdf: boolean; name?: string }>({ isPdf: false });
     const [fileTypeError, setFileTypeError] = useState<string | null>(null);
 
-    const initialIsDrive = Boolean(
-        enableGoogleDrive && (urlValue || initialUrl || "").includes("drive.google.com")
+    const initialLink = (urlValue || initialUrl || "").trim();
+    const initialIsLink = Boolean(
+        enableGoogleDrive &&
+        (initialLink.startsWith("http://") || initialLink.startsWith("https://"))
     );
     const [inputMode, setInputMode] = useState<"upload" | "gdrive">(
-        initialIsDrive ? "gdrive" : "upload"
+        initialIsLink ? "gdrive" : "upload"
     );
     const [driveInput, setDriveInput] = useState<string>(
-        initialIsDrive ? (urlValue || initialUrl || "") : ""
+        initialIsLink ? initialLink : ""
     );
     const [driveImgError, setDriveImgError] = useState(false);
 
@@ -263,37 +265,40 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         : previewUrl || (!value && !isInitialRemoved && !imageError && resolvedInitialUrl ? resolvedInitialUrl : null);
 
     const resolvedDrivePreviewUrl = (() => {
-        if (!driveInput.trim()) return null;
-        const parsed = parseGoogleDriveUrl(driveInput);
+        const trimmed = driveInput.trim();
+        if (!trimmed) return null;
+        const parsed = parseGoogleDriveUrl(trimmed);
         if (parsed.isGoogleDrive && parsed.id) {
             return `https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`;
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
         }
         return null;
     })();
 
     useEffect(() => {
         if (!enableGoogleDrive) return;
+        if (value) return;
         const incoming = (urlValue || initialUrl || "").trim();
-        if (incoming && incoming.includes("drive.google.com")) {
+        if (incoming && (incoming.startsWith("http://") || incoming.startsWith("https://"))) {
             setInputMode("gdrive");
             setDriveInput((prev) => (prev ? prev : incoming));
             setDriveImgError(false);
         }
-    }, [enableGoogleDrive, urlValue, initialUrl]);
+    }, [enableGoogleDrive, urlValue, initialUrl, value]);
 
     const handleModeChange = (_: React.MouseEvent<HTMLElement>, nextMode: "upload" | "gdrive" | null) => {
         if (!nextMode) return;
         setInputMode(nextMode);
         setFileTypeError(null);
         setDriveImgError(false);
-        if (nextMode === "gdrive") {
-            onFileChange(null);
-            if (fileInputRef.current) fileInputRef.current.value = "";
-            if (driveInput.trim()) {
-                const parsed = parseGoogleDriveUrl(driveInput);
-                if (parsed.isGoogleDrive && parsed.id) {
-                    onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
-                }
+        if (nextMode === "gdrive" && driveInput.trim()) {
+            const parsed = parseGoogleDriveUrl(driveInput);
+            if (parsed.isGoogleDrive && parsed.id) {
+                onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
+            } else if (driveInput.trim().startsWith("http://") || driveInput.trim().startsWith("https://")) {
+                onUrlChange?.(driveInput.trim());
             }
         }
     };
@@ -301,11 +306,15 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     const handleDriveInputChange = (val: string) => {
         setDriveInput(val);
         setDriveImgError(false);
-        const parsed = parseGoogleDriveUrl(val);
+        const trimmed = val.trim();
+        const parsed = parseGoogleDriveUrl(trimmed);
         if (parsed.isGoogleDrive && parsed.id) {
             onFileChange(null);
             onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
-        } else if (!val.trim()) {
+        } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            onFileChange(null);
+            onUrlChange?.(trimmed);
+        } else if (!trimmed) {
             onUrlChange?.("");
         }
     };
@@ -336,7 +345,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                         </ToggleButton>
                         <ToggleButton value="gdrive">
                             <LinkIcon sx={{ fontSize: 15, mr: 0.5 }} />
-                            Link Google Drive
+                            Link
                         </ToggleButton>
                     </ToggleButtonGroup>
                 )}
@@ -362,17 +371,17 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                     }}
                 >
                     <TextField
-                        label="Link Foto Google Drive"
+                        label="Link Foto"
                         size="small"
                         fullWidth
-                        placeholder="https://drive.google.com/file/d/..."
+                        placeholder="https://... atau link Google Drive gambar"
                         value={driveInput}
                         onChange={(e) => handleDriveInputChange(e.target.value)}
                         error={Boolean(driveInput.trim() && !resolvedDrivePreviewUrl)}
                         helperText={
                             driveInput.trim() && !resolvedDrivePreviewUrl
-                                ? "Masukkan link file Google Drive yang valid (contoh: https://drive.google.com/file/d/.../view)"
-                                : "Pastikan akses file Google Drive disetel ke 'Siapa saja yang memiliki link' dan bertipe gambar."
+                                ? "Masukkan URL gambar yang valid (diawali http:// atau https://)"
+                                : "Masukkan URL gambar langsung atau link Google Drive (pastikan akses publik & bertipe gambar)."
                         }
                     />
                     {resolvedDrivePreviewUrl && !driveImgError && (
@@ -380,7 +389,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                             <Box sx={{ position: 'relative', display: 'inline-block' }}>
                                 <img
                                     src={resolvedDrivePreviewUrl}
-                                    alt="Preview Foto Google Drive"
+                                    alt="Preview Foto"
                                     onClick={handleOpenZoom}
                                     onError={() => setDriveImgError(true)}
                                     style={{
@@ -413,7 +422,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                             </Box>
                             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}>
                                 <Typography variant="caption" color="text.secondary">
-                                    Preview foto dari Google Drive siap disimpan.
+                                    Preview foto dari link siap disimpan.
                                 </Typography>
                                 <Button
                                     size="small"
@@ -429,7 +438,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                     )}
                     {resolvedDrivePreviewUrl && driveImgError && (
                         <Typography variant="caption" color="error" sx={{ fontWeight: 600 }}>
-                            Gambar tidak dapat dimuat. Pastikan file di Google Drive bertipe gambar dan aksesnya publik.
+                            Gambar tidak dapat dimuat. Pastikan link mengarah ke file gambar dan aksesnya publik.
                         </Typography>
                     )}
                 </Box>
@@ -628,7 +637,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                 open={isPreviewModalOpen}
                 onClose={() => setIsPreviewModalOpen(false)}
                 src={inputMode === "gdrive" ? resolvedDrivePreviewUrl : displayImageSrc}
-                title={value?.name || (inputMode === "gdrive" ? "Preview Foto Google Drive" : initialUrl ? "Foto Profil" : undefined)}
+                title={value?.name || (inputMode === "gdrive" ? "Preview Foto Link" : initialUrl ? "Foto Profil" : undefined)}
             />
 
             {/* Modal Popup PDF Reader */}
