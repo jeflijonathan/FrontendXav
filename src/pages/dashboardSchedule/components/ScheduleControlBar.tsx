@@ -89,7 +89,6 @@ const ScheduleControlBar: React.FC = () => {
         setIsShuffling(true);
         try {
             await shuffleScheduleFromBackend();
-            setIsDistDialogOpen(true);
         } finally {
             setIsShuffling(false);
         }
