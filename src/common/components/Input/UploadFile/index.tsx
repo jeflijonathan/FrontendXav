@@ -66,6 +66,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         initialIsLink ? initialLink : ""
     );
     const [driveImgError, setDriveImgError] = useState(false);
+    const [driveRetryAlt, setDriveRetryAlt] = useState(false);
 
     // Crop state
     const [isCropOpen, setIsCropOpen] = useState(false);
@@ -277,13 +278,20 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         if (!trimmed) return null;
         const parsed = parseGoogleDriveUrl(trimmed);
         if (parsed.isGoogleDrive && parsed.id) {
-            return `https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`;
+            return driveRetryAlt
+                ? `https://lh3.googleusercontent.com/d/${parsed.id}=s1000`
+                : `https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`;
         }
         if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
             return trimmed;
         }
         return null;
     })();
+
+    useEffect(() => {
+        setDriveImgError(false);
+        setDriveRetryAlt(false);
+    }, [driveInput]);
 
     const handleDownloadImage = async (e: React.MouseEvent, targetSrc?: string | null) => {
         e.preventDefault();
@@ -433,8 +441,16 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                                 <img
                                     src={resolvedDrivePreviewUrl}
                                     alt="Preview Foto"
+                                    referrerPolicy="no-referrer"
                                     onClick={handleOpenZoom}
-                                    onError={() => setDriveImgError(true)}
+                                    onError={() => {
+                                        const parsed = parseGoogleDriveUrl(driveInput.trim());
+                                        if (parsed.isGoogleDrive && parsed.id && !driveRetryAlt) {
+                                            setDriveRetryAlt(true);
+                                        } else {
+                                            setDriveImgError(true);
+                                        }
+                                    }}
                                     style={{
                                         width: 96,
                                         height: 96,
