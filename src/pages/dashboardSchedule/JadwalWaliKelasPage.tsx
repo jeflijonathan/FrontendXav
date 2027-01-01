@@ -271,7 +271,10 @@ const JadwalWaliKelasPage: React.FC = () => {
 
     const now = new Date();
     const monthYearLabel = `${INDONESIAN_MONTHS[now.getMonth() + 1]} ${now.getFullYear()}`;
-    const periodeLabel = activeSchoolInfo?.periode || "2026/2027";
+    const periodeLabel = (activeSchoolInfo?.periode || "2026/2027")
+        .replace(/\b(ganjil|genap)\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim() || "2026/2027";
     const schoolNameLabel = (activeSchoolInfo?.name_school || "SMK XAVERIUS PALEMBANG").toUpperCase();
     const schoolAddressLabel =
         (activeSchoolInfo as any)?.address || "Jalan Betawi Raya No 1707 Sematang Borang Palembang";
