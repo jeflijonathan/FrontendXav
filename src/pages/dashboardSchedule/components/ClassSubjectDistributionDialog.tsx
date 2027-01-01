@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+    Alert,
+    AlertTitle,
     Box,
     Button,
     Chip,
@@ -154,7 +156,7 @@ export const ClassSubjectDistributionDialog: React.FC<ClassSubjectDistributionDi
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const { classes, rows, teachers, effectiveWeekAllocations } = useScheduleStore();
+    const { classes, rows, teachers, effectiveWeekAllocations, shuffleWarnings } = useScheduleStore();
 
     const [search, setSearch] = useState('');
     const [gradeFilter, setGradeFilter] = useState<string>('Semua');
@@ -246,10 +248,21 @@ export const ClassSubjectDistributionDialog: React.FC<ClassSubjectDistributionDi
                     const cat = String(alloc?.category_name || 'UMUM').toUpperCase().includes('KEJURUAN')
                         ? 'KEJURUAN'
                         : 'UMUM';
+                    const hasTeacherForSubject = teachers.some((t) =>
+                        (t.subjects || []).some(
+                            (s) =>
+                                (code && s.subjectCode?.trim().toUpperCase() === code.toUpperCase()) ||
+                                (name && s.subjectName?.trim().toLowerCase() === name.toLowerCase())
+                        ) ||
+                        (code && t.subjectCode?.trim().toUpperCase() === code.toUpperCase()) ||
+                        (name && t.subjectName?.trim().toLowerCase() === name.toLowerCase())
+                    );
                     subjectMap.set(`MISSING__${missingKey}`, {
                         subjectCode: code || '-',
                         subjectName: name || code,
-                        teacherName: 'Belum terjadwal',
+                        teacherName: hasTeacherForSubject
+                            ? 'Belum terjadwal (guru kurang / slot bentrok)'
+                            : 'Belum ada guru — tambah di menu Pengajar',
                         teacherCode: null,
                         category: cat,
                         totalJp: 0,
@@ -278,7 +291,7 @@ export const ClassSubjectDistributionDialog: React.FC<ClassSubjectDistributionDi
                 subjects,
             };
         });
-    }, [classes, rows, teacherByCode, effectiveWeekAllocations]);
+    }, [classes, rows, teachers, teacherByCode, effectiveWeekAllocations]);
 
     const filteredSummaries = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -436,6 +449,23 @@ export const ClassSubjectDistributionDialog: React.FC<ClassSubjectDistributionDi
             </DialogTitle>
 
             <DialogContent sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+                {shuffleWarnings && shuffleWarnings.length > 0 && (
+                    <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }}>
+                        <AlertTitle sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                            Peringatan Shuffle KBM ({shuffleWarnings.length} mapel perlu perhatian)
+                        </AlertTitle>
+                        <Box component="ul" sx={{ m: 0, pl: 2, fontSize: '0.78rem' }}>
+                            {shuffleWarnings.slice(0, 6).map((w, idx) => (
+                                <li key={`${w.className}-${w.subjectCode}-${idx}`}>
+                                    <strong>{w.className}</strong> — {w.subjectName}: {w.message}
+                                </li>
+                            ))}
+                            {shuffleWarnings.length > 6 && (
+                                <li>...dan {shuffleWarnings.length - 6} peringatan lainnya (filter status "Belum" di bawah).</li>
+                            )}
+                        </Box>
+                    </Alert>
+                )}
                 {/* Ringkasan & Filter Responsif */}
                 <Stack spacing={1.5} sx={{ mb: 2.25, mt: 0.5 }}>
                     <Box

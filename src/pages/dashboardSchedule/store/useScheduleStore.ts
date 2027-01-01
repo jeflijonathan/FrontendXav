@@ -27,6 +27,7 @@ import {
     CategoryExtraService,
     scheduleClassExtraService,
     type CategoryExtraResponseModel,
+    type ShuffleWarningItem,
 } from '@api/schedule/service';
 import TeachingService from '@api/teaching/service';
 import type { TeachingTeacherRowModel } from '@api/teaching/model';
@@ -104,6 +105,9 @@ export interface ScheduleState {
 
     // Alokasi Jam & JP Berbasis Jurusan dari Kurikulum (Effective Weeks)
     effectiveWeekAllocations: EffectiveWeekResponseModel[];
+
+    // Peringatan hasil Shuffle KBM (guru belum ada / guru kurang)
+    shuffleWarnings: ShuffleWarningItem[];
 }
 
 export interface ScheduleActions {
@@ -609,6 +613,7 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
         // Category Extras Initial State
         categoryExtras: [],
         effectiveWeekAllocations: [],
+        shuffleWarnings: [],
 
         setSelectedSemester: (semester) => {
             const state = get();
@@ -2754,7 +2759,27 @@ export const useScheduleStore = create<ScheduleState & ScheduleActions>(
                             snackbar.error(res?.message || 'Gagal menyusun jadwal KBM dari server.');
                             return;
                         }
+                        const warnings = Array.isArray(res.warnings) ? res.warnings : [];
+                        set({ shuffleWarnings: warnings });
                         await get().applyGeneratedRows(res.generated_rows as ScheduleRow[]);
+
+                        if (warnings.length > 0) {
+                            const noTeacherList = warnings.filter((w) => w.reason === 'NO_TEACHER');
+                            const previewItems = warnings
+                                .slice(0, 3)
+                                .map((w) => `${w.subjectName} (${w.className})`)
+                                .join(', ');
+                            const extraCount = warnings.length > 3 ? ` dan ${warnings.length - 3} lainnya` : '';
+                            if (noTeacherList.length > 0) {
+                                snackbar.warning(
+                                    `Perhatian: ${warnings.length} mapel belum terpenuhi/belum ada gurunya (${previewItems}${extraCount}). Silakan tambahkan guru di menu Pengajar atau cek Info Mapel Kelas.`
+                                );
+                            } else {
+                                snackbar.warning(
+                                    `Perhatian: ${warnings.length} mapel belum penuh JP-nya (${previewItems}${extraCount}) karena guru kurang/slot bentrok. Pertimbangkan menambah guru di menu Pengajar.`
+                                );
+                            }
+                        }
                     },
                     onError: (err) => {
                         snackbar.error(err?.message || 'Gagal mengacak jadwal KBM dari server.');

@@ -224,6 +224,16 @@ export interface MatrixSchedulePayload {
     is_synced?: boolean;
 }
 
+export interface ShuffleWarningItem {
+    className: string;
+    subjectCode: string;
+    subjectName: string;
+    assignedJp: number;
+    targetJp: number;
+    reason: "NO_TEACHER" | "INSUFFICIENT_TEACHER" | "PARTIAL_JP" | string;
+    message: string;
+}
+
 export class MatrixScheduleService {
     basePath = "/matrix-schedules";
     service = new API();
@@ -283,6 +293,7 @@ export class MatrixScheduleService {
             total_filled: number;
             requests_fulfilled: number;
             generated_rows: any[];
+            warnings?: ShuffleWarningItem[];
         }>
     ) {
         try {

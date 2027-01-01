@@ -279,6 +279,114 @@ const TeachingAssignmentFields = () => {
                     )}
                 />
 
+                {/* 1b. Ringkasan Penugasan yang Sudah Diampu Guru Terpilih */}
+                {selectedTeacher && (
+                    <Box
+                        sx={{
+                            p: 1.5,
+                            borderRadius: 2,
+                            border: "1px solid",
+                            borderColor: teacherExistingSubjects.length > 0 ? "info.200" : "divider",
+                            bgcolor: (theme) =>
+                                teacherExistingSubjects.length > 0
+                                    ? theme.palette.mode === "dark"
+                                        ? "rgba(2, 132, 199, 0.1)"
+                                        : "#f0f9ff"
+                                    : theme.palette.mode === "dark"
+                                        ? "rgba(255,255,255,0.03)"
+                                        : "#f8fafc",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 1,
+                        }}
+                    >
+                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
+                            <Typography variant="caption" sx={{ fontWeight: 800, color: "text.primary", fontSize: "0.75rem" }}>
+                                Penugasan Saat Ini — {selectedTeacher.first_name} {selectedTeacher.last_name || ""}
+                            </Typography>
+                            <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap" }}>
+                                <Chip
+                                    label={`${teacherExistingSubjects.length}/${MAX_SUBJECTS_PER_TEACHER} Mapel`}
+                                    size="small"
+                                    color={teacherExistingSubjects.length >= MAX_SUBJECTS_PER_TEACHER ? "warning" : "info"}
+                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                />
+                                <Chip
+                                    label={`Total ${formatJpLabel(teacherCurrentTotalJp)}`}
+                                    size="small"
+                                    variant="outlined"
+                                    color="primary"
+                                    sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
+                                />
+                            </Box>
+                        </Box>
+
+                        {teacherExistingSubjects.length === 0 ? (
+                            <Typography variant="caption" color="text.secondary">
+                                Guru ini belum memiliki penugasan mata pelajaran.
+                            </Typography>
+                        ) : (
+                            <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+                                {teacherExistingSubjects.map((subj) => {
+                                    const classNames = Array.from(
+                                        new Set(
+                                            (subj.classes || [])
+                                                .map((c) => c.class_name || (c.kelas ? `Kelas ${c.kelas}` : ""))
+                                                .filter(Boolean)
+                                        )
+                                    );
+                                    return (
+                                        <Box
+                                            key={subj.id_teacher_subject || subj.id_subject}
+                                            sx={{
+                                                px: 1.25,
+                                                py: 0.85,
+                                                borderRadius: 1.5,
+                                                bgcolor: (theme) =>
+                                                    theme.palette.mode === "dark" ? "grey.900" : "#ffffff",
+                                                border: "1px solid",
+                                                borderColor: "divider",
+                                                display: "flex",
+                                                flexWrap: "wrap",
+                                                alignItems: "center",
+                                                justifyContent: "space-between",
+                                                gap: 0.75,
+                                            }}
+                                        >
+                                            <Box sx={{ minWidth: 0 }}>
+                                                <Typography variant="caption" sx={{ fontWeight: 700, display: "block", fontSize: "0.76rem" }}>
+                                                    {subj.subject_name}
+                                                    {subj.code_subject ? ` (${subj.code_subject})` : ""}
+                                                </Typography>
+                                                {classNames.length > 0 && (
+                                                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mt: 0.4 }}>
+                                                        {classNames.map((cn) => (
+                                                            <Chip
+                                                                key={cn}
+                                                                label={cn}
+                                                                size="small"
+                                                                variant="outlined"
+                                                                sx={{ height: 18, fontSize: "0.65rem", fontWeight: 600 }}
+                                                            />
+                                                        ))}
+                                                    </Box>
+                                                )}
+                                            </Box>
+                                            <Chip
+                                                label={formatJpLabel(subj.jp_amount)}
+                                                size="small"
+                                                color="success"
+                                                variant="outlined"
+                                                sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800 }}
+                                            />
+                                        </Box>
+                                    );
+                                })}
+                            </Box>
+                        )}
+                    </Box>
+                )}
+
                 {/* 2. Periode */}
                 <Controller
                     name="id_school_information"
