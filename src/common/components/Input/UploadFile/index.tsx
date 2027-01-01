@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { Box, Button, Typography, IconButton, Stack } from '@mui/material';
+import { Box, Button, Typography, IconButton, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CloseIcon from '@mui/icons-material/Close';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import CropIcon from '@mui/icons-material/Crop';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import LinkIcon from '@mui/icons-material/Link';
 import ImagePreviewModal from '@components/feedback/ImagePreviewModal';
 import { BaseDialog, DialogHeader, DialogBody, DialogFooter } from '@components/Dialog';
 import { API } from '@api/index';
+import { parseGoogleDriveUrl } from '@utils/googleDrive';
 import ImageCropDialog from './ImageCropDialog';
 
 interface UploadFileDropzoneProps {
@@ -22,6 +24,10 @@ interface UploadFileDropzoneProps {
     enableCrop?: boolean;
     /** Crop aspect ratio. Default 1 (square) */
     cropAspect?: number;
+    /** Tampilkan 2 pilihan: Upload Gambar atau Link Google Drive */
+    enableGoogleDrive?: boolean;
+    urlValue?: string | null;
+    onUrlChange?: (url: string) => void;
 }
 
 const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
@@ -33,6 +39,9 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     initialUrl,
     enableCrop = true,
     cropAspect = 1,
+    enableGoogleDrive = false,
+    urlValue,
+    onUrlChange,
 }) => {
     const [isDragActive, setIsDragActive] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -42,6 +51,18 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
     const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
     const [localPdfUrl, setLocalPdfUrl] = useState<string | null>(null);
     const [initialMeta, setInitialMeta] = useState<{ isPdf: boolean; name?: string }>({ isPdf: false });
+    const [fileTypeError, setFileTypeError] = useState<string | null>(null);
+
+    const initialIsDrive = Boolean(
+        enableGoogleDrive && (urlValue || initialUrl || "").includes("drive.google.com")
+    );
+    const [inputMode, setInputMode] = useState<"upload" | "gdrive">(
+        initialIsDrive ? "gdrive" : "upload"
+    );
+    const [driveInput, setDriveInput] = useState<string>(
+        initialIsDrive ? (urlValue || initialUrl || "") : ""
+    );
+    const [driveImgError, setDriveImgError] = useState(false);
 
     // Crop state
     const [isCropOpen, setIsCropOpen] = useState(false);
@@ -107,6 +128,13 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
      */
     const handleFileSelected = useCallback(
         (file: File) => {
+            setFileTypeError(null);
+            const imageOnly = accept.includes("image/") && !accept.includes("pdf");
+            if (imageOnly && !isImageFile(file)) {
+                setFileTypeError("Input hanya boleh bertipe gambar (JPG, PNG, WEBP).");
+                if (fileInputRef.current) fileInputRef.current.value = "";
+                return;
+            }
             if (enableCrop && isImageFile(file)) {
                 const url = URL.createObjectURL(file);
                 setCropImageSrc(url);
@@ -117,7 +145,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                 onFileChange(file);
             }
         },
-        [enableCrop, onFileChange]
+        [accept, enableCrop, onFileChange]
     );
 
     const handleCropComplete = useCallback(
@@ -234,10 +262,132 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         ? null
         : previewUrl || (!value && !isInitialRemoved && !imageError && resolvedInitialUrl ? resolvedInitialUrl : null);
 
+    const resolvedDrivePreviewUrl = (() => {
+        if (!driveInput.trim()) return null;
+        const parsed = parseGoogleDriveUrl(driveInput);
+        if (parsed.isGoogleDrive && parsed.id) {
+            return `https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`;
+        }
+        return null;
+    })();
+
+    const handleModeChange = (_: React.MouseEvent<HTMLElement>, nextMode: "upload" | "gdrive" | null) => {
+        if (!nextMode) return;
+        setInputMode(nextMode);
+        setFileTypeError(null);
+        setDriveImgError(false);
+        if (nextMode === "gdrive") {
+            onFileChange(null);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+        } else {
+            setDriveInput("");
+            onUrlChange?.("");
+        }
+    };
+
+    const handleDriveInputChange = (val: string) => {
+        setDriveInput(val);
+        setDriveImgError(false);
+        const parsed = parseGoogleDriveUrl(val);
+        if (parsed.isGoogleDrive && parsed.id) {
+            onFileChange(null);
+            onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
+        } else if (!val.trim()) {
+            onUrlChange?.("");
+        }
+    };
+
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '100%' }}>
-            {label && <Typography variant="caption" color="text.secondary">{label}</Typography>}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+                {label && <Typography variant="caption" color="text.secondary">{label}</Typography>}
+                {enableGoogleDrive && (
+                    <ToggleButtonGroup
+                        size="small"
+                        exclusive
+                        value={inputMode}
+                        onChange={handleModeChange}
+                        sx={{
+                            '& .MuiToggleButton-root': {
+                                textTransform: 'none',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                py: 0.35,
+                                px: 1.25,
+                            },
+                        }}
+                    >
+                        <ToggleButton value="upload">
+                            <CloudUploadIcon sx={{ fontSize: 15, mr: 0.5 }} />
+                            Upload Gambar
+                        </ToggleButton>
+                        <ToggleButton value="gdrive">
+                            <LinkIcon sx={{ fontSize: 15, mr: 0.5 }} />
+                            Link Google Drive
+                        </ToggleButton>
+                    </ToggleButtonGroup>
+                )}
+            </Box>
 
+            {fileTypeError && (
+                <Typography variant="caption" color="error" sx={{ fontWeight: 600 }}>
+                    {fileTypeError}
+                </Typography>
+            )}
+
+            {enableGoogleDrive && inputMode === "gdrive" ? (
+                <Box
+                    sx={{
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 1.5,
+                        p: 2,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 1.5,
+                        bgcolor: 'background.paper',
+                    }}
+                >
+                    <TextField
+                        label="Link Foto Google Drive"
+                        size="small"
+                        fullWidth
+                        placeholder="https://drive.google.com/file/d/..."
+                        value={driveInput}
+                        onChange={(e) => handleDriveInputChange(e.target.value)}
+                        error={Boolean(driveInput.trim() && !resolvedDrivePreviewUrl)}
+                        helperText={
+                            driveInput.trim() && !resolvedDrivePreviewUrl
+                                ? "Masukkan link file Google Drive yang valid (contoh: https://drive.google.com/file/d/.../view)"
+                                : "Pastikan akses file Google Drive disetel ke 'Siapa saja yang memiliki link' dan bertipe gambar."
+                        }
+                    />
+                    {resolvedDrivePreviewUrl && !driveImgError && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <img
+                                src={resolvedDrivePreviewUrl}
+                                alt="Preview Foto Google Drive"
+                                onError={() => setDriveImgError(true)}
+                                style={{
+                                    width: 96,
+                                    height: 96,
+                                    objectFit: 'cover',
+                                    borderRadius: 8,
+                                    border: '1px solid #cbd5e1',
+                                }}
+                            />
+                            <Typography variant="caption" color="text.secondary">
+                                Preview foto dari Google Drive siap disimpan.
+                            </Typography>
+                        </Box>
+                    )}
+                    {resolvedDrivePreviewUrl && driveImgError && (
+                        <Typography variant="caption" color="error" sx={{ fontWeight: 600 }}>
+                            Gambar tidak dapat dimuat. Pastikan file di Google Drive bertipe gambar dan aksesnya publik.
+                        </Typography>
+                    )}
+                </Box>
+            ) : (
             <Box
                 onDragEnter={handleDragEnter}
                 onDragOver={handleDragEnter}

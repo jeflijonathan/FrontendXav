@@ -91,13 +91,17 @@ const UpdateStudentFormDialog = () => {
                         control={control}
                         render={({ field }) => (
                             <UploadFileDropzone
+                                accept="image/*"
                                 value={state.profileFile}
                                 onFileChange={(file) => {
                                     setState((prev) => ({ ...prev, profileFile: file }));
-                                    if (!file) {
+                                    if (!file && !(field.value || "").includes("drive.google.com")) {
                                         field.onChange("");
                                     }
                                 }}
+                                enableGoogleDrive
+                                urlValue={field.value}
+                                onUrlChange={(url) => field.onChange(url)}
                                 initialUrl={field.value}
                                 label="Foto Profil Siswa"
                             />

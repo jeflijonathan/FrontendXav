@@ -48,10 +48,14 @@ const TabDataSiswa = () => {
             <Controller
                 name="profile_url"
                 control={control}
-                render={() => (
+                render={({ field }) => (
                     <UploadFileDropzone
+                        accept="image/*"
                         value={state.profileFile}
                         onFileChange={(file) => setState((prev) => ({ ...prev, profileFile: file }))}
+                        enableGoogleDrive
+                        urlValue={field.value}
+                        onUrlChange={(url) => field.onChange(url)}
                         label="Foto Profil Siswa"
                     />
                 )}
