@@ -271,6 +271,16 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         return null;
     })();
 
+    useEffect(() => {
+        if (!enableGoogleDrive) return;
+        const incoming = (urlValue || initialUrl || "").trim();
+        if (incoming && incoming.includes("drive.google.com")) {
+            setInputMode("gdrive");
+            setDriveInput((prev) => (prev ? prev : incoming));
+            setDriveImgError(false);
+        }
+    }, [enableGoogleDrive, urlValue, initialUrl]);
+
     const handleModeChange = (_: React.MouseEvent<HTMLElement>, nextMode: "upload" | "gdrive" | null) => {
         if (!nextMode) return;
         setInputMode(nextMode);
@@ -279,9 +289,12 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         if (nextMode === "gdrive") {
             onFileChange(null);
             if (fileInputRef.current) fileInputRef.current.value = "";
-        } else {
-            setDriveInput("");
-            onUrlChange?.("");
+            if (driveInput.trim()) {
+                const parsed = parseGoogleDriveUrl(driveInput);
+                if (parsed.isGoogleDrive && parsed.id) {
+                    onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
+                }
+            }
         }
     };
 
