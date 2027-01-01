@@ -69,30 +69,38 @@ const useCreateStudent = (onClose?: () => void) => {
                 if (siswaRole) cleanPayload.role_ids = [siswaRole.id];
             }
 
-            service.create(cleanPayload, {
-                onSuccess: () => {
-                    setState((prev) => ({
-                        ...prev,
-                        isCreateLoading: false,
-                        profileFile: null,
-                    }));
-                    fetchStudentList(filterStudentMapper(state));
-                    snackbar.success("Siswa dan data orang tua berhasil ditambahkan");
-                    reset();
-                    if (onClose) onClose();
-                },
-                onError: (err: any) => {
-                    setState((prev) => ({ ...prev, isCreateLoading: false }));
-                    const errorMsg =
-                        typeof err === "string"
-                            ? err
-                            : err?.message ||
-                              err?.detail?.message ||
-                              (typeof err?.detail === "string" ? err.detail : null) ||
-                              "Gagal menambahkan siswa";
-                    snackbar.error(errorMsg);
-                },
-            });
+            try {
+                await service.create(cleanPayload, {
+                    onSuccess: () => {
+                        setState((prev) => ({
+                            ...prev,
+                            isCreateLoading: false,
+                            profileFile: null,
+                        }));
+                        fetchStudentList(filterStudentMapper(state));
+                        snackbar.success("Siswa dan data orang tua berhasil ditambahkan");
+                        reset();
+                        if (onClose) onClose();
+                    },
+                    onError: (err: any) => {
+                        setState((prev) => ({ ...prev, isCreateLoading: false }));
+                        const errorMsg =
+                            typeof err === "string"
+                                ? err
+                                : err?.message ||
+                                  err?.detail?.message ||
+                                  (typeof err?.detail === "string" ? err.detail : null) ||
+                                  "Gagal menambahkan siswa";
+                        snackbar.error(errorMsg);
+                    },
+                    onFullfilled: () => {
+                        setState((prev) => ({ ...prev, isCreateLoading: false }));
+                    },
+                });
+            } catch (err: any) {
+                setState((prev) => ({ ...prev, isCreateLoading: false }));
+                snackbar.error(err?.message || "Gagal menambahkan siswa");
+            }
         })();
     };
 

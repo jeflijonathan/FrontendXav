@@ -10,36 +10,57 @@ export default class StudentService {
         callback: FetchCallback<DataWithPagination<StudentResponseModel[]>>,
         params?: FilterParams
     ) {
-        const res = await this.service.GET<DataWithPagination<StudentResponseModel[]>>(this.basePath, params?.params);
-        if (res.status === "SUCCESS") {
-            callback.onSuccess({
-                data: res.data.data,
-                pagination: res.data.pagination,
+        try {
+            const res = await this.service.GET<DataWithPagination<StudentResponseModel[]>>(this.basePath, params?.params);
+            if (res.status === "SUCCESS") {
+                callback.onSuccess({
+                    data: res.data.data,
+                    pagination: res.data.pagination,
+                });
+            } else {
+                callback.onError({ message: res.message || "Failed to fetch students", detail: [] });
+            }
+        } catch (err: any) {
+            callback.onError({
+                detail: err?.detail || err?.details,
+                message: err?.message || "Gagal memuat data siswa",
             });
-        } else {
-            callback.onError({ message: res.message || "Failed to fetch students", detail: [] });
         }
 
         if (callback.onFullfilled) callback.onFullfilled();
     }
 
     async getById(id: string, callback: FetchCallback<StudentResponseModel>) {
-        const res = await this.service.GET<StudentResponseModel>(`${this.basePath}${id}`);
-        if (res.status === "SUCCESS") {
-            callback.onSuccess(res.data);
-        } else {
-            callback.onError({ message: res.message || "Failed to fetch students", detail: [] });
+        try {
+            const res = await this.service.GET<StudentResponseModel>(`${this.basePath}${id}`);
+            if (res.status === "SUCCESS") {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Failed to fetch students", detail: [] });
+            }
+        } catch (err: any) {
+            callback.onError({
+                detail: err?.detail || err?.details,
+                message: err?.message || "Gagal memuat detail siswa",
+            });
         }
 
         if (callback.onFullfilled) callback.onFullfilled();
     }
 
     async create(data: CreateStudentRequestModel, callback: FetchCallback<StudentResponseModel>) {
-        const res = await this.service.POST<StudentResponseModel>(this.basePath, data);
-        if (res.status === "SUCCESS") {
-            callback.onSuccess(res.data);
-        } else {
-            callback.onError({ message: res.message || "Failed to Create students", detail: [] });
+        try {
+            const res = await this.service.POST<StudentResponseModel>(this.basePath, data);
+            if (res.status === "SUCCESS") {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Failed to Create students", detail: res.details || [] });
+            }
+        } catch (err: any) {
+            callback.onError({
+                detail: err?.detail || err?.details,
+                message: err?.message || "Gagal menambahkan siswa",
+            });
         }
         if (callback.onFullfilled) callback.onFullfilled();
     }
@@ -63,13 +84,19 @@ export default class StudentService {
     }
 
     async delete(id: string, callback: FetchCallback<any>) {
+        try {
+            const res = await this.service.DELETE<StudentResponseModel>(`${this.basePath}${id}`);
 
-        const res = await this.service.DELETE<StudentResponseModel>(`${this.basePath}${id}`);
-
-        if (res.status === "SUCCESS") {
-            callback.onSuccess(res.data);
-        } else {
-            callback.onError({ message: res.message || "Failed to delete student", detail: res.details });
+            if (res.status === "SUCCESS") {
+                callback.onSuccess(res.data);
+            } else {
+                callback.onError({ message: res.message || "Failed to delete student", detail: res.details });
+            }
+        } catch (err: any) {
+            callback.onError({
+                detail: err?.detail || err?.details,
+                message: err?.message || "Gagal menghapus siswa",
+            });
         }
 
         if (callback.onFullfilled) callback.onFullfilled();
