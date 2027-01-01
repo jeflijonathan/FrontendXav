@@ -13,6 +13,7 @@ import { LoadingSpinner, ImagePreviewModal } from "@components/feedback";
 import useDashboardStudentStore from "../store";
 import StudentService from "@api/student/service";
 import type { StudentResponseModel } from "@api/student/model";
+import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 
 // Icons
 import PersonIcon from "@mui/icons-material/Person";
@@ -199,9 +200,7 @@ const DetailStudentCardDialog: React.FC<{ id: string; isOpen: boolean; onClose: 
         }
     }, [id, isOpen]);
 
-    const photoSrc = detail?.profile_url
-        ? `${import.meta.env.VITE_BACKEND_URL}/api/upload/${detail.profile_url}`
-        : null;
+    const photoSrc = getProfilePhotoUrl(detail?.profile_url) || null;
 
     const age = getAge(detail?.birth_date);
 

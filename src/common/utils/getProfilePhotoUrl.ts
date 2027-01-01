@@ -8,6 +8,12 @@ export const getProfilePhotoUrl = (profileUrl?: string | null): string | undefin
   if (!profileUrl || profileUrl.trim() === "") return undefined;
   
   const trimmed = profileUrl.trim();
+  if (trimmed.includes("drive.google.com/file/d/")) {
+    const match = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (match?.[1]) {
+      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+    }
+  }
   if (
     trimmed.startsWith("http://") ||
     trimmed.startsWith("https://") ||

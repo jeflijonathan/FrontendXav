@@ -13,6 +13,7 @@ import { filterStudentMapper } from "./utils/FilterStudentMapper";
 import type { StudentResponseModel } from "@api/student/model";
 import DetailStudentCardDialog from "../Detail/DetailStudentCardDialog";
 import UpdateStudentCardDialog from "../Update/UpdateStudentCardDialog";
+import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
 
 const StudentTable = () => {
     const { state } = useDashboardStudentStore();
@@ -85,9 +86,9 @@ const StudentTable = () => {
                             <TableCell sx={{ py: 1.5, verticalAlign: "middle" }}>{row.nisn}</TableCell>
                             <TableCell sx={{ py: 1.5, verticalAlign: "middle" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                                    {row.profile_url ? (
+                                    {getProfilePhotoUrl(row.profile_url) ? (
                                         <img
-                                            src={`${import.meta.env.VITE_BACKEND_URL}/api/upload/${row.profile_url}`}
+                                            src={getProfilePhotoUrl(row.profile_url)}
                                             alt="profile"
                                             style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover" }}
                                         />
