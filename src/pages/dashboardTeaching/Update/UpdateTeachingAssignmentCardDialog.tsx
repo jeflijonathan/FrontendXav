@@ -15,7 +15,7 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import { Add, Block, CheckCircleOutline, MenuBook, Person } from "@mui/icons-material";
+import { Add, Block, CheckCircleOutlined, MenuBook, Person } from "@mui/icons-material";
 import { BaseDialog, DialogHeader, DialogBody } from "@components/Dialog";
 import TeachingService from "@api/teaching/service";
 import type { TeachingTeacherRowModel, TeachingSubjectRowModel, TeachingClassRowModel } from "@api/teaching/model";
@@ -401,7 +401,7 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                                                 {isActive ? (
                                                                     <Block fontSize="small" />
                                                                 ) : (
-                                                                    <CheckCircleOutline fontSize="small" />
+                                                                    <CheckCircleOutlined fontSize="small" />
                                                                 )}
                                                             </IconButton>
                                                         </Tooltip>
