@@ -364,21 +364,54 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                     />
                     {resolvedDrivePreviewUrl && !driveImgError && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <img
-                                src={resolvedDrivePreviewUrl}
-                                alt="Preview Foto Google Drive"
-                                onError={() => setDriveImgError(true)}
-                                style={{
-                                    width: 96,
-                                    height: 96,
-                                    objectFit: 'cover',
-                                    borderRadius: 8,
-                                    border: '1px solid #cbd5e1',
-                                }}
-                            />
-                            <Typography variant="caption" color="text.secondary">
-                                Preview foto dari Google Drive siap disimpan.
-                            </Typography>
+                            <Box sx={{ position: 'relative', display: 'inline-block' }}>
+                                <img
+                                    src={resolvedDrivePreviewUrl}
+                                    alt="Preview Foto Google Drive"
+                                    onClick={handleOpenZoom}
+                                    onError={() => setDriveImgError(true)}
+                                    style={{
+                                        width: 96,
+                                        height: 96,
+                                        objectFit: 'cover',
+                                        borderRadius: 8,
+                                        border: '1px solid #cbd5e1',
+                                        cursor: 'zoom-in',
+                                        display: 'block',
+                                    }}
+                                />
+                                <IconButton
+                                    size="small"
+                                    onClick={handleOpenZoom}
+                                    sx={{
+                                        position: 'absolute',
+                                        bottom: -8,
+                                        right: -8,
+                                        bgcolor: 'primary.main',
+                                        color: 'white',
+                                        boxShadow: 2,
+                                        p: 0.5,
+                                        '&:hover': { bgcolor: 'primary.dark' },
+                                    }}
+                                    title="Perbesar foto"
+                                >
+                                    <ZoomInIcon sx={{ fontSize: 16 }} />
+                                </IconButton>
+                            </Box>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5 }}>
+                                <Typography variant="caption" color="text.secondary">
+                                    Preview foto dari Google Drive siap disimpan.
+                                </Typography>
+                                <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<VisibilityIcon sx={{ fontSize: 15 }} />}
+                                    onClick={handleOpenZoom}
+                                    sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0.25, px: 1.25, borderRadius: 1.5 }}
+                                >
+                                    Lihat Foto
+                                </Button>
+                            </Box>
                         </Box>
                     )}
                     {resolvedDrivePreviewUrl && driveImgError && (
@@ -581,8 +614,8 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
             <ImagePreviewModal
                 open={isPreviewModalOpen}
                 onClose={() => setIsPreviewModalOpen(false)}
-                src={displayImageSrc}
-                title={value?.name || (initialUrl ? "Foto Profil" : undefined)}
+                src={inputMode === "gdrive" ? resolvedDrivePreviewUrl : displayImageSrc}
+                title={value?.name || (inputMode === "gdrive" ? "Preview Foto Google Drive" : initialUrl ? "Foto Profil" : undefined)}
             />
 
             {/* Modal Popup PDF Reader */}
