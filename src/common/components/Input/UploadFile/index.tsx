@@ -575,6 +575,7 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                     </>
                 )}
             </Box>
+            )}
 
             {/* Modal Popup Fullscreen Image Preview with Zoom */}
             <ImagePreviewModal
