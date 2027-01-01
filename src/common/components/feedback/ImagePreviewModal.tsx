@@ -219,6 +219,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                     component="img"
                     src={src}
                     alt={title || "Pratinjau Foto"}
+                    referrerPolicy="no-referrer"
                     sx={{
                         maxWidth: "90vw",
                         maxHeight: "85vh",

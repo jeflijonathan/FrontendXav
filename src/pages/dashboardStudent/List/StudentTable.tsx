@@ -90,6 +90,15 @@ const StudentTable = () => {
                                         <img
                                             src={getProfilePhotoUrl(row.profile_url)}
                                             alt="profile"
+                                            referrerPolicy="no-referrer"
+                                            onError={(e) => {
+                                                const target = e.currentTarget;
+                                                const match = target.src.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+                                                if (match?.[1] && !target.dataset.retried) {
+                                                    target.dataset.retried = "1";
+                                                    target.src = `https://lh3.googleusercontent.com/d/${match[1]}=s1000`;
+                                                }
+                                            }}
                                             style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover" }}
                                         />
                                     ) : (
