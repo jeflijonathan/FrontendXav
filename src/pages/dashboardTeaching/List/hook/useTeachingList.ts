@@ -42,8 +42,24 @@ const useTeachingList = () => {
     const schoolInformationService = new SchoolInformationService();
     const effectiveWeekService = new EffectiveWeekService();
 
+    const fetchAllTeachers = () => {
+        teachingService.getAll(
+            {
+                onSuccess: (res) => {
+                    setState((prev) => ({
+                        ...prev,
+                        allTeachers: res.data || [],
+                    }));
+                },
+                onError: () => {},
+            },
+            { params: { page: 1, limit: 500 } }
+        );
+    };
+
     const fetchTeachingList = async (filterParams: FilterParams) => {
         setState((prev) => ({ ...prev, isLoading: true }));
+        fetchAllTeachers();
         await teachingService.getAll(
             {
                 onSuccess: (res) => {
@@ -64,6 +80,7 @@ const useTeachingList = () => {
     };
 
     const fetchDropdownOptions = async () => {
+        fetchAllTeachers();
         teachingService.getPeriods({
             onSuccess: (periods: TeachingPeriodModel[]) => {
                 setState((prev) => ({ ...prev, periods }));

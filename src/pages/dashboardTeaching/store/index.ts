@@ -46,6 +46,7 @@ export type TeachingAssignmentPreset = {
 
 export type DashboardTeachingStoreStateType = {
     data: TeachingTeacherRowModel[];
+    allTeachers: TeachingTeacherRowModel[];
     periods: TeachingPeriodModel[];
     employees: EmployeeResponseModel[];
     subjects: SubjectResponseModel[];
@@ -69,6 +70,7 @@ type StoreType = {
 export const useDashboardTeachingStore = create<StoreType>((set) => ({
     state: {
         data: [],
+        allTeachers: [],
         periods: [],
         employees: [],
         subjects: [],

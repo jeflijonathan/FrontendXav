@@ -45,9 +45,18 @@ const TeachingAssignmentFields = () => {
     const selectedTeacher =
         state.employees.find((employee) => employee.id === selectedTeacherId) || null;
 
-    const teacherGroup = state.data.find(
-        (group) => group.id_teacher === selectedTeacherId
-    );
+    const teacherMap = useMemo(() => {
+        const map = new Map<string, (typeof state.data)[number]>();
+        (state.allTeachers || []).forEach((g) => {
+            if (g.id_teacher) map.set(g.id_teacher, g);
+        });
+        (state.data || []).forEach((g) => {
+            if (g.id_teacher) map.set(g.id_teacher, g);
+        });
+        return map;
+    }, [state.allTeachers, state.data]);
+
+    const teacherGroup = selectedTeacherId ? teacherMap.get(selectedTeacherId) : undefined;
     const teacherExistingSubjects = teacherGroup?.subjects || [];
     const teacherCurrentTotalJp =
         teacherGroup?.total_jp ?? calculateTeacherTotalJp(teacherExistingSubjects);
@@ -264,6 +273,74 @@ const TeachingAssignmentFields = () => {
                                 field.onChange(newValue ? newValue.id : "");
                             }}
                             isOptionEqualToValue={(option, value) => option.id === value.id}
+                            renderOption={(props, option) => {
+                                const { key, ...restProps } = props as any;
+                                const info = teacherMap.get(option.id);
+                                const subs = info?.subjects || [];
+                                const totalJp = info?.total_jp ?? calculateTeacherTotalJp(subs);
+                                const summaryText = subs
+                                    .map((s) => {
+                                        const clsList = Array.from(
+                                            new Set(
+                                                (s.classes || [])
+                                                    .map((c) => c.class_name || (c.kelas ? `Kls ${c.kelas}` : ""))
+                                                    .filter(Boolean)
+                                            )
+                                        );
+                                        return clsList.length > 0
+                                            ? `${s.subject_name} (${clsList.join(", ")})`
+                                            : s.subject_name;
+                                    })
+                                    .join(" • ");
+
+                                return (
+                                    <Box
+                                        component="li"
+                                        key={key}
+                                        {...restProps}
+                                        sx={{
+                                            display: "flex !important",
+                                            flexDirection: "column",
+                                            alignItems: "flex-start !important",
+                                            py: 0.75,
+                                            borderBottom: "1px dashed",
+                                            borderColor: "divider",
+                                        }}
+                                    >
+                                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 1 }}>
+                                            <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.82rem" }}>
+                                                {option.first_name} {option.last_name || ""} ({option.niy || "-"})
+                                            </Typography>
+                                            <Box sx={{ display: "flex", gap: 0.5, flexShrink: 0 }}>
+                                                <Chip
+                                                    label={subs.length > 0 ? `${subs.length}/${MAX_SUBJECTS_PER_TEACHER} Mapel` : "Belum ada mapel"}
+                                                    size="small"
+                                                    color={subs.length >= MAX_SUBJECTS_PER_TEACHER ? "warning" : subs.length > 0 ? "info" : "default"}
+                                                    sx={{ height: 18, fontSize: "0.65rem", fontWeight: 700 }}
+                                                />
+                                                {subs.length > 0 && (
+                                                    <Chip
+                                                        label={formatJpLabel(totalJp)}
+                                                        size="small"
+                                                        color="success"
+                                                        variant="outlined"
+                                                        sx={{ height: 18, fontSize: "0.65rem", fontWeight: 700 }}
+                                                    />
+                                                )}
+                                            </Box>
+                                        </Box>
+                                        {summaryText && (
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                                sx={{ fontSize: "0.7rem", mt: 0.2, lineHeight: 1.3 }}
+                                            >
+                                                {summaryText}
+                                            </Typography>
+                                        )}
+                                    </Box>
+                                );
+                            }}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
