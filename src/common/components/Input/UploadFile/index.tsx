@@ -251,9 +251,16 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         ? initialUrl.startsWith("http") || initialUrl.startsWith("blob:") || initialUrl.startsWith("data:")
             ? initialUrl
             : initialUrl.startsWith("/api/")
-            ? `${import.meta.env.VITE_BACKEND_URL}${initialUrl}`
-            : `${import.meta.env.VITE_BACKEND_URL}/api/upload/${initialUrl}`
+            ? `${import.meta.env.VITE_BACKEND_URL || ""}${initialUrl}`
+            : `${import.meta.env.VITE_BACKEND_URL || ""}/api/upload/${initialUrl}`
         : null;
+
+    const fullInitialLinkUrl =
+        resolvedInitialUrl && !resolvedInitialUrl.startsWith("blob:") && !resolvedInitialUrl.startsWith("data:")
+            ? resolvedInitialUrl.startsWith("/") && typeof window !== "undefined"
+                ? `${window.location.origin}${resolvedInitialUrl}`
+                : resolvedInitialUrl
+            : "";
 
     const isPdfFile = Boolean(
         (value && (value.type === "application/pdf" || value.name.toLowerCase().endsWith(".pdf"))) ||
@@ -285,20 +292,28 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
             setInputMode("gdrive");
             setDriveInput((prev) => (prev ? prev : incoming));
             setDriveImgError(false);
+        } else if (fullInitialLinkUrl && !isPdfFile && !isInitialRemoved) {
+            setDriveInput((prev) => (prev ? prev : fullInitialLinkUrl));
         }
-    }, [enableGoogleDrive, urlValue, initialUrl, value]);
+    }, [enableGoogleDrive, urlValue, initialUrl, value, fullInitialLinkUrl, isPdfFile, isInitialRemoved]);
 
     const handleModeChange = (_: React.MouseEvent<HTMLElement>, nextMode: "upload" | "gdrive" | null) => {
         if (!nextMode) return;
         setInputMode(nextMode);
         setFileTypeError(null);
         setDriveImgError(false);
-        if (nextMode === "gdrive" && driveInput.trim()) {
-            const parsed = parseGoogleDriveUrl(driveInput);
-            if (parsed.isGoogleDrive && parsed.id) {
-                onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
-            } else if (driveInput.trim().startsWith("http://") || driveInput.trim().startsWith("https://")) {
-                onUrlChange?.(driveInput.trim());
+        if (nextMode === "gdrive") {
+            const candidate = driveInput.trim() || (!isPdfFile && !isInitialRemoved ? fullInitialLinkUrl : "");
+            if (candidate && !driveInput.trim()) {
+                setDriveInput(candidate);
+            }
+            if (candidate) {
+                const parsed = parseGoogleDriveUrl(candidate);
+                if (parsed.isGoogleDrive && parsed.id) {
+                    onUrlChange?.(`https://drive.google.com/thumbnail?id=${parsed.id}&sz=w1000`);
+                } else if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
+                    onUrlChange?.(candidate);
+                }
             }
         }
     };
