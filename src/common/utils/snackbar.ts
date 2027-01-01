@@ -11,8 +11,9 @@ export function errMessage(err: APIResponse<object>): string {
 
 const commonSnackbarStyle = {
     borderRadius: "10px",
-    boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
-    color: "rgba(255, 255, 255, 0.9)",
+    boxShadow: "0 10px 25px rgba(0, 0, 0, 0.25)",
+    color: "#ffffff",
+    fontWeight: 600,
 };
 
 export const snackbar = {
@@ -20,8 +21,8 @@ export const snackbar = {
         enqueueSnackbar(message, {
             variant: "error",
             style: {
-                backgroundColor: "#B8001F",
-                border: "1px solid #FCFAEE",
+                backgroundColor: "#b91c1c",
+                border: "1px solid #ef4444",
                 ...commonSnackbarStyle,
             },
         });
@@ -30,8 +31,8 @@ export const snackbar = {
         enqueueSnackbar(message, {
             variant: "success",
             style: {
-                backgroundColor: "rgba(0, 255, 0, 0.33)",
-                border: "1px solid rgba(0, 255, 0, 0.5)",
+                backgroundColor: "#15803d",
+                border: "1px solid #22c55e",
                 ...commonSnackbarStyle,
             },
         });
@@ -40,8 +41,8 @@ export const snackbar = {
         enqueueSnackbar(message, {
             variant: "info",
             style: {
-                backgroundColor: "rgba(0, 251, 255, 0.3)",
-                border: "1px solid rgba(0, 251, 255, 0.5)",
+                backgroundColor: "#0369a1",
+                border: "1px solid #38bdf8",
                 ...commonSnackbarStyle,
             },
         });
@@ -50,8 +51,8 @@ export const snackbar = {
         enqueueSnackbar(message, {
             variant: "warning",
             style: {
-                backgroundColor: "rgba(255, 255, 0, 0.33)",
-                border: "1px solid rgba(255, 255, 0, 0.5)",
+                backgroundColor: "#b45309",
+                border: "1px solid #f59e0b",
                 ...commonSnackbarStyle,
             },
         });
