@@ -6,6 +6,7 @@ import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import CropIcon from '@mui/icons-material/Crop';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import DownloadIcon from '@mui/icons-material/Download';
 import LinkIcon from '@mui/icons-material/Link';
 import ImagePreviewModal from '@components/feedback/ImagePreviewModal';
 import { BaseDialog, DialogHeader, DialogBody, DialogFooter } from '@components/Dialog';
@@ -284,6 +285,33 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
         return null;
     })();
 
+    const handleDownloadImage = async (e: React.MouseEvent, targetSrc?: string | null) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!targetSrc) return;
+        const cleanName = (value?.name || label || "foto").replace(/[^a-zA-Z0-9._-]/g, "_");
+        const driveThumbMatch = targetSrc.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+        if (driveThumbMatch?.[1]) {
+            window.open(`https://drive.google.com/uc?export=download&id=${driveThumbMatch[1]}`, "_blank", "noopener,noreferrer");
+            return;
+        }
+        try {
+            const res = await fetch(targetSrc);
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = blobUrl;
+            const ext = blob.type.split("/")[1]?.split(";")[0] || "jpg";
+            a.download = cleanName.includes(".") ? cleanName : `${cleanName}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(blobUrl);
+        } catch {
+            window.open(targetSrc, "_blank", "noopener,noreferrer");
+        }
+    };
+
     useEffect(() => {
         if (!enableGoogleDrive) return;
         if (value) return;
@@ -439,15 +467,27 @@ const UploadFileDropzone: React.FC<UploadFileDropzoneProps> = ({
                                 <Typography variant="caption" color="text.secondary">
                                     Preview foto dari link siap disimpan.
                                 </Typography>
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    startIcon={<VisibilityIcon sx={{ fontSize: 15 }} />}
-                                    onClick={handleOpenZoom}
-                                    sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0.25, px: 1.25, borderRadius: 1.5 }}
-                                >
-                                    Lihat Foto
-                                </Button>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        startIcon={<VisibilityIcon sx={{ fontSize: 15 }} />}
+                                        onClick={handleOpenZoom}
+                                        sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0.25, px: 1.25, borderRadius: 1.5 }}
+                                    >
+                                        Lihat Foto
+                                    </Button>
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        color="success"
+                                        startIcon={<DownloadIcon sx={{ fontSize: 15 }} />}
+                                        onClick={(e) => handleDownloadImage(e, resolvedDrivePreviewUrl)}
+                                        sx={{ textTransform: 'none', fontSize: '0.72rem', py: 0.25, px: 1.25, borderRadius: 1.5 }}
+                                    >
+                                        Download
+                                    </Button>
+                                </Box>
                             </Box>
                         </Box>
                     )}

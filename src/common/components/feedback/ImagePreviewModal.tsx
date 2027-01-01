@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { Dialog, Box, IconButton, Typography, Stack } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import DownloadIcon from "@mui/icons-material/Download";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
@@ -92,6 +93,32 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
         onClose();
     };
 
+    const handleDownload = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const cleanName = (title || "foto").replace(/[^a-zA-Z0-9._-]/g, "_");
+        const driveThumbMatch = src.match(/drive\.google\.com\/thumbnail\?id=([a-zA-Z0-9_-]+)/);
+        if (driveThumbMatch?.[1]) {
+            window.open(`https://drive.google.com/uc?export=download&id=${driveThumbMatch[1]}`, "_blank", "noopener,noreferrer");
+            return;
+        }
+        try {
+            const res = await fetch(src);
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = blobUrl;
+            const ext = blob.type.split("/")[1]?.split(";")[0] || "jpg";
+            a.download = cleanName.includes(".") ? cleanName : `${cleanName}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(blobUrl);
+        } catch {
+            window.open(src, "_blank", "noopener,noreferrer");
+        }
+    };
+
     return (
         <Dialog
             open={open}
@@ -119,15 +146,37 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({
                 },
             }}
         >
-            {/* Top bar: close button */}
+            {/* Top bar: download & close button */}
             <Box
                 sx={{
                     position: "absolute",
                     top: 16,
                     right: 16,
                     zIndex: 20,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.25,
                 }}
             >
+                <IconButton
+                    onClick={handleDownload}
+                    sx={{
+                        bgcolor: "rgba(0, 0, 0, 0.7)",
+                        color: "white",
+                        border: "2px solid rgba(255, 255, 255, 0.3)",
+                        boxShadow: 3,
+                        "&:hover": {
+                            bgcolor: "primary.main",
+                            color: "white",
+                            transform: "scale(1.05)",
+                        },
+                        transition: "all 0.2s ease",
+                    }}
+                    title="Unduh Gambar"
+                    size="medium"
+                >
+                    <DownloadIcon fontSize="medium" />
+                </IconButton>
                 <IconButton
                     onClick={handleClose}
                     sx={{
