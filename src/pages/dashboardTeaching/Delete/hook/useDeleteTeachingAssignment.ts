@@ -46,7 +46,48 @@ const useDeleteTeachingAssignment = () => {
         });
     };
 
-    return { handleDelete };
+    const handleDeleteSubject = async (
+        teacher: TeachingRowSeed["teacher"],
+        subject: TeachingRowSeed["subject"],
+        onSuccess?: () => void
+    ) => {
+        const classRooms = (subject.classes || []).filter((c) => Boolean(c.id_class_room));
+        if (classRooms.length === 0) {
+            snackbar.error("Penugasan ini tidak memiliki ID kelas.");
+            return;
+        }
+        if (classRooms.length === 1) {
+            await handleDelete({ teacher, subject, placement: classRooms[0] }, onSuccess);
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Hapus semua penugasan ${subjectLabel(subject)} (${classRooms.length} kelas) dari guru ini?`
+        );
+        if (!confirmed) return;
+
+        setState((prev) => ({ ...prev, isSubmitting: true }));
+        try {
+            for (const c of classRooms) {
+                await new Promise<void>((resolve, reject) => {
+                    service.delete(c.id_class_room!, {
+                        onSuccess: () => resolve(),
+                        onError: (err) => reject(new Error(err.message || "Gagal menghapus penugasan")),
+                    });
+                });
+            }
+            setState((prev) => ({ ...prev, isSubmitting: false }));
+            snackbar.success(`Semua penugasan ${subjectLabel(subject)} berhasil dihapus`);
+            const latestState = useDashboardTeachingStore.getState().state;
+            fetchTeachingList(filterTeachingMapper(latestState));
+            if (onSuccess) onSuccess();
+        } catch (err: any) {
+            setState((prev) => ({ ...prev, isSubmitting: false }));
+            snackbar.error(err?.message || "Gagal menghapus penugasan");
+        }
+    };
+
+    return { handleDelete, handleDeleteSubject };
 };
 
 export default useDeleteTeachingAssignment;

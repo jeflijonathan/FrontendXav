@@ -17,7 +17,7 @@ import {
 } from "@mui/material";
 import { Add, Delete, MenuBook, Person } from "@mui/icons-material";
 import { BaseDialog, DialogHeader, DialogBody } from "@components/Dialog";
-import type { TeachingTeacherRowModel, TeachingSubjectRowModel, TeachingClassRowModel } from "@api/teaching/model";
+import type { TeachingTeacherRowModel } from "@api/teaching/model";
 import {
     calculateTeacherTotalJp,
     formatClassLabel,
@@ -35,47 +35,19 @@ interface Props {
     onOpenAdd: (teacherId: string) => void;
 }
 
-interface FlatAssignmentItem {
-    subject: TeachingSubjectRowModel;
-    placement: TeachingClassRowModel;
-}
-
 const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
     teacher,
     isOpen,
     onClose,
     onOpenAdd,
 }) => {
-    const { handleDelete } = useDeleteTeachingAssignment();
+    const { handleDelete, handleDeleteSubject } = useDeleteTeachingAssignment();
 
     if (!teacher) return null;
 
     const subjects = teacher.subjects || [];
     const totalJp = teacher.total_jp ?? calculateTeacherTotalJp(subjects);
     const teacherName = formatTeacherFullName(teacher);
-
-    // Flatten all subject + class assignments for table display
-    const flatAssignments: FlatAssignmentItem[] = [];
-    subjects.forEach((subject) => {
-        if (!subject.classes || subject.classes.length === 0) {
-            flatAssignments.push({
-                subject,
-                placement: {
-                    id_class_room: null,
-                    id_class: null,
-                    class_name: null,
-                    kelas: null,
-                    id_school_information: null,
-                    periode: null,
-                    status: true,
-                },
-            });
-        } else {
-            subject.classes.forEach((placement) => {
-                flatAssignments.push({ subject, placement });
-            });
-        }
-    });
 
     const canAddSubject = subjects.length < MAX_SUBJECTS_PER_TEACHER;
 
@@ -178,7 +150,7 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                 fontSize: "0.78rem",
                             }}
                         >
-                            + Tambah Mapel / Kelas
+                            Tambah Mapel / Kelas
                         </Button>
                     </Box>
 
@@ -220,7 +192,7 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {flatAssignments.length === 0 ? (
+                                {subjects.length === 0 ? (
                                     <TableRow>
                                         <TableCell colSpan={7} sx={{ py: 4, textAlign: "center", color: "text.secondary" }}>
                                             <MenuBook sx={{ fontSize: 32, color: "text.disabled", mb: 1, display: "block", mx: "auto" }} />
@@ -228,23 +200,21 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    flatAssignments.map((item, idx) => {
-                                        const { name, code } = formatSubjectDisplay(item.subject);
-                                        const classText = formatClassLabel(item.placement);
-                                        const periodText = item.placement.periode || "-";
-                                        const jpAmount = item.subject.jp_amount;
-                                        const seed = {
-                                            teacher,
-                                            subject: item.subject,
-                                            placement: item.placement,
-                                        };
+                                    subjects.map((subject, idx) => {
+                                        const { name, code } = formatSubjectDisplay(subject);
+                                        const placements = subject.classes || [];
+                                        const periodList = Array.from(
+                                            new Set(placements.map((p) => p.periode).filter(Boolean))
+                                        );
+                                        const periodText = periodList.length > 0 ? periodList.join(", ") : "-";
+                                        const jpAmount = subject.jp_amount;
+                                        const isActive =
+                                            placements.length === 0 || placements.some((p) => Boolean(p.status));
+                                        const hasDeletableClass = placements.some((p) => Boolean(p.id_class_room));
 
                                         return (
                                             <TableRow
-                                                key={
-                                                    item.placement.id_class_room ||
-                                                    `${item.subject.id_subject}-${idx}`
-                                                }
+                                                key={subject.id_teacher_subject || subject.id_subject || idx}
                                                 hover
                                                 sx={{
                                                     "&:last-child td, &:last-child th": { border: 0 },
@@ -264,13 +234,40 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                                     )}
                                                 </TableCell>
                                                 <TableCell sx={{ py: 1 }}>
-                                                    <Chip
-                                                        label={classText}
-                                                        size="small"
-                                                        variant="outlined"
-                                                        color="primary"
-                                                        sx={{ fontWeight: 700, fontSize: "0.73rem" }}
-                                                    />
+                                                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+                                                        {placements.length === 0 ? (
+                                                            <Chip
+                                                                label="-"
+                                                                size="small"
+                                                                variant="outlined"
+                                                                sx={{ fontWeight: 700, fontSize: "0.73rem" }}
+                                                            />
+                                                        ) : (
+                                                            placements.map((placement, cIdx) => {
+                                                                const classText = formatClassLabel(placement);
+                                                                return (
+                                                                    <Chip
+                                                                        key={placement.id_class_room || `${classText}-${cIdx}`}
+                                                                        label={classText}
+                                                                        size="small"
+                                                                        variant="outlined"
+                                                                        color="primary"
+                                                                        onDelete={
+                                                                            placement.id_class_room
+                                                                                ? () =>
+                                                                                      handleDelete({
+                                                                                          teacher,
+                                                                                          subject,
+                                                                                          placement,
+                                                                                      })
+                                                                                : undefined
+                                                                        }
+                                                                        sx={{ fontWeight: 700, fontSize: "0.73rem" }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        )}
+                                                    </Box>
                                                 </TableCell>
                                                 <TableCell sx={{ fontSize: "0.78rem", py: 1, color: "text.secondary" }}>
                                                     {periodText}
@@ -286,20 +283,20 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                                 </TableCell>
                                                 <TableCell sx={{ textAlign: "center", py: 1 }}>
                                                     <Chip
-                                                        label={item.placement.status ? "Aktif" : "Non Aktif"}
+                                                        label={isActive ? "Aktif" : "Non Aktif"}
                                                         size="small"
-                                                        color={item.placement.status ? "success" : "default"}
+                                                        color={isActive ? "success" : "default"}
                                                         variant="outlined"
                                                         sx={{ fontSize: "0.7rem", height: 22 }}
                                                     />
                                                 </TableCell>
                                                 <TableCell sx={{ textAlign: "center", py: 1 }}>
-                                                    {item.placement.id_class_room && (
-                                                        <Tooltip title="Hapus Penugasan ini">
+                                                    {hasDeletableClass && (
+                                                        <Tooltip title="Hapus semua kelas untuk mapel ini">
                                                             <IconButton
                                                                 size="small"
                                                                 color="error"
-                                                                onClick={() => handleDelete(seed)}
+                                                                onClick={() => handleDeleteSubject(teacher, subject)}
                                                                 sx={{
                                                                     p: 0.5,
                                                                     borderRadius: 1.5,
