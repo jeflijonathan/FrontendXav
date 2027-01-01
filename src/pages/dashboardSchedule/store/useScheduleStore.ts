@@ -473,11 +473,11 @@ const mapTeachingStaffToTeacherEntries = (staffList: TeachingTeacherRowModel[]):
     staffList.forEach((teacher) => {
         const fullName = `${teacher.first_name || ''} ${teacher.last_name || ''}`.trim() || 'Guru Pengajar';
 
-        // Filter: HANYA mapel yang benar-benar aktif dan memiliki alokasi kelas di periode ini
+        // Filter: HANYA mapel yang benar-benar aktif (status !== false) dan memiliki alokasi kelas aktif di periode ini
         const validSubjects = (teacher.subjects || []).filter((subj) => {
             const hasSubject = Boolean(subj.id_subject || subj.subject_name);
-            const hasClasses = Array.isArray(subj.classes) && subj.classes.length > 0;
-            return hasSubject && hasClasses;
+            const activeClasses = (subj.classes || []).filter((c) => c.status !== false);
+            return hasSubject && activeClasses.length > 0;
         });
 
         // JIKA GURU BELUM DIINPUT MATA PELAJARAN / KELASNYA PADA PERIODE INI, JANGAN TAMPILKAN!
@@ -500,6 +500,7 @@ const mapTeachingStaffToTeacherEntries = (staffList: TeachingTeacherRowModel[]):
                 (subj.subject_name || '').toLowerCase().includes('tkj');
 
             const assignedClassNames: string[] = (subj.classes || [])
+                .filter((c) => c.status !== false)
                 .map((c) => c.class_name || '')
                 .filter(Boolean);
 

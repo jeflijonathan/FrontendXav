@@ -83,7 +83,20 @@ const useTeachingList = () => {
         fetchAllTeachers();
         teachingService.getPeriods({
             onSuccess: (periods: TeachingPeriodModel[]) => {
-                setState((prev) => ({ ...prev, periods }));
+                setState((prev) => {
+                    const activePeriod =
+                        periods.find((p) => p.status) || periods[0];
+                    const nextPeriode =
+                        prev.filters.periode || activePeriod?.periode || "";
+                    return {
+                        ...prev,
+                        periods,
+                        filters: {
+                            ...prev.filters,
+                            periode: nextPeriode,
+                        },
+                    };
+                });
             },
             onError: () => {},
         });

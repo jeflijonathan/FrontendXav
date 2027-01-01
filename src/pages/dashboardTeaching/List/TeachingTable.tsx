@@ -116,6 +116,7 @@ const TeachingTable = () => {
                         <Select
                             labelId="teaching-filter-periode-label"
                             label="Periode"
+                            displayEmpty
                             value={state.filters.periode}
                             onChange={(event) =>
                                 handleFilterPeriode(event.target.value)

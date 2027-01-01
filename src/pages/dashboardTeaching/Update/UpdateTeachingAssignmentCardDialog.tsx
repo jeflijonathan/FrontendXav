@@ -15,9 +15,10 @@ import {
     Tooltip,
     Typography,
 } from "@mui/material";
-import { Add, Delete, MenuBook, Person } from "@mui/icons-material";
+import { Add, Block, CheckCircleOutline, MenuBook, Person } from "@mui/icons-material";
 import { BaseDialog, DialogHeader, DialogBody } from "@components/Dialog";
-import type { TeachingTeacherRowModel } from "@api/teaching/model";
+import TeachingService from "@api/teaching/service";
+import type { TeachingTeacherRowModel, TeachingSubjectRowModel, TeachingClassRowModel } from "@api/teaching/model";
 import {
     calculateTeacherTotalJp,
     formatClassLabel,
@@ -26,7 +27,10 @@ import {
     formatTeacherFullName,
     MAX_SUBJECTS_PER_TEACHER,
 } from "../utils/teachingBusinessLogic";
-import useDeleteTeachingAssignment from "../Delete/hook/useDeleteTeachingAssignment";
+import useDashboardTeachingStore from "../store";
+import useTeachingList from "../List/hook/useTeachingList";
+import { filterTeachingMapper } from "../List/utils/FilterTeachingMapper";
+import { snackbar } from "@utils/snackbar";
 
 interface Props {
     teacher: TeachingTeacherRowModel | null;
@@ -41,15 +45,82 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
     onClose,
     onOpenAdd,
 }) => {
-    const { handleDelete, handleDeleteSubject } = useDeleteTeachingAssignment();
+    const { state, setState } = useDashboardTeachingStore();
+    const { fetchTeachingList } = useTeachingList();
+    const teachingService = new TeachingService();
 
     if (!teacher) return null;
 
-    const subjects = teacher.subjects || [];
-    const totalJp = teacher.total_jp ?? calculateTeacherTotalJp(subjects);
-    const teacherName = formatTeacherFullName(teacher);
+    // Ambil data guru terbaru dari store agar perubahan status langsung terlihat tanpa menutup dialog
+    const liveTeacher =
+        state.allTeachers.find((t) => t.id_teacher === teacher.id_teacher) ||
+        state.data.find((t) => t.id_teacher === teacher.id_teacher) ||
+        teacher;
+
+    const subjects = liveTeacher.subjects || [];
+    const totalJp = liveTeacher.total_jp ?? calculateTeacherTotalJp(subjects);
+    const teacherName = formatTeacherFullName(liveTeacher);
 
     const canAddSubject = subjects.length < MAX_SUBJECTS_PER_TEACHER;
+
+    const handleTogglePlacementStatus = async (
+        subject: TeachingSubjectRowModel,
+        placement: TeachingClassRowModel
+    ) => {
+        if (!placement.id_class_room) return;
+        const nextStatus = !placement.status;
+        setState((prev) => ({ ...prev, isSubmitting: true }));
+        await teachingService.update(
+            placement.id_class_room,
+            { status: nextStatus },
+            {
+                onSuccess: () => {
+                    setState((prev) => ({ ...prev, isSubmitting: false }));
+                    snackbar.success(
+                        `${subject.subject_name} (${formatClassLabel(placement)}) diubah menjadi ${nextStatus ? "Aktif" : "Non Aktif"}`
+                    );
+                    const latestState = useDashboardTeachingStore.getState().state;
+                    fetchTeachingList(filterTeachingMapper(latestState));
+                },
+                onError: (err) => {
+                    setState((prev) => ({ ...prev, isSubmitting: false }));
+                    snackbar.error(err.message || "Gagal mengubah status penugasan");
+                },
+            }
+        );
+    };
+
+    const handleToggleSubjectStatus = async (subject: TeachingSubjectRowModel) => {
+        const classRooms = (subject.classes || []).filter((c) => Boolean(c.id_class_room));
+        if (classRooms.length === 0) return;
+        const anyActive = classRooms.some((c) => Boolean(c.status));
+        const nextStatus = !anyActive;
+
+        setState((prev) => ({ ...prev, isSubmitting: true }));
+        try {
+            for (const c of classRooms) {
+                await new Promise<void>((resolve, reject) => {
+                    teachingService.update(
+                        c.id_class_room!,
+                        { status: nextStatus },
+                        {
+                            onSuccess: () => resolve(),
+                            onError: (err) => reject(new Error(err.message || "Gagal mengubah status")),
+                        }
+                    );
+                });
+            }
+            setState((prev) => ({ ...prev, isSubmitting: false }));
+            snackbar.success(
+                `Status ${subject.subject_name} diubah menjadi ${nextStatus ? "Aktif" : "Non Aktif"}`
+            );
+            const latestState = useDashboardTeachingStore.getState().state;
+            fetchTeachingList(filterTeachingMapper(latestState));
+        } catch (err: any) {
+            setState((prev) => ({ ...prev, isSubmitting: false }));
+            snackbar.error(err?.message || "Gagal mengubah status penugasan");
+        }
+    };
 
     return (
         <BaseDialog isOpen={isOpen} onClose={onClose} maxWidth="md">
@@ -245,25 +316,37 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                                         ) : (
                                                             placements.map((placement, cIdx) => {
                                                                 const classText = formatClassLabel(placement);
+                                                                const isClsActive = placement.status !== false;
                                                                 return (
-                                                                    <Chip
+                                                                    <Tooltip
                                                                         key={placement.id_class_room || `${classText}-${cIdx}`}
-                                                                        label={classText}
-                                                                        size="small"
-                                                                        variant="outlined"
-                                                                        color="primary"
-                                                                        onDelete={
+                                                                        title={
                                                                             placement.id_class_room
-                                                                                ? () =>
-                                                                                      handleDelete({
-                                                                                          teacher,
-                                                                                          subject,
-                                                                                          placement,
-                                                                                      })
-                                                                                : undefined
+                                                                                ? isClsActive
+                                                                                    ? "Klik untuk nonaktifkan kelas ini"
+                                                                                    : "Klik untuk aktifkan kembali kelas ini"
+                                                                                : ""
                                                                         }
-                                                                        sx={{ fontWeight: 700, fontSize: "0.73rem" }}
-                                                                    />
+                                                                    >
+                                                                        <Chip
+                                                                            label={isClsActive ? classText : `${classText} (Non Aktif)`}
+                                                                            size="small"
+                                                                            variant="outlined"
+                                                                            color={isClsActive ? "primary" : "default"}
+                                                                            onClick={
+                                                                                placement.id_class_room
+                                                                                    ? () => handleTogglePlacementStatus(subject, placement)
+                                                                                    : undefined
+                                                                            }
+                                                                            sx={{
+                                                                                fontWeight: 700,
+                                                                                fontSize: "0.73rem",
+                                                                                opacity: isClsActive ? 1 : 0.6,
+                                                                                textDecoration: isClsActive ? "none" : "line-through",
+                                                                                cursor: placement.id_class_room ? "pointer" : "default",
+                                                                            }}
+                                                                        />
+                                                                    </Tooltip>
                                                                 );
                                                             })
                                                         )}
@@ -282,28 +365,44 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
                                                     />
                                                 </TableCell>
                                                 <TableCell sx={{ textAlign: "center", py: 1 }}>
-                                                    <Chip
-                                                        label={isActive ? "Aktif" : "Non Aktif"}
-                                                        size="small"
-                                                        color={isActive ? "success" : "default"}
-                                                        variant="outlined"
-                                                        sx={{ fontSize: "0.7rem", height: 22 }}
-                                                    />
+                                                    <Tooltip title={isActive ? "Klik untuk ubah ke Non Aktif" : "Klik untuk ubah ke Aktif"}>
+                                                        <Chip
+                                                            label={isActive ? "Aktif" : "Non Aktif"}
+                                                            size="small"
+                                                            color={isActive ? "success" : "error"}
+                                                            variant="outlined"
+                                                            onClick={
+                                                                hasDeletableClass
+                                                                    ? () => handleToggleSubjectStatus(subject)
+                                                                    : undefined
+                                                            }
+                                                            sx={{
+                                                                fontSize: "0.7rem",
+                                                                height: 22,
+                                                                fontWeight: 700,
+                                                                cursor: hasDeletableClass ? "pointer" : "default",
+                                                            }}
+                                                        />
+                                                    </Tooltip>
                                                 </TableCell>
                                                 <TableCell sx={{ textAlign: "center", py: 1 }}>
                                                     {hasDeletableClass && (
-                                                        <Tooltip title="Hapus semua kelas untuk mapel ini">
+                                                        <Tooltip title={isActive ? "Nonaktifkan mapel ini" : "Aktifkan kembali mapel ini"}>
                                                             <IconButton
                                                                 size="small"
-                                                                color="error"
-                                                                onClick={() => handleDeleteSubject(teacher, subject)}
+                                                                color={isActive ? "warning" : "success"}
+                                                                disabled={state.isSubmitting}
+                                                                onClick={() => handleToggleSubjectStatus(subject)}
                                                                 sx={{
                                                                     p: 0.5,
                                                                     borderRadius: 1.5,
-                                                                    "&:hover": { bgcolor: "error.50" },
                                                                 }}
                                                             >
-                                                                <Delete fontSize="small" />
+                                                                {isActive ? (
+                                                                    <Block fontSize="small" />
+                                                                ) : (
+                                                                    <CheckCircleOutline fontSize="small" />
+                                                                )}
                                                             </IconButton>
                                                         </Tooltip>
                                                     )}
@@ -320,7 +419,7 @@ const UpdateTeachingAssignmentCardDialog: React.FC<Props> = ({
 
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                         <Typography variant="caption" color="text.secondary">
-                            Maksimal {MAX_SUBJECTS_PER_TEACHER} mata pelajaran per guru. Penugasan dapat dihapus langsung pada tabel di atas.
+                            Maksimal {MAX_SUBJECTS_PER_TEACHER} mata pelajaran per guru. Klik chip kelas atau status untuk mengubah Aktif / Non Aktif (penugasan Non Aktif tidak akan dibaca saat input &amp; shuffle jadwal).
                         </Typography>
                         <Button
                             variant="outlined"
