@@ -13,8 +13,10 @@ export const useEmployeeProfileForm = () => {
         employeeProfileData,
         isLoading,
         isSaving,
+        isUploadingPhoto,
         fetchEmployeeProfile,
         updateEmployeeProfile,
+        uploadImageFile,
     } = useEmployeeProfile();
 
     const form = useForm<EmployeeProfileFormValues>({
@@ -36,6 +38,7 @@ export const useEmployeeProfileForm = () => {
     const onSubmit = form.handleSubmit(async (data: EmployeeProfileFormValues) => {
         await updateEmployeeProfile(data, () => {
             form.setValue("new_password", "");
+            form.setValue("confirm_password", "");
         });
     });
 
@@ -44,8 +47,10 @@ export const useEmployeeProfileForm = () => {
         employeeProfileData,
         isLoading,
         isSaving,
+        isUploadingPhoto,
         onSubmit,
         reloadProfile: fetchEmployeeProfile,
+        uploadImageFile,
     };
 };
 

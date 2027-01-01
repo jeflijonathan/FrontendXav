@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
+    Autocomplete,
     Box,
     Card,
     CardContent,
@@ -26,10 +27,13 @@ import {
     Security as SecurityIcon,
     Save as SaveIcon,
     Refresh as RefreshIcon,
+    PhotoCamera as PhotoCameraIcon,
+    UploadFile as UploadFileIcon,
     Visibility,
     VisibilityOff,
 } from "@mui/icons-material";
 import getProfilePhotoUrl from "@utils/getProfilePhotoUrl";
+import KtpInput from "@pages/dashboardEmployee/components/KtpInput";
 import useEmployeeProfileForm from "./hooks/useEmployeeProfileForm";
 
 interface TabPanelProps {
@@ -59,8 +63,10 @@ const EmployeeProfile: React.FC = () => {
         employeeProfileData,
         isLoading,
         isSaving,
+        isUploadingPhoto,
         onSubmit,
         reloadProfile,
+        uploadImageFile,
     } = useEmployeeProfileForm();
 
     const {
@@ -72,8 +78,36 @@ const EmployeeProfile: React.FC = () => {
 
     const [tabIndex, setTabIndex] = useState(0);
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const profileFileRef = useRef<HTMLInputElement>(null);
+    const ktpFileRef = useRef<HTMLInputElement>(null);
 
     const genderValue = watch("gender") || "L";
+    const profileUrlValue = watch("profile_url");
+    const ktpValue = watch("ktp") || "";
+    const ktpPhotoIdValue = watch("ktp_photo_id");
+    const titlesDepanValue = watch("titles_depan") || [];
+    const titlesBelakangValue = watch("titles_belakang") || [];
+
+    const handleProfileFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const uploadedId = await uploadImageFile(file);
+        if (uploadedId) {
+            setValue("profile_url", uploadedId, { shouldDirty: true });
+        }
+        e.target.value = "";
+    };
+
+    const handleKtpFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const uploadedId = await uploadImageFile(file);
+        if (uploadedId) {
+            setValue("ktp_photo_id", uploadedId, { shouldDirty: true });
+        }
+        e.target.value = "";
+    };
 
     if (isLoading && !employeeProfileData) {
         return (
@@ -127,22 +161,41 @@ const EmployeeProfile: React.FC = () => {
                         textAlign: { xs: "center", sm: "left" },
                     }}
                 >
-                    <Avatar
-                        src={getProfilePhotoUrl(employeeProfileData?.profile_url)}
-                        sx={{
-                            width: 88,
-                            height: 88,
-                            bgcolor: "secondary.main",
-                            fontSize: "2rem",
-                            fontWeight: "bold",
-                            boxShadow: (theme) =>
-                                theme.palette.mode === "dark"
-                                    ? "0 4px 14px rgba(0,0,0,0.4)"
-                                    : "0 4px 14px rgba(0,0,0,0.1)",
-                        }}
-                    >
-                        {initialName}
-                    </Avatar>
+                    <Box sx={{ position: "relative", display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                        <Avatar
+                            src={getProfilePhotoUrl(profileUrlValue || employeeProfileData?.profile_url)}
+                            sx={{
+                                width: 88,
+                                height: 88,
+                                bgcolor: "secondary.main",
+                                fontSize: "2rem",
+                                fontWeight: "bold",
+                                boxShadow: (theme) =>
+                                    theme.palette.mode === "dark"
+                                        ? "0 4px 14px rgba(0,0,0,0.4)"
+                                        : "0 4px 14px rgba(0,0,0,0.1)",
+                            }}
+                        >
+                            {initialName}
+                        </Avatar>
+                        <input
+                            ref={profileFileRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            hidden
+                            onChange={handleProfileFileChange}
+                        />
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            startIcon={isUploadingPhoto ? <CircularProgress size={14} /> : <PhotoCameraIcon sx={{ fontSize: 15 }} />}
+                            disabled={isUploadingPhoto || isSaving}
+                            onClick={() => profileFileRef.current?.click()}
+                            sx={{ textTransform: "none", fontSize: "0.72rem", py: 0.25, px: 1.25, borderRadius: 2 }}
+                        >
+                            Ganti Foto
+                        </Button>
+                    </Box>
 
                     <Box sx={{ flex: 1 }}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", justifyContent: { xs: "center", sm: "flex-start" } }}>
@@ -301,8 +354,96 @@ const EmployeeProfile: React.FC = () => {
                                 </div>
                                 <div>
                                     <TextField
+                                        label="NIY (Nomor Induk Yayasan)"
+                                        fullWidth
+                                        value={employeeProfileData?.niy || "-"}
+                                        slotProps={{ input: { readOnly: true } }}
+                                        helperText="NIY dikelola oleh administrator"
+                                    />
+                                </div>
+
+                                <div>
+                                    <Autocomplete
+                                        multiple
+                                        freeSolo
+                                        options={["Dr.", "Prof.", "Ir.", "H.", "Hj.", "Drs.", "Dra."]}
+                                        value={titlesDepanValue}
+                                        onChange={(_, newValue) =>
+                                            setValue("titles_depan", newValue as string[], { shouldDirty: true })
+                                        }
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Gelar Depan"
+                                                placeholder="Ketik lalu tekan Enter (misal: Drs.)"
+                                            />
+                                        )}
+                                    />
+                                </div>
+                                <div>
+                                    <Autocomplete
+                                        multiple
+                                        freeSolo
+                                        options={["S.Pd.", "S.Kom.", "S.E.", "S.T.", "M.Pd.", "M.Kom.", "M.M."]}
+                                        value={titlesBelakangValue}
+                                        onChange={(_, newValue) =>
+                                            setValue("titles_belakang", newValue as string[], { shouldDirty: true })
+                                        }
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Gelar Belakang"
+                                                placeholder="Ketik lalu tekan Enter (misal: S.Kom.)"
+                                            />
+                                        )}
+                                    />
+                                </div>
+
+                                <div>
+                                    <KtpInput
+                                        value={ktpValue}
+                                        onChange={(val) => setValue("ktp", val, { shouldValidate: true })}
+                                        error={Boolean(errors.ktp)}
+                                        helperText={errors.ktp?.message}
+                                    />
+                                </div>
+                                <div>
+                                    <input
+                                        ref={ktpFileRef}
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        hidden
+                                        onChange={handleKtpFileChange}
+                                    />
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", height: "100%" }}>
+                                        <Button
+                                            variant="outlined"
+                                            size="small"
+                                            startIcon={<UploadFileIcon />}
+                                            disabled={isUploadingPhoto || isSaving}
+                                            onClick={() => ktpFileRef.current?.click()}
+                                            sx={{ textTransform: "none", borderRadius: 2 }}
+                                        >
+                                            {ktpPhotoIdValue ? "Ganti Foto KTP" : "Unggah Foto KTP"}
+                                        </Button>
+                                        {ktpPhotoIdValue && (
+                                            <Chip
+                                                label="Foto KTP Tersimpan"
+                                                color="success"
+                                                size="small"
+                                                variant="outlined"
+                                                onDelete={() => setValue("ktp_photo_id", null, { shouldDirty: true })}
+                                            />
+                                        )}
+                                    </Box>
+                                </div>
+
+                                <div className="md:col-span-2">
+                                    <TextField
                                         label="Deskripsi / Catatan Tambahan"
                                         fullWidth
+                                        multiline
+                                        rows={2}
                                         {...register("description")}
                                         error={Boolean(errors.description)}
                                         helperText={errors.description?.message}
@@ -361,9 +502,19 @@ const EmployeeProfile: React.FC = () => {
                         {/* Tab 3: Keamanan */}
                         <TabPanel value={tabIndex} index={2}>
                             <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                                Pengaturan Kata Sandi
+                                Pengaturan Akun &amp; Kata Sandi
                             </Typography>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="md:col-span-2">
+                                    <TextField
+                                        label="Username Akun"
+                                        fullWidth
+                                        required
+                                        {...register("username")}
+                                        error={Boolean(errors.username)}
+                                        helperText={errors.username?.message || "Digunakan untuk masuk ke sistem"}
+                                    />
+                                </div>
                                 <div>
                                     <TextField
                                         label="Kata Sandi Baru"
@@ -382,6 +533,31 @@ const EmployeeProfile: React.FC = () => {
                                                             edge="end"
                                                         >
                                                             {showPassword ? <VisibilityOff /> : <Visibility />}
+                                                        </IconButton>
+                                                    </InputAdornment>
+                                                ),
+                                            },
+                                        }}
+                                    />
+                                </div>
+                                <div>
+                                    <TextField
+                                        label="Konfirmasi Kata Sandi Baru"
+                                        type={showConfirmPassword ? "text" : "password"}
+                                        fullWidth
+                                        placeholder="Ulangi kata sandi baru"
+                                        {...register("confirm_password")}
+                                        error={Boolean(errors.confirm_password)}
+                                        helperText={errors.confirm_password?.message}
+                                        slotProps={{
+                                            input: {
+                                                endAdornment: (
+                                                    <InputAdornment position="end">
+                                                        <IconButton
+                                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                                            edge="end"
+                                                        >
+                                                            {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
                                                         </IconButton>
                                                     </InputAdornment>
                                                 ),
