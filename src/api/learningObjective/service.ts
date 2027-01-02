@@ -229,4 +229,39 @@ export default class LearningObjectiveService {
     }
     if (callback.onFullfilled) callback.onFullfilled();
   }
+
+  async downloadExamTemplate(params: {
+    id_school_information: string;
+    id_class: string;
+    id_mapel: string;
+    exam_type: "uts" | "uas";
+  }) {
+    const fallback = `Template_Nilai_${params.exam_type.toUpperCase()}.xlsx`;
+    await this.service.DOWNLOADBLOB(
+      `${this.basePath}grades/template-exam`,
+      params,
+      undefined,
+      fallback
+    );
+  }
+
+  async importExamScores(payload: {
+    file: File;
+    id_school_information: string;
+    id_class: string;
+    id_mapel: string;
+    exam_type: "uts" | "uas";
+  }) {
+    const formData = new FormData();
+    formData.append("file", payload.file);
+    formData.append("id_school_information", payload.id_school_information);
+    formData.append("id_class", payload.id_class);
+    formData.append("id_mapel", payload.id_mapel);
+    formData.append("exam_type", payload.exam_type);
+    const res = await this.service.POSTFORMDATA<any>(
+      `${this.basePath}grades/import-exam`,
+      formData
+    );
+    return res.data;
+  }
 }

@@ -4,6 +4,7 @@ import {
   CheckCircle,
   ChevronLeft,
   ChevronRight,
+  CloudUpload,
   InfoOutlined,
   Layers,
   Person,
@@ -13,6 +14,7 @@ import {
 import { Tooltip } from "@mui/material";
 import useGradeInput from "./hook/useGradeInput";
 import ScheduleClassCards from "../components/ScheduleClassCards";
+import ImportExamScoreDialog from "./components/ImportExamScoreDialog";
 import {
   buildFormatifMatrix,
   buildHierarchicalTPRows,
@@ -46,11 +48,13 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
     handleSemesterChange,
     handleFillStandardScore,
     handleSaveAll,
+    fetchGradeSheet,
   } = useGradeInput();
 
   const [viewMode, setViewMode] = useState<"student" | "matrix">("student");
   const [selectedStudentIdx, setSelectedStudentIdx] = useState(0);
   const [summaryMode, setSummaryMode] = useState<"avg" | "total">("avg");
+  const [importExamType, setImportExamType] = useState<"uts" | "uas" | null>(null);
 
   const tps = gradeSheet?.tps || [];
   const students = gradeSheet?.students || [];
@@ -122,14 +126,36 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenCreateTP}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold cursor-pointer"
-          >
-            <Add sx={{ fontSize: 15 }} />
-            Tambah TP
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedClass && selectedMapel && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setImportExamType("uts")}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-semibold cursor-pointer"
+                >
+                  <CloudUpload sx={{ fontSize: 15 }} />
+                  Import Nilai UTS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImportExamType("uas")}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40 text-xs font-semibold cursor-pointer"
+                >
+                  <CloudUpload sx={{ fontSize: 15 }} />
+                  Import Nilai UAS
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={onOpenCreateTP}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-xs font-semibold cursor-pointer"
+            >
+              <Add sx={{ fontSize: 15 }} />
+              Tambah TP
+            </button>
+          </div>
         </div>
 
         {/* Kartu Pilih Kelas sesuai jadwal yang disahkan */}
@@ -934,6 +960,28 @@ const GradeInputView = ({ onOpenCreateTP, onGoToLingkupMateri }: GradeInputViewP
             </table>
           </div>
         </div>
+      )}
+
+      {importExamType && (
+        <ImportExamScoreDialog
+          open={Boolean(importExamType)}
+          examType={importExamType}
+          idSchoolInformation={selectedSchoolInfo}
+          idClass={selectedClass}
+          idMapel={selectedMapel}
+          className={
+            availableClasses.find((c) => c.id_class === selectedClass)?.name ||
+            teachingContext?.classes?.find((c) => c.id_class === selectedClass)?.name ||
+            "-"
+          }
+          mapelName={
+            teachingContext?.subjects?.find((m) => m.id_subject === selectedMapel)?.name || "-"
+          }
+          onClose={() => setImportExamType(null)}
+          onImported={() => {
+            fetchGradeSheet(selectedSchoolInfo, selectedClass, selectedMapel);
+          }}
+        />
       )}
     </div>
   );

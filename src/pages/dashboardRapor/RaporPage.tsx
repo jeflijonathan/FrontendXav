@@ -145,12 +145,14 @@ const RaporPage: React.FC<RaporPageProps> = ({ embedded = false }) => {
             {/* Filter Toolbar */}
             <Paper elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: 3, border: "1px solid", borderColor: "divider" }}>
                 <Stack
-                    direction={{ xs: "column", md: "row" }}
-                    spacing={2}
-                    alignItems={{ xs: "stretch", md: "center" }}
+                    direction={{ xs: "column", lg: "row" }}
+                    spacing={1.5}
+                    useFlexGap
+                    flexWrap="wrap"
+                    alignItems={{ xs: "stretch", lg: "center" }}
                     justifyContent="space-between"
                 >
-                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} flexWrap="wrap" flex={1}>
+                    <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} useFlexGap flexWrap="wrap" flex={1}>
                         <FormControl size="small" sx={{ minWidth: 180 }}>
                             <InputLabel>Tahun Ajaran</InputLabel>
                             <Select
@@ -220,7 +222,15 @@ const RaporPage: React.FC<RaporPageProps> = ({ embedded = false }) => {
                         startIcon={downloading ? <CircularProgress size={16} color="inherit" /> : <DownloadIcon />}
                         disabled={downloading || !report}
                         onClick={handleDownloadPdf}
-                        sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 700,
+                            borderRadius: 2,
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                            px: 2.5,
+                            height: 40,
+                        }}
                     >
                         {downloading ? "Mengunduh..." : "Download Rapor (PDF)"}
                     </Button>
@@ -243,16 +253,22 @@ const RaporPage: React.FC<RaporPageProps> = ({ embedded = false }) => {
                 <>
                     {/* Panel Kriteria Pengambilan Keputusan & Kelulusan Manual */}
                     <Paper elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: 3, border: "1px solid", borderColor: "divider" }}>
-                        <Stack direction={{ xs: "column", md: "row" }} spacing={2} justifyContent="space-between" mb={2}>
-                            <Box>
-                                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                        <Stack
+                            direction={{ xs: "column", md: "row" }}
+                            spacing={2}
+                            justifyContent="space-between"
+                            alignItems={{ xs: "flex-start", md: "center" }}
+                            mb={2.5}
+                        >
+                            <Box sx={{ flex: 1, minWidth: 240 }}>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.35 }}>
                                     Kriteria Pengambilan Keputusan & Kelulusan Siswa
                                 </Typography>
-                                <Typography variant="caption" color="text.secondary">
+                                <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5, lineHeight: 1.5 }}>
                                     Catatan kriteria: Kehadiran di bawah 95% atau ≥ 4 mata pelajaran di bawah rata-rata.
                                 </Typography>
                             </Box>
-                            <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
+                            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ flexShrink: 0 }}>
                                 <Chip
                                     size="small"
                                     icon={report.decision.absen_kurang ? <WarningAmberIcon /> : <CheckCircleIcon />}
@@ -275,48 +291,60 @@ const RaporPage: React.FC<RaporPageProps> = ({ embedded = false }) => {
                         </Stack>
 
                         {report.decision.alasan.length > 0 && (
-                            <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }}>
+                            <Alert severity="warning" sx={{ mb: 2.5, borderRadius: 2 }}>
                                 Perhatian: {report.decision.alasan.join("; ")}.
                             </Alert>
                         )}
 
                         {!isStudent && (
-                            <>
-                                <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }}>
-                                    <FormControl size="small" sx={{ minWidth: 200 }}>
-                                        <InputLabel>Keputusan Manual</InputLabel>
-                                        <Select
-                                            label="Keputusan Manual"
-                                            value={keputusanManual}
-                                            onChange={(e) => setKeputusanManual(e.target.value)}
-                                        >
-                                            {KEPUTUSAN_OPTIONS.map((opt) => (
-                                                <MenuItem key={opt} value={opt}>
-                                                    {opt}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-
-                                    <TextField
-                                        size="small"
-                                        fullWidth
-                                        label="Catatan Wali Kelas (Opsional)"
-                                        value={catatanWali}
-                                        onChange={(e) => setCatatanWali(e.target.value)}
-                                    />
-
-                                    <Button
-                                        variant="contained"
-                                        startIcon={savingDecision ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
-                                        disabled={savingDecision}
-                                        onClick={handleSaveManualDecision}
-                                        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2, whiteSpace: "nowrap" }}
+                            <Stack
+                                direction={{ xs: "column", md: "row" }}
+                                spacing={1.5}
+                                alignItems={{ xs: "stretch", md: "center" }}
+                                sx={{ pt: 0.5 }}
+                            >
+                                <FormControl size="small" sx={{ minWidth: 200, flexShrink: 0 }}>
+                                    <InputLabel>Keputusan Manual</InputLabel>
+                                    <Select
+                                        label="Keputusan Manual"
+                                        value={keputusanManual}
+                                        onChange={(e) => setKeputusanManual(e.target.value)}
                                     >
-                                        Simpan Keputusan
-                                    </Button>
-                                </Stack>
-                            </>
+                                        {KEPUTUSAN_OPTIONS.map((opt) => (
+                                            <MenuItem key={opt} value={opt}>
+                                                {opt}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+
+                                <TextField
+                                    size="small"
+                                    fullWidth
+                                    label="Catatan Wali Kelas (Opsional)"
+                                    value={catatanWali}
+                                    onChange={(e) => setCatatanWali(e.target.value)}
+                                    sx={{ flex: 1, minWidth: 220 }}
+                                />
+
+                                <Button
+                                    variant="contained"
+                                    startIcon={savingDecision ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
+                                    disabled={savingDecision}
+                                    onClick={handleSaveManualDecision}
+                                    sx={{
+                                        textTransform: "none",
+                                        fontWeight: 700,
+                                        borderRadius: 2,
+                                        whiteSpace: "nowrap",
+                                        flexShrink: 0,
+                                        px: 2.5,
+                                        height: 40,
+                                    }}
+                                >
+                                    Simpan Keputusan
+                                </Button>
+                            </Stack>
                         )}
                     </Paper>
 

@@ -255,6 +255,7 @@ const useGradeInput = () => {
     handleSemesterChange,
     handleFillStandardScore,
     handleSaveAll,
+    fetchGradeSheet,
   };
 };
 
